@@ -45,6 +45,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
     page: 1,
     summary: null,
     previous: null,
+    groupBy: "day",
     availableYears: [now.getFullYear()],
     loading: true,
     error: ""
@@ -200,6 +201,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
   function applySummary(data) {
     state.summary = data?.summary || null;
     state.previous = data?.previous || null;
+    state.groupBy = data?.groupBy || data?.summary?.groupBy || "day";
     if (Array.isArray(data?.availableYears) && data.availableYears.length) {
       state.availableYears = data.availableYears;
     }
@@ -321,8 +323,8 @@ function renderDashboard(state) {
           <div class="aho-sla-daily__heading">
             <span class="aho-sla-daily__icon" aria-hidden="true">${icon("bar-chart-2", { size: 22, strokeWidth: 1.8 })}</span>
             <div>
-              <h2 id="ahoSlaDailyTitle">Memuat rincian harian...</h2>
-              <p>Detail per tanggal waktu penyelesaian IT</p>
+              <h2 id="ahoSlaDailyTitle">Memuat rincian ${state.months.size === 12 ? "bulanan" : "harian"}...</h2>
+              <p>${state.months.size === 12 ? "Detail per bulan waktu penyelesaian IT" : "Detail per tanggal waktu penyelesaian IT"}</p>
             </div>
           </div>
         </header>
@@ -330,7 +332,7 @@ function renderDashboard(state) {
           <table class="aho-sla-table">
             <thead>
               <tr>
-                <th scope="col">Tanggal</th>
+                <th scope="col">${state.months.size === 12 ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">Total waktu</th>
                 <th scope="col">Rata-rata waktu</th>
@@ -569,16 +571,20 @@ function renderErrorState(message) {
 }
 
 function renderDailyTable(summary, state, monthLabel) {
+  const monthly = summary.groupBy === "month";
   const pageCount = Math.ceil(summary.rows.length / PAGE_SIZE);
   const page = Math.min(Math.max(state.page, 1), Math.max(pageCount, 1));
   const start = (page - 1) * PAGE_SIZE;
   const rows = summary.rows.slice(start, start + PAGE_SIZE);
-  const tableTitle = state.months.size === 1
-    ? `Rincian harian · ${monthLabel} ${state.year}`
-    : `Rincian harian · ${state.year}`;
+  const tableTitle = monthly
+    ? `Rincian bulanan · ${state.year}`
+    : state.months.size === 1
+      ? `Rincian harian · ${monthLabel} ${state.year}`
+      : `Rincian harian · ${state.year}`;
+  const unit = monthly ? "bulan" : "tanggal";
   const rangeLabel = summary.rows.length
-    ? `Menampilkan ${start + 1}–${Math.min(start + PAGE_SIZE, summary.rows.length)} dari ${summary.rows.length} tanggal`
-    : "Tidak ada tanggal untuk periode yang dipilih";
+    ? `Menampilkan ${start + 1}–${Math.min(start + PAGE_SIZE, summary.rows.length)} dari ${summary.rows.length} ${unit}`
+    : `Tidak ada ${unit} untuk periode yang dipilih`;
 
   return `
     <section class="aho-sla-daily" aria-labelledby="ahoSlaDailyTitle">
@@ -587,7 +593,7 @@ function renderDailyTable(summary, state, monthLabel) {
           <span class="aho-sla-daily__icon" aria-hidden="true">${icon("bar-chart-2", { size: 22, strokeWidth: 1.8 })}</span>
           <div>
             <h2 id="ahoSlaDailyTitle">${escapeHtml(tableTitle)}</h2>
-            <p>Detail per tanggal waktu penyelesaian IT</p>
+            <p>${monthly ? "Detail per bulan waktu penyelesaian IT" : "Detail per tanggal waktu penyelesaian IT"}</p>
           </div>
         </div>
       </header>
@@ -597,7 +603,7 @@ function renderDailyTable(summary, state, monthLabel) {
           <table class="aho-sla-table">
             <thead>
               <tr>
-                <th scope="col">Tanggal</th>
+                <th scope="col">${monthly ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">Total waktu</th>
                 <th scope="col">Rata-rata waktu</th>
@@ -605,7 +611,7 @@ function renderDailyTable(summary, state, monthLabel) {
               </tr>
             </thead>
             <tbody>
-              ${rows.map((row) => renderDailyRow(row, summary.maxDailyMinutes, state.expandedDate)).join("")}
+              ${rows.map((row) => renderDailyRow(row, summary.maxDailyMinutes, state.expandedDate, monthly)).join("")}
             </tbody>
           </table>
         </div>
@@ -642,7 +648,7 @@ function renderAhoSlaStatusBadge(detailItems) {
   return `<span class="aho-sla-indicator aho-sla-indicator--${modifier}" role="img" aria-label="${label}">${icon(name, { size: 15, strokeWidth: 2.4 })}</span>`;
 }
 
-function renderDailyRow(row, maxDailyMinutes, expandedDate) {
+function renderDailyRow(row, maxDailyMinutes, expandedDate, monthly = false) {
   const trend = maxDailyMinutes > 0
     ? Math.max(0, Math.min(100, (row.totalMinutes / maxDailyMinutes) * 100))
     : 0;
@@ -650,11 +656,11 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate) {
   const expanded = expandedDate === row.key;
   const singleProblem = row.problems === 1;
   const hasLongDuration = row.detailItems?.some(item => item.durationMinutes != null && item.durationMinutes > 30);
-  const dateLabel = formatAhoSlaDate(row.date);
+  const dateLabel = monthly && row.label ? row.label : formatAhoSlaDate(row.date);
 
   return `
     <tr class="${expanded ? "is-expanded" : ""}">
-      <td data-label="Tanggal">
+      <td data-label="${monthly ? "Bulan" : "Tanggal"}">
         <button
           class="aho-sla-date-toggle ${singleProblem ? "is-plain" : ""}"
           type="button"
@@ -670,8 +676,8 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate) {
       <td data-label="Total problem"><span class="aho-sla-problem-count">${formatNumber(row.problems)}</span></td>
       <td data-label="Total waktu"${hasLongDuration ? ' class="text-danger"' : ''}>
         <span class="aho-sla-waktu-cell">
-          <span class="aho-sla-waktu-value">${formatAhoSlaDuration(row.totalMinutes)}</span>
           ${renderAhoSlaStatusBadge(row.detailItems)}
+          <span class="aho-sla-waktu-value">${formatAhoSlaDuration(row.totalMinutes)}</span>
         </span>
       </td>
       <td data-label="Rata-rata waktu">${formatAhoSlaDuration(row.averageMinutes)}</td>
@@ -681,11 +687,11 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate) {
         </span>
       </td>
     </tr>
-    ${renderDetailsRow(row, expanded)}
+    ${renderDetailsRow(row, expanded, dateLabel)}
   `;
 }
 
-function renderDetailsRow(row, expanded) {
+function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date)) {
   const missingFields = row.missingDetailFields || [];
   const details = row.detailItems || [];
   const headers = [
@@ -705,14 +711,14 @@ function renderDetailsRow(row, expanded) {
           <section
             class="aho-sla-details"
             id="ahoSlaDetails-${row.key}"
-            aria-label="Detail tiket ${escapeHtml(formatAhoSlaDate(row.date))}"
+            aria-label="Detail tiket ${escapeHtml(dateLabel)}"
             aria-hidden="${!expanded}"
           >
             <header class="aho-sla-details__header">
               <span class="aho-sla-details__icon">${icon("store", { size: 18 })}</span>
               <div>
-                <h3>Detail tiket · ${escapeHtml(formatAhoSlaDate(row.date))}</h3>
-                <p>${formatNumber(row.problems)} problem pada tanggal ini</p>
+                <h3>Detail tiket · ${escapeHtml(dateLabel)}</h3>
+                <p>${formatNumber(row.problems)} problem pada ${row.month != null ? "bulan" : "tanggal"} ini</p>
               </div>
             </header>
             ${missingFields.length ? `
