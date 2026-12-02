@@ -69,8 +69,10 @@ Script Properties:
 - Request: `{ action, sessionToken, refresh? }`.
 - `getSlaAhoStoreSummary` menerima `year` dan `months` (array 1-12) serta
   mengembalikan `api: "sla-v2"` berisi `summary` (total problem, total waktu,
-  rata-rata, `kpiPercent`, rincian harian) dan `previous` (tren bulan
+  rata-rata, `kpiPercent`, rincian) dan `previous` (tren bulan
   sebelumnya saat satu bulan dipilih). Perhitungan dilakukan backend.
+  Bila 12 bulan dipilih, backend mengelompokkan per bulan
+  (`groupBy: "month"`, row berlabel `Jan 2026`); selain itu per tanggal.
 - Response action lain: `api: "sla-v1"`, `module: "sla"`, `table` berisi
   `range`, `readRange`, `headerRow`, `headers`, `headerKeys`, `items`, `total`.
 - Item memakai key camelCase dari header; `__row` = nomor baris spreadsheet.
@@ -86,7 +88,9 @@ Detail kontrak lengkap ada di `docs/DATA_AND_API.md` bagian SLA AHO STORE.
 Parent `/aho` menampilkan SLA AHO Store dari action
 `getSlaAhoStoreSummary`. Dashboard menyediakan satu period picker untuk tahun
 dan bulan multi-select; KPI mengikuti periode terpilih, sedangkan tabel
-merinci tanggal dengan problem berdasarkan `tglTerima`. Agregasi total
+merinci tanggal dengan problem berdasarkan `tglTerima`. Saat semua bulan
+dipilih, tabel berubah menjadi rincian per bulan (kolom "Bulan", mis.
+`Jan 2026`). Agregasi total
 problem, total waktu, rata-rata, persentase KPI, dan tren bulan sebelumnya
 dikerjakan backend per filter. `waktuPenyelesaian` adalah durasi pecahan hari
 (`0.0125` hari = 18 menit); total dan rata-rata dihitung dari nilai durasi
@@ -102,7 +106,8 @@ Field detail dicocokkan dari header data; header yang tidak tersedia
 ditunjukkan secara eksplisit di area detail.
 
 Frontend cache menyimpan hasil agregasi per `role|NIK` dan filter
-(tahun+bulan); request simultan dideduplikasi. Akses tetap dibatasi backend ke
+(tahun+bulan) di memori dan `sessionStorage`; request simultan dideduplikasi
+dan cache dibersihkan saat owner berganti. Akses tetap dibatasi backend ke
 `ADMIN` dan `IT_STORE`. Submenu AHO lain dan action
 `getSlaAhoAll`/`getSlaPendingAho` tidak berubah.
 

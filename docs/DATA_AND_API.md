@@ -1622,7 +1622,9 @@ cache server dan membaca ulang sheet.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
-KPI, dan rincian harian; frontend hanya menampilkan hasil. Response
+KPI, dan rincian; frontend hanya menampilkan hasil. Bila `months` berisi 12
+bulan, backend mengelompokkan baris per bulan (`groupBy: "month"`, label
+`Jan 2026`); selain itu baris per tanggal (`groupBy: "day"`). Response
 (`api: "sla-v2"`, `module: "sla"`):
 
 ```json
@@ -1635,6 +1637,7 @@ KPI, dan rincian harian; frontend hanya menampilkan hasil. Response
     "sheet": "MASTER SLA STORE",
     "year": 2026,
     "months": [12],
+    "groupBy": "day",
     "availableYears": [2026, 2025],
     "summary": {
       "totalMinutes": 774,
@@ -1642,6 +1645,7 @@ KPI, dan rincian harian; frontend hanya menampilkan hasil. Response
       "averageMinutes": 258,
       "validDurationCount": 3,
       "kpiPercent": 150.5,
+      "groupBy": "day",
       "maxDailyMinutes": 720,
       "rows": [
         {
@@ -1669,7 +1673,9 @@ KPI, dan rincian harian; frontend hanya menampilkan hasil. Response
 
 `previous` hanya diisi bila tepat satu bulan dipilih (untuk tren vs bulan
 sebelumnya). `kpiPercent` dihitung backend dengan
-`(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis 120 menit).
+`(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis 120 menit). Saat
+`groupBy: "month"`, setiap row juga berisi `label` (mis. `Jan 2026`), `month`,
+dan `year`; `key` berbentuk `YYYY-MM`.
 
 Response `getSlaAhoStore` / `getSlaAhoAll` / `getSlaPendingAho` tetap memakai
 `api: "sla-v1"` dan mengirim `table` mentah:
@@ -1718,9 +1724,12 @@ Parent route `/aho` memakai `getSlaAhoStoreSummary`; `ahoAll` dan `pendingAho`
 belum digunakan oleh dashboard ini. Agregasi (total problem, total waktu,
 rata-rata, persentase KPI, tren bulan sebelumnya, dan rincian harian)
 dikerjakan backend per filter `year` + `months`, sehingga frontend tidak
-membaca ulang data mentah. Frontend menyimpan cache hasil per owner sesi
-`role|NIK` dan filter, menduplikasi request yang sedang berjalan, dan memakai
-ulang hasil saat pengguna kembali ke filter yang sama.
+membaca ulang data mentah. Bila 12 bulan dipilih, backend mengirim agregasi
+per bulan dan tabel berubah menjadi kolom "Bulan" (mis. `Jan 2026`).
+Frontend menyimpan cache hasil per owner sesi `role|NIK` dan filter di memori
+dan `sessionStorage`, menduplikasi request yang sedang berjalan, memakai ulang
+hasil saat pengguna kembali ke filter yang sama, serta membersihkan cache saat
+owner berganti.
 
 Satu period picker berisi pilihan tahun dan multi-select bulan menyaring KPI
 serta rincian harian. Setiap tiket dihitung pada tanggal `tglTerima`; durasi
