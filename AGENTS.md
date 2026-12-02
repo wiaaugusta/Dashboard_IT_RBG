@@ -190,6 +190,7 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 
 ## Status Terakhir
 - Ikon Lucide lokal: 83 ikon, opsi `size`/`strokeWidth`/`color`/`label`, fallback `dashboard`; semua 36 nama ikon yang dipakai tersedia dan galeri 83/83 render.
-- Frontend commit terakhir: `ffa1845` (`style(aho): refine KPI divider/percent and add SLA time indicators`), sudah di-push ke `origin/main`; service-worker v108.
-- Tabel rincian harian AHO: kolom Total waktu menampilkan durasi (rata kanan) + badge oval indikator dari waktu penyelesaian per toko: hijau `check-circle` (≤30 menit), kuning `alert` segitiga (30–60 menit), merah `alert-circle` (>60 menit). Badge disejajarkan di kanan kolom.
+- Frontend commit terakhir: `c47b2fb` (`style(aho): plain green KPI divider and tinted square status badges`), sudah di-push ke `origin/main`; service-worker v109.
+- Tabel rincian harian AHO: kolom Total waktu menampilkan durasi rata kiri + badge kotak membulat (radius 8px) dengan latar tipis dan ikon berwarna lebih tebal, dihitung dari waktu penyelesaian per toko: hijau `check-circle` (≤30 menit), kuning `alert` segitiga (30–60 menit), merah `alert-circle` (>60 menit).
+- Garis pemisah nilai rata-rata KPI memakai batang hijau polos 2px (tanpa taper), warna `#10b981` opacity 0.7.
 - opencode-mem 2.34.0: cache native Windows diperbaiki, model embedding `Xenova/nomic-embed-text-v1` sudah ter-warmup, auto-capture aktif memakai `9router/inherit`.
