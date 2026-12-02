@@ -5968,11 +5968,11 @@
 .aho-sla-stat__divider {
   flex: none;
   align-self: center;
-  width: 3px;
-  height: 1.25em;
-  background: currentColor;
-  opacity: 0.65;
-  clip-path: polygon(50% 0%, 100% 30%, 100% 70%, 50% 100%, 0% 70%, 0% 30%);
+  width: 2px;
+  height: 1.1em;
+  border-radius: 1px;
+  background: #10b981;
+  opacity: 0.7;
 }
 
 .aho-sla-stat__value-meta {
@@ -5986,19 +5986,14 @@
 }
 
 .aho-sla-waktu-cell {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
   white-space: nowrap;
 }
 
 .aho-sla-waktu-value {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: right;
 }
 
 .aho-sla-indicator {
@@ -6006,26 +6001,29 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 20px;
-  border-radius: 10px;
+  width: 28px;
+  height: 24px;
+  border-radius: 8px;
 }
 
 .aho-sla-indicator svg {
-  stroke: #fff;
-  stroke-width: 2;
+  stroke: currentColor;
+  stroke-width: 2.4;
 }
 
 .aho-sla-indicator--ok {
-  background: #16a34a;
+  background: #dcfce7;
+  color: #16a34a;
 }
 
 .aho-sla-indicator--warn {
-  background: #eab308;
+  background: #fef3c7;
+  color: #d97706;
 }
 
 .aho-sla-indicator--danger {
-  background: #dc2626;
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 .aho-sla-stat__content strong .aho-sla-skeleton--value {

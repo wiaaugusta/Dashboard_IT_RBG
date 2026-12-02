@@ -639,7 +639,7 @@ function renderAhoSlaStatusBadge(detailItems) {
     label = "Waktu penyelesaian 30 sampai 60 menit";
   }
 
-  return `<span class="aho-sla-indicator aho-sla-indicator--${modifier}" role="img" aria-label="${label}">${icon(name, { size: 14, strokeWidth: 2, color: "#fff" })}</span>`;
+  return `<span class="aho-sla-indicator aho-sla-indicator--${modifier}" role="img" aria-label="${label}">${icon(name, { size: 15, strokeWidth: 2.4 })}</span>`;
 }
 
 function renderDailyRow(row, maxDailyMinutes, expandedDate) {
