@@ -190,5 +190,5 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 
 ## Status Terakhir
 - Ikon Lucide lokal: 83 ikon, opsi `size`/`strokeWidth`/`color`/`label`, fallback `dashboard`; semua 36 nama ikon yang dipakai tersedia dan galeri 83/83 render.
-- Frontend commit terakhir: `c8804f9` (`feat(aho): move SLA aggregation to backend and add KPI percent`), sudah di-push ke `origin/main`; service-worker v106.
+- Frontend commit terakhir: `4cdba74` (`style(aho): taper KPI divider and match percent color`), sudah di-push ke `origin/main`; service-worker v107.
 - opencode-mem 2.34.0: cache native Windows diperbaiki, model embedding `Xenova/nomic-embed-text-v1` sudah ter-warmup, auto-capture aktif memakai `9router/inherit`.
