@@ -1,45 +1,67 @@
 /**
- * Client cache for SLA AHO Store, scoped to the logged-in role and NIK.
+ * Client cache for SLA AHO Store summary, scoped to the logged-in role and NIK.
+ * Perhitungan dilakukan di backend; cache hanya menyimpan hasil per filter
+ * (tahun + bulan) agar berpindah filter tidak memicu request berulang.
  */
 
-import { loadSlaAhoStore } from "./api.js";
+import { loadSlaAhoStoreSummary } from "./api.js";
 
-const TABLE_CACHE = new Map();
-const TABLE_REQUESTS = new Map();
+const SUMMARY_CACHE = new Map();
+const SUMMARY_REQUESTS = new Map();
 
 function ownerKey(session) {
   return `${session?.role || ""}|${session?.nik || ""}`;
 }
 
-export function getAhoSlaStoreCache(session) {
-  return TABLE_CACHE.get(ownerKey(session)) || null;
+function filterKey(year, months) {
+  const list = Array.from(months || [])
+    .map(Number)
+    .filter((month) => Number.isInteger(month) && month >= 1 && month <= 12)
+    .sort((a, b) => a - b);
+  return `${year}|${list.join(",")}`;
 }
 
-export async function loadAhoSlaStoreCached(session, options = {}) {
-  const key = ownerKey(session);
+function cacheKey(session, year, months) {
+  return `${ownerKey(session)}|${filterKey(year, months)}`;
+}
 
-  if (!options.forceRefresh && TABLE_CACHE.has(key)) {
-    return { success: true, data: TABLE_CACHE.get(key) };
+export function getAhoSlaStoreSummaryCache(session, year, months) {
+  return SUMMARY_CACHE.get(cacheKey(session, year, months)) || null;
+}
+
+export async function loadAhoSlaStoreSummaryCached(session, options = {}) {
+  const { year, months } = options;
+  const key = cacheKey(session, year, months);
+
+  if (!options.forceRefresh && SUMMARY_CACHE.has(key)) {
+    return { success: true, data: SUMMARY_CACHE.get(key) };
   }
 
-  if (!options.forceRefresh && TABLE_REQUESTS.has(key)) {
-    return TABLE_REQUESTS.get(key);
+  if (!options.forceRefresh && SUMMARY_REQUESTS.has(key)) {
+    return SUMMARY_REQUESTS.get(key);
   }
 
-  const request = loadSlaAhoStore({
+  const monthList = Array.from(months || [])
+    .map(Number)
+    .filter((month) => Number.isInteger(month) && month >= 1 && month <= 12)
+    .sort((a, b) => a - b);
+
+  const request = loadSlaAhoStoreSummary({
     sessionToken: session.sessionToken,
+    year,
+    months: monthList,
     refresh: options.forceRefresh ? true : undefined
   })
     .then((result) => {
-      if (TABLE_REQUESTS.get(key) === request) TABLE_REQUESTS.delete(key);
-      if (result?.success && result.data) TABLE_CACHE.set(key, result.data);
+      if (SUMMARY_REQUESTS.get(key) === request) SUMMARY_REQUESTS.delete(key);
+      if (result?.success && result.data) SUMMARY_CACHE.set(key, result.data);
       return result;
     })
     .catch((error) => {
-      if (TABLE_REQUESTS.get(key) === request) TABLE_REQUESTS.delete(key);
+      if (SUMMARY_REQUESTS.get(key) === request) SUMMARY_REQUESTS.delete(key);
       throw error;
     });
 
-  TABLE_REQUESTS.set(key, request);
+  SUMMARY_REQUESTS.set(key, request);
   return request;
 }

@@ -2,17 +2,14 @@ import { getSession } from "../auth.js";
 import { icon } from "../icons.js";
 import { renderShell } from "../shell.js";
 import {
-  getAhoSlaStoreCache,
-  loadAhoSlaStoreCached
+  getAhoSlaStoreSummaryCache,
+  loadAhoSlaStoreSummaryCached
 } from "../aho-sla-cache.js";
 import {
-  aggregateAhoSlaByDate,
   formatAhoSlaAchievement,
   formatAhoSlaDate,
   formatAhoSlaDuration,
-  getAhoSlaAvailableYears,
-  getAhoSlaMonths,
-  resolveAhoSlaFields
+  getAhoSlaMonths
 } from "../aho-sla-data.js";
 
 const PAGE_SIZE = 15;
@@ -46,9 +43,16 @@ export function renderAhoSummaryPage(container, routeInfo) {
     periodOpen: false,
     expandedDate: "",
     page: 1,
-    table: getAhoSlaStoreCache(session)?.table || null,
-    loading: !getAhoSlaStoreCache(session),
+    summary: null,
+    previous: null,
+    availableYears: [now.getFullYear()],
+    loading: true,
     error: ""
+  };
+
+  const filterKey = () => {
+    const months = Array.from(state.months).sort((a, b) => a - b).join(",");
+    return `${state.year}|${months}`;
   };
 
   renderShell(container, {
@@ -142,7 +146,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
       else state.months.add(month);
       state.page = 1;
       state.expandedDate = "";
-      render();
+      loadData();
       page.querySelector(`[data-aho-month="${month}"]`)?.focus();
       return;
     }
@@ -153,7 +157,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
         : new Set(getAhoSlaMonths().map((month) => month.value));
       state.page = 1;
       state.expandedDate = "";
-      render();
+      loadData();
       page.querySelector("[data-aho-months-all]")?.focus();
       return;
     }
@@ -179,7 +183,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
     state.year = Number(target.value);
     state.page = 1;
     state.expandedDate = "";
-    render();
+    loadData();
     page.querySelector("[data-aho-year]")?.focus();
   });
 
@@ -191,50 +195,60 @@ export function renderAhoSummaryPage(container, routeInfo) {
   });
 
   render();
-  if (state.table) {
-    try {
-      resolveAhoSlaFields(state.table);
-    } catch (error) {
-      state.table = null;
-      state.error = error.message || "Struktur data SLA AHO Store tidak sesuai.";
-      render();
-      console.error("[aho-summary.js] Header data SLA tidak dikenali:", error);
-    }
-    return;
-  }
   loadData();
 
+  function applySummary(data) {
+    state.summary = data?.summary || null;
+    state.previous = data?.previous || null;
+    if (Array.isArray(data?.availableYears) && data.availableYears.length) {
+      state.availableYears = data.availableYears;
+    }
+    state.loading = false;
+    state.error = "";
+  }
+
   function loadData(forceRefresh = false) {
+    const requestKey = filterKey();
+    const cached = forceRefresh
+      ? null
+      : getAhoSlaStoreSummaryCache(session, state.year, state.months);
+
+    if (cached) {
+      applySummary(cached);
+      render();
+      return;
+    }
+
     state.loading = true;
     state.error = "";
+    state.summary = null;
+    state.previous = null;
     render();
 
-    loadAhoSlaStoreCached(session, { forceRefresh })
+    const months = Array.from(state.months).sort((a, b) => a - b);
+    loadAhoSlaStoreSummaryCached(session, { year: state.year, months, forceRefresh })
       .then((result) => {
         if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-        if (!result?.success || !result.data?.table) {
+        if (filterKey() !== requestKey) return;
+        if (!result?.success || !result.data?.summary) {
           state.error = result?.message || "Data SLA AHO Store gagal dimuat.";
-          state.table = null;
+          state.summary = null;
+          state.previous = null;
           return;
         }
-
-        try {
-          resolveAhoSlaFields(result.data.table);
-          state.table = result.data.table;
-        } catch (error) {
-          state.error = error.message || "Struktur data SLA AHO Store tidak sesuai.";
-          state.table = null;
-          console.error("[aho-summary.js] Header data SLA tidak dikenali:", error);
-        }
+        applySummary(result.data);
       })
       .catch((error) => {
         if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+        if (filterKey() !== requestKey) return;
         state.error = error.message || "Data SLA AHO Store gagal dimuat.";
-        state.table = null;
+        state.summary = null;
+        state.previous = null;
         console.error("[aho-summary.js] Data SLA AHO Store gagal dimuat:", error);
       })
       .finally(() => {
         if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+        if (filterKey() !== requestKey) return;
         state.loading = false;
         render();
       });
@@ -244,12 +258,10 @@ export function renderAhoSummaryPage(container, routeInfo) {
 function renderDashboard(state) {
   const months = getAhoSlaMonths();
   const selectedMonths = Array.from(state.months).sort((a, b) => a - b);
-  const years = state.table
-    ? getAhoSlaAvailableYears(state.table)
+  const years = Array.isArray(state.availableYears) && state.availableYears.length
+    ? state.availableYears
     : [new Date().getFullYear()];
-  const summary = state.table && !state.error
-    ? aggregateAhoSlaByDate(state.table, state.year, selectedMonths)
-    : null;
+  const summary = state.summary && !state.error ? state.summary : null;
   const monthLabel = selectedMonths.length === 12
     ? "Semua bulan"
     : selectedMonths.length
@@ -282,21 +294,21 @@ function renderDashboard(state) {
         let avgTrend = null;
         const sparkSource = summary ? summary.rows : null;
 
-        if (selectedMonths.length === 1 && state.table) {
-          const m = selectedMonths[0];
-          const prevM = m === 1 ? 12 : m - 1;
-          const prevY = m === 1 ? state.year - 1 : state.year;
-          const prevSummary = aggregateAhoSlaByDate(state.table, prevY, [prevM]);
-          const prevLabel = months[prevM - 1].label;
-          probTrend = getTrendInfo(summary?.totalProblems, prevSummary?.totalProblems, prevLabel);
-          timeTrend = getTrendInfo(summary?.totalMinutes, prevSummary?.totalMinutes, prevLabel);
-          avgTrend = getTrendInfo(summary?.averageMinutes, prevSummary?.averageMinutes, prevLabel);
+        if (selectedMonths.length === 1 && state.previous) {
+          const prevLabel = state.previous.label;
+          probTrend = getTrendInfo(summary?.totalProblems, state.previous.totalProblems, prevLabel);
+          timeTrend = getTrendInfo(summary?.totalMinutes, state.previous.totalMinutes, prevLabel);
+          avgTrend = getTrendInfo(summary?.averageMinutes, state.previous.averageMinutes, prevLabel);
         }
+
+        const secondary = summary && summary.averageMinutes != null && summary.kpiPercent != null
+          ? formatPercent(summary.kpiPercent)
+          : null;
 
         return `
           ${renderStatCard("ticket", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), probTrend, state.loading)}
           ${renderStatCard("timer", "Total waktu penyelesaian", summary ? formatAhoSlaDuration(summary.totalMinutes) : "—", "aho-sla-stat--time", buildSparkline(sparkSource, "totalMinutes"), timeTrend, state.loading)}
-          ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), avgTrend, state.loading)}
+          ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), avgTrend, state.loading, secondary)}
         `;
       })()}
     </section>
@@ -319,8 +331,8 @@ function renderDashboard(state) {
             <thead>
               <tr>
                 <th scope="col">Tanggal</th>
-                <th scope="col">Total waktu</th>
                 <th scope="col">Total problem</th>
+                <th scope="col">Total waktu</th>
                 <th scope="col">Rata-rata waktu</th>
                 <th scope="col">Tren waktu</th>
               </tr>
@@ -329,8 +341,8 @@ function renderDashboard(state) {
               ${Array.from({ length: 5 }).map(() => `
                 <tr>
                   <td><span class="aho-sla-skeleton aho-sla-skeleton--cell" style="width: 100px;"></span></td>
-                  <td><span class="aho-sla-skeleton aho-sla-skeleton--cell" style="width: 90px;"></span></td>
                   <td><span class="aho-sla-skeleton aho-sla-skeleton--cell" style="width: 60px;"></span></td>
+                  <td><span class="aho-sla-skeleton aho-sla-skeleton--cell" style="width: 90px;"></span></td>
                   <td><span class="aho-sla-skeleton aho-sla-skeleton--cell" style="width: 90px;"></span></td>
                   <td><span class="aho-sla-skeleton aho-sla-skeleton--cell" style="width: 120px;"></span></td>
                 </tr>
@@ -417,7 +429,7 @@ function renderPeriodPicker(state, years, months, periodSummary) {
   `;
 }
 
-function renderStatCard(iconName, label, value, className, sparkPoints, trend, isLoading = false) {
+function renderStatCard(iconName, label, value, className, sparkPoints, trend, isLoading = false, secondary = null) {
   const trendText = trend?.text || "";
   const trendType = trend?.type || "muted";
   let trendMarkup = "";
@@ -453,17 +465,35 @@ function renderStatCard(iconName, label, value, className, sparkPoints, trend, i
     `
     : "";
 
+  const valueMarkup = isLoading
+    ? `<span class="aho-sla-skeleton aho-sla-skeleton--value"></span>`
+    : secondary
+      ? `
+        <span class="aho-sla-stat__value">
+          <span class="aho-sla-stat__value-main">${escapeHtml(value)}</span>
+          <span class="aho-sla-stat__divider" aria-hidden="true"></span>
+          <span class="aho-sla-stat__value-meta">${escapeHtml(secondary)}</span>
+        </span>
+      `
+      : escapeHtml(value);
+
   return `
     <article class="aho-sla-stat ${className}">
       <div class="aho-sla-stat__icon" aria-hidden="true">${icon(iconName, { size: 22, strokeWidth: 1.5 })}</div>
       <div class="aho-sla-stat__content">
         <span>${escapeHtml(label)}</span>
-        <strong>${isLoading ? `<span class="aho-sla-skeleton aho-sla-skeleton--value"></span>` : escapeHtml(value)}</strong>
+        <strong>${valueMarkup}</strong>
         ${trendMarkup}
       </div>
       ${sparkMarkup}
     </article>
   `;
+}
+
+function formatPercent(value) {
+  if (value == null || !Number.isFinite(Number(value))) return "—";
+  const rounded = Math.round(Number(value) * 10) / 10;
+  return `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 1 }).format(rounded)}%`;
 }
 
 function getTrendInfo(current, previous, monthLabel) {
@@ -568,8 +598,8 @@ function renderDailyTable(summary, state, monthLabel) {
             <thead>
               <tr>
                 <th scope="col">Tanggal</th>
-                <th scope="col">Total waktu</th>
                 <th scope="col">Total problem</th>
+                <th scope="col">Total waktu</th>
                 <th scope="col">Rata-rata waktu</th>
                 <th scope="col">Tren waktu</th>
               </tr>
@@ -614,8 +644,8 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate) {
           ${!singleProblem ? icon(expanded ? "chevron-up" : "chevron-down", { size: 15 }) : ""}
         </button>
       </td>
-      <td data-label="Total waktu"${hasLongDuration ? ' class="text-danger"' : ''}>${formatAhoSlaDuration(row.totalMinutes)}</td>
       <td data-label="Total problem"><span class="aho-sla-problem-count">${formatNumber(row.problems)}</span></td>
+      <td data-label="Total waktu"${hasLongDuration ? ' class="text-danger"' : ''}>${formatAhoSlaDuration(row.totalMinutes)}</td>
       <td data-label="Rata-rata waktu">${formatAhoSlaDuration(row.averageMinutes)}</td>
       <td class="aho-sla-trend-cell" data-label="Tren waktu">
         <span class="aho-sla-trend" role="img" aria-label="Tren total waktu ${formatAhoSlaDuration(row.totalMinutes)}">

@@ -60,13 +60,18 @@ Script Properties:
 
 | Action | Tabel |
 | --- | --- |
-| `getSlaAhoStore` | SLA AHO STORE (`B2:N500`) |
+| `getSlaAhoStore` | SLA AHO STORE (`B2:N500`, data mentah) |
+| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:N500`, agregasi dashboard) |
 | `getSlaAhoAll` | SLA AHO ALL (`R2:AG10000`) |
 | `getSlaPendingAho` | PENDING AHO (`AK2:AT100`) |
 
 - Auth: session valid, role `ADMIN` atau `IT_STORE`.
 - Request: `{ action, sessionToken, refresh? }`.
-- Response: `api: "sla-v1"`, `module: "sla"`, `table` berisi
+- `getSlaAhoStoreSummary` menerima `year` dan `months` (array 1-12) serta
+  mengembalikan `api: "sla-v2"` berisi `summary` (total problem, total waktu,
+  rata-rata, `kpiPercent`, rincian harian) dan `previous` (tren bulan
+  sebelumnya saat satu bulan dipilih). Perhitungan dilakukan backend.
+- Response action lain: `api: "sla-v1"`, `module: "sla"`, `table` berisi
   `range`, `readRange`, `headerRow`, `headers`, `headerKeys`, `items`, `total`.
 - Item memakai key camelCase dari header; `__row` = nomor baris spreadsheet.
 - Cache server 10 menit per tabel (chunked `CacheService`); `refresh: true`
@@ -78,12 +83,17 @@ Detail kontrak lengkap ada di `docs/DATA_AND_API.md` bagian SLA AHO STORE.
 
 # 5. DASHBOARD PARENT AHO
 
-Parent `/aho` menampilkan SLA AHO Store dari action `getSlaAhoStore`.
-Dashboard menyediakan satu period picker untuk tahun dan bulan multi-select;
-KPI mengikuti periode terpilih, sedangkan tabel merinci tanggal dengan
-problem berdasarkan `tglTerima`. `waktuPenyelesaian` adalah durasi pecahan
-hari (`0.0125` hari = 18 menit); total dan rata-rata tetap dihitung dari nilai
-durasi valid. Tanggal tanpa problem tidak ditampilkan.
+Parent `/aho` menampilkan SLA AHO Store dari action
+`getSlaAhoStoreSummary`. Dashboard menyediakan satu period picker untuk tahun
+dan bulan multi-select; KPI mengikuti periode terpilih, sedangkan tabel
+merinci tanggal dengan problem berdasarkan `tglTerima`. Agregasi total
+problem, total waktu, rata-rata, persentase KPI, dan tren bulan sebelumnya
+dikerjakan backend per filter. `waktuPenyelesaian` adalah durasi pecahan hari
+(`0.0125` hari = 18 menit); total dan rata-rata dihitung dari nilai durasi
+valid. Tanggal tanpa problem tidak ditampilkan. Kartu rata-rata per problem
+menampilkan durasi dan persentase KPI dengan pemisah vertikal; persentase
+memakai rumus backend `(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis
+120 menit).
 
 Jika total problem pada tanggal lebih dari satu, tanggal dapat dibuka untuk
 menampilkan kode toko, nama toko, nama penanggung, waktu penyelesaian, dan
@@ -91,9 +101,10 @@ Ach SLA. Nilai Ach SLA dibaca sebagai persen langsung (`100` menjadi `100%`).
 Field detail dicocokkan dari header data; header yang tidak tersedia
 ditunjukkan secara eksplisit di area detail.
 
-Frontend cache dimiliki per `role|NIK` selama sesi dan request simultan
-dideduplikasi. Akses tetap dibatasi backend ke `ADMIN` dan `IT_STORE`.
-Submenu AHO lain dan action `getSlaAhoAll`/`getSlaPendingAho` tidak berubah.
+Frontend cache menyimpan hasil agregasi per `role|NIK` dan filter
+(tahun+bulan); request simultan dideduplikasi. Akses tetap dibatasi backend ke
+`ADMIN` dan `IT_STORE`. Submenu AHO lain dan action
+`getSlaAhoAll`/`getSlaPendingAho` tidak berubah.
 
 ---
 

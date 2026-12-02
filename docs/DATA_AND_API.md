@@ -1611,7 +1611,8 @@ Backend `APPSCRIPT/Modules/Sla.js` membaca tiga tabel dari tab
 
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
-| `getSlaAhoStore` | `ahoStore` | `B2:N500` | SLA AHO Store |
+| `getSlaAhoStore` | `ahoStore` | `B2:N500` | SLA AHO Store (data mentah) |
+| `getSlaAhoStoreSummary` | `ahoStore` | `B2:N500` | Agregasi dashboard AHO Store |
 | `getSlaAhoAll` | `ahoAll` | `R2:AG10000` | SLA AHO All |
 | `getSlaPendingAho` | `pendingAho` | `AK2:AT100` | Pending AHO |
 
@@ -1619,7 +1620,59 @@ Semua action memerlukan sesi valid dan role `ADMIN` atau `IT_STORE`.
 Request body: `{ action, sessionToken, refresh? }`. `refresh: true` melewati
 cache server dan membaca ulang sheet.
 
-Response shape (`api: "sla-v1"`, `module: "sla"`):
+`getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
+1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
+KPI, dan rincian harian; frontend hanya menampilkan hasil. Response
+(`api: "sla-v2"`, `module: "sla"`):
+
+```json
+{
+  "success": true,
+  "message": "SLA AHO STORE berhasil diringkas.",
+  "data": {
+    "api": "sla-v2",
+    "module": "sla",
+    "sheet": "MASTER SLA STORE",
+    "year": 2026,
+    "months": [12],
+    "availableYears": [2026, 2025],
+    "summary": {
+      "totalMinutes": 774,
+      "totalProblems": 3,
+      "averageMinutes": 258,
+      "validDurationCount": 3,
+      "kpiPercent": 150.5,
+      "maxDailyMinutes": 720,
+      "rows": [
+        {
+          "date": { "year": 2026, "month": 12, "day": 1 },
+          "key": "2026-12-01",
+          "totalMinutes": 54,
+          "problems": 2,
+          "averageMinutes": 27,
+          "detailItems": [],
+          "missingDetailFields": []
+        }
+      ]
+    },
+    "previous": {
+      "year": 2026,
+      "month": 11,
+      "label": "Nov",
+      "totalProblems": 6,
+      "totalMinutes": 1500,
+      "averageMinutes": 250
+    }
+  }
+}
+```
+
+`previous` hanya diisi bila tepat satu bulan dipilih (untuk tren vs bulan
+sebelumnya). `kpiPercent` dihitung backend dengan
+`(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis 120 menit).
+
+Response `getSlaAhoStore` / `getSlaAhoAll` / `getSlaPendingAho` tetap memakai
+`api: "sla-v1"` dan mengirim `table` mentah:
 
 ```json
 {
@@ -1661,10 +1714,13 @@ Hasil backend di-cache 10 menit per tabel dengan `CacheService` chunked.
 
 ## Dashboard parent AHO
 
-Parent route `/aho` memakai `getSlaAhoStore` saja. `ahoAll` dan `pendingAho`
-belum digunakan oleh dashboard ini. Frontend memuat data satu kali per owner
-sesi `role|NIK`, menduplikasi request yang sedang berjalan, dan memakai ulang
-dataset saat pengguna kembali ke menu; tidak ada TTL client terpisah.
+Parent route `/aho` memakai `getSlaAhoStoreSummary`; `ahoAll` dan `pendingAho`
+belum digunakan oleh dashboard ini. Agregasi (total problem, total waktu,
+rata-rata, persentase KPI, tren bulan sebelumnya, dan rincian harian)
+dikerjakan backend per filter `year` + `months`, sehingga frontend tidak
+membaca ulang data mentah. Frontend menyimpan cache hasil per owner sesi
+`role|NIK` dan filter, menduplikasi request yang sedang berjalan, dan memakai
+ulang hasil saat pengguna kembali ke filter yang sama.
 
 Satu period picker berisi pilihan tahun dan multi-select bulan menyaring KPI
 serta rincian harian. Setiap tiket dihitung pada tanggal `tglTerima`; durasi
@@ -1672,10 +1728,11 @@ bersumber dari `waktuPenyelesaian` dalam pecahan hari (contoh
 `0.0125 × 1440 = 18 menit`). Total waktu adalah penjumlahan durasi valid;
 average adalah rata-rata durasi valid pada periode/tanggal; total problem
 adalah jumlah tiket pada tanggal tersebut. Tanggal tanpa problem tidak
-ditampilkan. Jika suatu tanggal memiliki lebih dari satu problem, tanggal
-dapat dibuka untuk melihat kode toko, nama toko, nama penanggung, waktu
-penyelesaian, dan Ach SLA. Ach SLA ditampilkan sebagai persen langsung
-(nilai `100` menjadi `100%`).
+ditampilkan. Kartu rata-rata per problem menampilkan durasi dan persentase
+KPI (dipisah garis vertikal). Jika suatu tanggal memiliki lebih dari satu
+problem, tanggal dapat dibuka untuk melihat kode toko, nama toko, nama
+penanggung, waktu penyelesaian, dan Ach SLA. Ach SLA ditampilkan sebagai
+persen langsung (nilai `100` menjadi `100%`).
 
 Otorisasi tetap dilakukan backend untuk `ADMIN`/`IT_STORE`. Submenu SLA AHO
 Store dan SLA Form Hardware tidak diubah oleh dashboard parent ini.

@@ -5936,6 +5936,9 @@
 }
 
 .aho-sla-stat__content strong {
+  display: inline-flex;
+  align-items: baseline;
+  max-width: 100%;
   color: #14213d;
   font-family: var(--font-family-metric);
   font-size: clamp(16px, 0.6vw + 10px, 21px);
@@ -5945,6 +5948,46 @@
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
+}
+
+.aho-sla-stat__value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.aho-sla-stat__value-main {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aho-sla-stat__divider {
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 1.05em;
+  border-radius: 1px;
+  background: currentColor;
+  opacity: 0.22;
+}
+
+.aho-sla-stat__value-meta {
+  flex: none;
+  color: var(--aho-stat-accent);
+  font-size: clamp(11px, 0.35vw + 7px, 13px);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.aho-sla-stat__content strong .aho-sla-skeleton--value {
+  width: 120px;
+  max-width: 100%;
 }
 
 .aho-sla-date-toggle {
