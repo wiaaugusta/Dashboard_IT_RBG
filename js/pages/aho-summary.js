@@ -619,6 +619,29 @@ function renderDailyTable(summary, state, monthLabel) {
   `;
 }
 
+function renderAhoSlaStatusBadge(detailItems) {
+  const durations = (detailItems || [])
+    .map(item => Number(item.durationMinutes))
+    .filter(value => Number.isFinite(value));
+  if (!durations.length) return "";
+
+  const max = Math.max(...durations);
+  let modifier = "ok";
+  let name = "check-circle";
+  let label = "Waktu penyelesaian 30 menit atau kurang";
+  if (max > 60) {
+    modifier = "danger";
+    name = "alert-circle";
+    label = "Waktu penyelesaian lebih dari 1 jam";
+  } else if (max > 30) {
+    modifier = "warn";
+    name = "alert";
+    label = "Waktu penyelesaian 30 sampai 60 menit";
+  }
+
+  return `<span class="aho-sla-indicator aho-sla-indicator--${modifier}" role="img" aria-label="${label}">${icon(name, { size: 14, strokeWidth: 2, color: "#fff" })}</span>`;
+}
+
 function renderDailyRow(row, maxDailyMinutes, expandedDate) {
   const trend = maxDailyMinutes > 0
     ? Math.max(0, Math.min(100, (row.totalMinutes / maxDailyMinutes) * 100))
@@ -645,7 +668,12 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate) {
         </button>
       </td>
       <td data-label="Total problem"><span class="aho-sla-problem-count">${formatNumber(row.problems)}</span></td>
-      <td data-label="Total waktu"${hasLongDuration ? ' class="text-danger"' : ''}>${formatAhoSlaDuration(row.totalMinutes)}</td>
+      <td data-label="Total waktu"${hasLongDuration ? ' class="text-danger"' : ''}>
+        <span class="aho-sla-waktu-cell">
+          <span class="aho-sla-waktu-value">${formatAhoSlaDuration(row.totalMinutes)}</span>
+          ${renderAhoSlaStatusBadge(row.detailItems)}
+        </span>
+      </td>
       <td data-label="Rata-rata waktu">${formatAhoSlaDuration(row.averageMinutes)}</td>
       <td class="aho-sla-trend-cell" data-label="Tren waktu">
         <span class="aho-sla-trend" role="img" aria-label="Tren total waktu ${formatAhoSlaDuration(row.totalMinutes)}">
