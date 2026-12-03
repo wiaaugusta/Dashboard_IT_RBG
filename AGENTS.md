@@ -190,10 +190,10 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 
 ## Status Terakhir
 - Ikon Lucide lokal: 83 ikon, opsi `size`/`strokeWidth`/`color`/`label`, fallback `dashboard`; semua 36 nama ikon yang dipakai tersedia dan galeri 83/83 render.
-- Frontend commit terakhir: `0dfee24` (`fix(aho): version summary cache; date column only on monthly details`), sudah di-push ke `origin/main`; service-worker v112.
+- Frontend commit terakhir: `16ebdd0` (`style(aho): threshold-tinted Over 30M badges and zero check`), sudah di-push ke `origin/main`; service-worker v113.
 - Backend production: versi 64 (`clasp push` 10 file, `clasp version 64`, `update-deployment` URL stabil) untuk multi-bulan + Over 30M AHO.
 - Tabel rincian AHO: kolom Total waktu menampilkan badge status di kiri durasi (durasi rata kiri). Badge kotak membulat (radius 8px) latar tipis + ikon berwarna lebih tebal, dihitung dari waktu penyelesaian per toko: hijau `check-circle` (≤30 menit), kuning `alert` segitiga (30–60 menit), merah `alert-circle` (>60 menit).
-- Saat lebih dari satu bulan dipilih, backend mengelompokkan baris per bulan (`groupBy: "month"`, label `Jan 2026`), kolom pertama menjadi "Bulan" dan kolom tren menjadi "Over 30M" berisi jumlah + persentase tiket >30 menit (`over30Count`/`over30Percent`); selain itu rincian harian. Perhitungan tetap backend.
+- Saat lebih dari satu bulan dipilih, backend mengelompokkan baris per bulan (`groupBy: "month"`, label `Jan 2026`), kolom pertama menjadi "Bulan" dan kolom tren menjadi "Over 30M" berisi jumlah + persentase tiket >30 menit (`over30Count`/`over30Percent`); persentase memakai badge warna bertahap (hijau <=40%, kuning >40-60%, merah >60%), angka jumlah rata kanan dengan lebar 2 digit, dan nilai 0 diganti ikon centang hijau. Selain itu rincian harian. Perhitungan tetap backend.
 - Tabel detail AHO menampilkan kolom No + Tanggal (tanggal tiket asli) hanya saat mode bulanan; mode harian (satu bulan) tanpa kolom Tanggal. Detail dibatasi 10 baris terlihat di viewport 400px dengan scrollbar tersembunyi serta header sticky.
 - Cache AHO Store per `role|NIK` + filter (tahun+bulan) di memori dan `sessionStorage`; prefix ber-versi `aho-sla-summary:v2:` dan entri prefix lama dibersihkan (mencegah payload `groupBy` lama dipakai setelah aturan backend berubah). Request dideduplikasi, cache dibersihkan saat owner berganti, dan filter yang sama tidak memanggil API lagi.
 - Garis pemisah nilai rata-rata KPI memakai batang hijau polos 2px (tanpa taper), warna `#10b981` opacity 0.7.
