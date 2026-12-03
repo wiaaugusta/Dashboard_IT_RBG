@@ -323,8 +323,8 @@ function renderDashboard(state) {
           <div class="aho-sla-daily__heading">
             <span class="aho-sla-daily__icon" aria-hidden="true">${icon("bar-chart-2", { size: 22, strokeWidth: 1.8 })}</span>
             <div>
-              <h2 id="ahoSlaDailyTitle">Memuat rincian ${state.months.size === 12 ? "bulanan" : "harian"}...</h2>
-              <p>${state.months.size === 12 ? "Detail per bulan waktu penyelesaian IT" : "Detail per tanggal waktu penyelesaian IT"}</p>
+              <h2 id="ahoSlaDailyTitle">Memuat rincian ${state.months.size > 1 ? "bulanan" : "harian"}...</h2>
+              <p>${state.months.size > 1 ? "Detail per bulan waktu penyelesaian IT" : "Detail per tanggal waktu penyelesaian IT"}</p>
             </div>
           </div>
         </header>
@@ -332,11 +332,11 @@ function renderDashboard(state) {
           <table class="aho-sla-table">
             <thead>
               <tr>
-                <th scope="col">${state.months.size === 12 ? "Bulan" : "Tanggal"}</th>
+                <th scope="col">${state.months.size > 1 ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">Total waktu</th>
                 <th scope="col">Rata-rata waktu</th>
-                <th scope="col">Tren waktu</th>
+                <th scope="col">${state.months.size > 1 ? "Over 30M" : "Tren waktu"}</th>
               </tr>
             </thead>
             <tbody>
@@ -607,7 +607,7 @@ function renderDailyTable(summary, state, monthLabel) {
                 <th scope="col">Total problem</th>
                 <th scope="col">Total waktu</th>
                 <th scope="col">Rata-rata waktu</th>
-                <th scope="col">Tren waktu</th>
+                <th scope="col">${monthly ? "Over 30M" : "Tren waktu"}</th>
               </tr>
             </thead>
             <tbody>
@@ -681,11 +681,18 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate, monthly = false) {
         </span>
       </td>
       <td data-label="Rata-rata waktu">${formatAhoSlaDuration(row.averageMinutes)}</td>
+      ${monthly ? `
+      <td class="aho-sla-over30-cell" data-label="Over 30M">
+        <span class="aho-sla-over30" role="img" aria-label="${formatNumber(row.over30Count)} tiket lebih dari 30 menit, ${formatNumber(row.over30Percent)} persen">
+          <strong>${formatNumber(row.over30Count)}</strong>
+          <span class="aho-sla-over30__pct">(${formatNumber(row.over30Percent)}%)</span>
+        </span>
+      </td>` : `
       <td class="aho-sla-trend-cell" data-label="Tren waktu">
         <span class="aho-sla-trend" role="img" aria-label="Tren total waktu ${formatAhoSlaDuration(row.totalMinutes)}">
           <span class="aho-sla-trend__fill" style="width:${trend.toFixed(1)}%"></span>
         </span>
-      </td>
+      </td>`}
     </tr>
     ${renderDetailsRow(row, expanded, dateLabel)}
   `;
@@ -695,6 +702,8 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date))
   const missingFields = row.missingDetailFields || [];
   const details = row.detailItems || [];
   const headers = [
+    ["_no", "No"],
+    ["_date", "Tanggal"],
     ["storeCode", "Kode Toko"],
     ["storeName", "Nama Toko"],
     ["responsible", "Nama Penanggung"],
@@ -732,11 +741,13 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date))
                   <tr>${headers.map(([, label]) => `<th scope="col">${label}</th>`).join("")}</tr>
                 </thead>
                 <tbody>
-                  ${details.map((item) => `
+                  ${details.map((item, index) => `
                     <tr>
                       ${headers.map(([key, label]) => {
                         let value = "";
-                        if (key === "durationMinutes") value = formatAhoSlaDuration(item[key]);
+                        if (key === "_no") value = formatNumber(index + 1);
+                        else if (key === "_date") value = formatAhoSlaDate(item.date || row.date);
+                        else if (key === "durationMinutes") value = formatAhoSlaDuration(item[key]);
                         else if (key === "achievement") value = formatAhoSlaAchievement(item[key]);
                         else value = item[key] || "—";
                         

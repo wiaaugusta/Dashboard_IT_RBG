@@ -6185,9 +6185,23 @@
 
 .aho-sla-details__table-wrap {
   overflow-x: auto;
+  overflow-y: auto;
+  max-height: 400px;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   background: var(--color-surface);
+}
+
+.aho-sla-details__table-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.aho-sla-details__table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .aho-sla-details__table {
@@ -6349,6 +6363,29 @@
   border-radius: inherit;
   background: #397fe0;
   transition: width var(--transition-base);
+}
+
+.aho-sla-over30-cell {
+  width: 22%;
+  min-width: 110px;
+}
+
+.aho-sla-over30 {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.aho-sla-over30 strong {
+  color: #dc2626;
+  font-weight: 750;
+}
+
+.aho-sla-over30__pct {
+  color: var(--color-text-secondary);
+  font-weight: 600;
 }
 
 .aho-sla-daily__footer {
@@ -6693,9 +6730,17 @@
   }
 
   .aho-sla-details__table-wrap {
-    overflow: visible;
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 60vh;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
     border: 0;
     background: transparent;
+  }
+
+  .aho-sla-details__table-wrap::-webkit-scrollbar {
+    display: none;
   }
 
   .aho-sla-details__table,
@@ -6742,8 +6787,8 @@
     text-transform: uppercase;
   }
 
-  .aho-sla-details__table td:nth-child(2),
-  .aho-sla-details__table td:nth-child(5) {
+  .aho-sla-details__table td:nth-child(4),
+  .aho-sla-details__table td:nth-child(6) {
     grid-column: 1 / -1;
   }
 }

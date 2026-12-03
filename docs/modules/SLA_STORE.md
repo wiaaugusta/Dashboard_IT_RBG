@@ -71,8 +71,9 @@ Script Properties:
   mengembalikan `api: "sla-v2"` berisi `summary` (total problem, total waktu,
   rata-rata, `kpiPercent`, rincian) dan `previous` (tren bulan
   sebelumnya saat satu bulan dipilih). Perhitungan dilakukan backend.
-  Bila 12 bulan dipilih, backend mengelompokkan per bulan
+  Bila lebih dari satu bulan dipilih, backend mengelompokkan per bulan
   (`groupBy: "month"`, row berlabel `Jan 2026`); selain itu per tanggal.
+  Tiap row juga membawa `over30Count`/`over30Percent` (tiket > 30 menit).
 - Response action lain: `api: "sla-v1"`, `module: "sla"`, `table` berisi
   `range`, `readRange`, `headerRow`, `headers`, `headerKeys`, `items`, `total`.
 - Item memakai key camelCase dari header; `__row` = nomor baris spreadsheet.
@@ -88,9 +89,10 @@ Detail kontrak lengkap ada di `docs/DATA_AND_API.md` bagian SLA AHO STORE.
 Parent `/aho` menampilkan SLA AHO Store dari action
 `getSlaAhoStoreSummary`. Dashboard menyediakan satu period picker untuk tahun
 dan bulan multi-select; KPI mengikuti periode terpilih, sedangkan tabel
-merinci tanggal dengan problem berdasarkan `tglTerima`. Saat semua bulan
-dipilih, tabel berubah menjadi rincian per bulan (kolom "Bulan", mis.
-`Jan 2026`). Agregasi total
+merinci tanggal dengan problem berdasarkan `tglTerima`. Saat lebih dari satu
+bulan dipilih, tabel berubah menjadi rincian per bulan (kolom "Bulan", mis.
+`Jan 2026`) dengan kolom "Over 30M" berisi jumlah dan persentase tiket
+> 30 menit; tabel detail tetap memakai tanggal tiket asli. Agregasi total
 problem, total waktu, rata-rata, persentase KPI, dan tren bulan sebelumnya
 dikerjakan backend per filter. `waktuPenyelesaian` adalah durasi pecahan hari
 (`0.0125` hari = 18 menit); total dan rata-rata dihitung dari nilai durasi
