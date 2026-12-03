@@ -92,7 +92,9 @@ dan bulan multi-select; KPI mengikuti periode terpilih, sedangkan tabel
 merinci tanggal dengan problem berdasarkan `tglTerima`. Saat lebih dari satu
 bulan dipilih, tabel berubah menjadi rincian per bulan (kolom "Bulan", mis.
 `Jan 2026`) dengan kolom "Over 30M" berisi jumlah dan persentase tiket
-> 30 menit; tabel detail tetap memakai tanggal tiket asli dan hanya
+> 30 menit; persentase memakai badge dengan warna bertahap (hijau <=40%,
+kuning >40-60%, merah >60%) dan nilai 0 diganti ikon centang hijau. Tabel
+detail tetap memakai tanggal tiket asli dan hanya
 menampilkan kolom Tanggal saat mode bulanan (bukan pada mode harian satu
 bulan). Agregasi total
 problem, total waktu, rata-rata, persentase KPI, dan tren bulan sebelumnya

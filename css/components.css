@@ -6372,20 +6372,46 @@
 
 .aho-sla-over30 {
   display: inline-flex;
-  align-items: baseline;
-  gap: 5px;
-  color: var(--color-text);
+  align-items: center;
+  gap: 6px;
   font-variant-numeric: tabular-nums;
 }
 
-.aho-sla-over30 strong {
-  color: #dc2626;
+.aho-sla-over30__count {
+  min-width: 2ch;
+  color: var(--color-text);
   font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
-.aho-sla-over30__pct {
-  color: var(--color-text-secondary);
-  font-weight: 600;
+.aho-sla-over30__badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: .01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.aho-sla-over30__badge--ok {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.aho-sla-over30__badge--warn {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.aho-sla-over30__badge--danger {
+  background: #fee2e2;
+  color: #dc2626;
 }
 
 .aho-sla-daily__footer {

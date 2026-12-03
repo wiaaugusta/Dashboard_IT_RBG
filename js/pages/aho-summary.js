@@ -657,6 +657,9 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate, monthly = false) {
   const singleProblem = row.problems === 1;
   const hasLongDuration = row.detailItems?.some(item => item.durationMinutes != null && item.durationMinutes > 30);
   const dateLabel = monthly && row.label ? row.label : formatAhoSlaDate(row.date);
+  const over30Count = Number(row.over30Count) || 0;
+  const over30Percent = Number(row.over30Percent) || 0;
+  const over30Tone = over30Percent <= 40 ? "ok" : over30Percent <= 60 ? "warn" : "danger";
 
   return `
     <tr class="${expanded ? "is-expanded" : ""}">
@@ -683,10 +686,14 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate, monthly = false) {
       <td data-label="Rata-rata waktu">${formatAhoSlaDuration(row.averageMinutes)}</td>
       ${monthly ? `
       <td class="aho-sla-over30-cell" data-label="Over 30M">
-        <span class="aho-sla-over30" role="img" aria-label="${formatNumber(row.over30Count)} tiket lebih dari 30 menit, ${formatNumber(row.over30Percent)} persen">
-          <strong>${formatNumber(row.over30Count)}</strong>
-          <span class="aho-sla-over30__pct">(${formatNumber(row.over30Percent)}%)</span>
-        </span>
+        ${over30Count > 0 ? `
+          <span class="aho-sla-over30" role="img" aria-label="${formatNumber(over30Count)} tiket lebih dari 30 menit, ${formatNumber(over30Percent)} persen">
+            <strong class="aho-sla-over30__count">${formatNumber(over30Count)}</strong>
+            <span class="aho-sla-over30__badge aho-sla-over30__badge--${over30Tone}">${formatNumber(over30Percent)}%</span>
+          </span>` : `
+          <span class="aho-sla-indicator aho-sla-indicator--ok" role="img" aria-label="Tidak ada tiket lebih dari 30 menit">
+            ${icon("check-circle", { size: 15, strokeWidth: 2.4 })}
+          </span>`}
       </td>` : `
       <td class="aho-sla-trend-cell" data-label="Tren waktu">
         <span class="aho-sla-trend" role="img" aria-label="Tren total waktu ${formatAhoSlaDuration(row.totalMinutes)}">
