@@ -131,7 +131,7 @@ Aturan pembaruan:
   `clasp update-deployment AKfycbyld_jhumhTe3FY2Yta9csQDIsAYe5l_el0BO917FF7USX1Ssj_QQHFSG1gGejHuoRt -V <versi> -d "..."`
 - Catatan historis: jangan membuat deployment baru atau memakai `clasp deploy` jika tujuan masih mempertahankan URL stabil. Verifikasi deployment dan kebutuhan terbaru sebelum tindakan.
 - Deployment production adalah tindakan berdampak besar: jangan push/deploy backend atau mengubah URL production tanpa permintaan/konfirmasi eksplisit. Perintah di bawah adalah referensi operasional, bukan izin otomatis untuk deploy.
-- Snapshot historis saat dokumen ini terakhir dicatat: backend versi 63 (SLA AHO Store: agregasi bulanan `groupBy` + KPI percent; sebelumnya v62 agregasi backend). Versi production saat ini wajib diverifikasi sebelum deploy.
+- Snapshot historis saat dokumen ini terakhir dicatat: backend versi 64 (SLA AHO Store: agregasi multi-bulan `groupBy`, kolom Over 30M, tanggal detail; sebelumnya v63 agregasi bulanan). Versi production saat ini wajib diverifikasi sebelum deploy.
 - Test tabel ITAM (DOM): `node .harness/build-managepc-test.mjs; Copy-Item .harness\test-itam-table.html github-files\__test-itam.html; node .harness/run-itam-test.mjs` (hapus `__test-itam.html` setelahnya).
 
 
@@ -173,7 +173,7 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 - Parent `/aho` memakai action `getSlaAhoStoreSummary` (api `sla-v2`): satu period picker menggabungkan tahun + multi-select bulan; backend menghitung total problem, total waktu, rata-rata, rincian harian, tren bulan sebelumnya (`previous`), `availableYears`, dan `kpiPercent` per filter `year`+`months`. Durasi berasal dari `waktuPenyelesaian` dalam pecahan hari (`0.0125` = 18 menit). Tanggal tanpa problem disembunyikan. Tanggal dengan >1 problem dapat dibuka untuk detail Kode Toko, Nama Toko, Nama Penanggung, Waktu Penyelesaian, dan Ach SLA (nilai `100` ditampilkan `100%`).
 - KPI Store: `kpiPercent = (averageMinutes / 120) * 0.7 * 100` (Store 70%, basis 120 menit). Office (30%, basis 60 menit) belum tersedia; rencana gabungan Store+Office = kontribusi kedua komponen.
 - Client cache SLA agregasi memakai owner `role|NIK` + filter (tahun+bulan), deduplikasi request; tidak lagi menyimpan/menghitung data mentah di frontend. Backend tetap membatasi data ke `ADMIN`/`IT_STORE`; submenu SLA Store dan Form Hardware tidak diubah.
-- Perubahan backend agregasi bulanan (`groupBy`) di `Modules/Sla.js` sudah di-push dan di-deploy sebagai versi 63 ke deployment stabil `AKfycbyld_jhumhTe3FY2Yta9csQDIsAYe5l_el0BO917FF7USX1Ssj_QQHFSG1gGejHuoRt`.
+- Perubahan backend agregasi multi-bulan (`groupBy`) di `Modules/Sla.js` sudah di-push dan di-deploy sebagai versi 64 ke deployment stabil `AKfycbyld_jhumhTe3FY2Yta9csQDIsAYe5l_el0BO917FF7USX1Ssj_QQHFSG1gGejHuoRt`.
 - Dashboard AHO Store (`js/pages/aho-summary.js`, `css/components.css`): 3 kartu KPI berurutan Total Problem (kiri, bg orange tipis `#fff7ed`, ikon `ticket`), Total Waktu Penyelesaian (tengah, bg biru tipis `#eff6ff`, ikon `timer`), Rata-rata per Problem (kanan, bg hijau lembut `#f0fdf4`, ikon `gauge`). Kartu Rata-rata menampilkan durasi + pemisah vertikal + persentase KPI (`.aho-sla-stat__divider`, `.aho-sla-stat__value-meta`, warna aksen kartu). Kartu compact (min-height 80px), padding 14px 16px. Ikon 40px (svg 22px), label 12px weight 700 (IBM Plex Sans), nilai 21px weight 700 (IBM Plex Sans, tabular nums). Sparkline bezier dengan area gradient. Tren badge: nilai (↑/↓) berwarna, "vs [Bulan]" hitam tebal. Header tabel: judul "Rincian harian · ..." dengan subjudul "Detail per tanggal waktu penyelesaian IT" (bar-chart icon). Grid kartu: 3 kolom >=901px, 2 kolom 561–900px, 1 kolom <=560px.
 
 ## Memori Otomatis (opencode-mem)
@@ -191,7 +191,7 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 ## Status Terakhir
 - Ikon Lucide lokal: 83 ikon, opsi `size`/`strokeWidth`/`color`/`label`, fallback `dashboard`; semua 36 nama ikon yang dipakai tersedia dan galeri 83/83 render.
 - Frontend commit terakhir: `593c851` (`feat(aho): monthly multi-month over30 column, detail numbering and date`), sudah di-push ke `origin/main`; service-worker v111.
-- Backend production: versi 63 (`clasp push` 10 file, `clasp version 63`, `update-deployment` URL stabil) untuk agregasi bulanan AHO.
+- Backend production: versi 64 (`clasp push` 10 file, `clasp version 64`, `update-deployment` URL stabil) untuk multi-bulan + Over 30M AHO.
 - Tabel rincian AHO: kolom Total waktu menampilkan badge status di kiri durasi (durasi rata kiri). Badge kotak membulat (radius 8px) latar tipis + ikon berwarna lebih tebal, dihitung dari waktu penyelesaian per toko: hijau `check-circle` (≤30 menit), kuning `alert` segitiga (30–60 menit), merah `alert-circle` (>60 menit).
 - Saat lebih dari satu bulan dipilih, backend mengelompokkan baris per bulan (`groupBy: "month"`, label `Jan 2026`), kolom pertama menjadi "Bulan" dan kolom tren menjadi "Over 30M" berisi jumlah + persentase tiket >30 menit (`over30Count`/`over30Percent`); selain itu rincian harian. Perhitungan tetap backend.
 - Tabel detail AHO menampilkan kolom No + Tanggal (tanggal tiket asli) dan dibatasi 10 baris terlihat di viewport 400px dengan scrollbar tersembunyi serta header sticky.
