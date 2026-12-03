@@ -92,7 +92,9 @@ dan bulan multi-select; KPI mengikuti periode terpilih, sedangkan tabel
 merinci tanggal dengan problem berdasarkan `tglTerima`. Saat lebih dari satu
 bulan dipilih, tabel berubah menjadi rincian per bulan (kolom "Bulan", mis.
 `Jan 2026`) dengan kolom "Over 30M" berisi jumlah dan persentase tiket
-> 30 menit; tabel detail tetap memakai tanggal tiket asli. Agregasi total
+> 30 menit; tabel detail tetap memakai tanggal tiket asli dan hanya
+menampilkan kolom Tanggal saat mode bulanan (bukan pada mode harian satu
+bulan). Agregasi total
 problem, total waktu, rata-rata, persentase KPI, dan tren bulan sebelumnya
 dikerjakan backend per filter. `waktuPenyelesaian` adalah durasi pecahan hari
 (`0.0125` hari = 18 menit); total dan rata-rata dihitung dari nilai durasi
@@ -109,7 +111,10 @@ ditunjukkan secara eksplisit di area detail.
 
 Frontend cache menyimpan hasil agregasi per `role|NIK` dan filter
 (tahun+bulan) di memori dan `sessionStorage`; request simultan dideduplikasi
-dan cache dibersihkan saat owner berganti. Akses tetap dibatasi backend ke
+dan cache dibersihkan saat owner berganti. Prefix cache ber-versi
+(`aho-sla-summary:v2:`) dan entri lama dibersihkan agar payload
+`groupBy` lama tidak dipakai setelah aturan agregasi berubah. Akses tetap
+dibatasi backend ke
 `ADMIN` dan `IT_STORE`. Submenu AHO lain dan action
 `getSlaAhoAll`/`getSlaPendingAho` tidak berubah.
 

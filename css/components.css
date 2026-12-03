@@ -6787,8 +6787,8 @@
     text-transform: uppercase;
   }
 
-  .aho-sla-details__table td:nth-child(4),
-  .aho-sla-details__table td:nth-child(6) {
+  .aho-sla-details__table td[data-field="storeName"],
+  .aho-sla-details__table td[data-field="issue"] {
     grid-column: 1 / -1;
   }
 }

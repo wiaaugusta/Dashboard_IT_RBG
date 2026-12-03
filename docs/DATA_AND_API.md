@@ -1680,8 +1680,9 @@ sebelumnya). `kpiPercent` dihitung backend dengan
 dan `year`; `key` berbentuk `YYYY-MM`. Setiap row juga membawa
 `over30Count` dan `over30Percent` (tiket dengan waktu penyelesaian > 30 menit
 dibagi tiket yang punya durasi valid). Setiap item pada `detailItems` membawa
-`date` `{ year, month, day }` tanggal tiket asli agar kolom Tanggal tetap
-akurat pada mode bulanan.
+`date` `{ year, month, day }` tanggal tiket asli. Frontend hanya menampilkan
+kolom Tanggal pada detail saat mode bulanan aktif; mode harian (satu bulan)
+tidak menampilkan kolom Tanggal karena sudah pasti tanggal baris tersebut.
 
 Response `getSlaAhoStore` / `getSlaAhoAll` / `getSlaPendingAho` tetap memakai
 `api: "sla-v1"` dan mengirim `table` mentah:
@@ -1737,7 +1738,9 @@ mengirim agregasi per bulan dan tabel berubah menjadi kolom "Bulan" (mis.
 Frontend menyimpan cache hasil per owner sesi `role|NIK` dan filter di memori
 dan `sessionStorage`, menduplikasi request yang sedang berjalan, memakai ulang
 hasil saat pengguna kembali ke filter yang sama, serta membersihkan cache saat
-owner berganti.
+owner berganti. Prefix cache diberi versi (`aho-sla-summary:v2:`) dan entri
+prefix lama dibersihkan agar hasil dengan mode agregasi lama tidak dipakai
+setelah aturan backend berubah.
 
 Satu period picker berisi pilihan tahun dan multi-select bulan menyaring KPI
 serta rincian harian. Setiap tiket dihitung pada tanggal `tglTerima`; durasi

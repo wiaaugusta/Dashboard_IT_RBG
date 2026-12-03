@@ -694,16 +694,16 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate, monthly = false) {
         </span>
       </td>`}
     </tr>
-    ${renderDetailsRow(row, expanded, dateLabel)}
+    ${renderDetailsRow(row, expanded, dateLabel, monthly)}
   `;
 }
 
-function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date)) {
+function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date), monthly = row.month != null) {
   const missingFields = row.missingDetailFields || [];
   const details = row.detailItems || [];
-  const headers = [
-    ["_no", "No"],
-    ["_date", "Tanggal"],
+  const headers = [["_no", "No"]];
+  if (monthly) headers.push(["_date", "Tanggal"]);
+  headers.push(
     ["storeCode", "Kode Toko"],
     ["storeName", "Nama Toko"],
     ["responsible", "Nama Penanggung"],
@@ -711,7 +711,7 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date))
     ["durationMinutes", "Waktu Penyelesaian"],
     ["targetDays", "Target Hari"],
     ["achievement", "Ach SLA"]
-  ];
+  );
 
   return `
     <tr class="aho-sla-details-row ${expanded ? "is-expanded" : "is-collapsed"}">
@@ -736,7 +736,7 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date))
               </p>
             ` : ""}
             <div class="aho-sla-details__table-wrap">
-              <table class="aho-sla-details__table">
+              <table class="aho-sla-details__table${monthly ? " aho-sla-details__table--monthly" : ""}">
                 <thead>
                   <tr>${headers.map(([, label]) => `<th scope="col">${label}</th>`).join("")}</tr>
                 </thead>
@@ -756,7 +756,7 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date))
                         const isLong = isDuration && item[key] > 30;
                         const displayValue = isIssue ? value.charAt(0).toUpperCase() + value.slice(1).toLowerCase() : value;
                         
-                        return `<td data-label="${label}" class="${isLong ? 'text-danger' : ''}">
+                        return `<td data-label="${label}" data-field="${key}" class="${isLong ? 'text-danger' : ''}">
                           ${isIssue ? `
                             <div class="mpc-kav-marquee" onmouseenter="this.querySelector('.mpc-kav-marquee__text').classList.add('is-scrolling')" onmouseleave="this.querySelector('.mpc-kav-marquee__text').classList.remove('is-scrolling')">
                               <span class="mpc-kav-marquee__text">${escapeHtml(displayValue)}</span>

@@ -14,7 +14,8 @@ import { loadSlaAhoStoreSummary } from "./api.js";
 const SUMMARY_CACHE = new Map();
 const SUMMARY_REQUESTS = new Map();
 
-const STORAGE_PREFIX = "aho-sla-summary:";
+const STORAGE_PREFIX = "aho-sla-summary:v2:";
+const LEGACY_STORAGE_PREFIX = "aho-sla-summary:";
 const STORAGE_OWNER_KEY = STORAGE_PREFIX + "owner";
 
 function ownerKey(session) {
@@ -33,8 +34,28 @@ function cacheKey(session, year, months) {
   return `${ownerKey(session)}|${filterKey(year, months)}`;
 }
 
+function clearLegacyEntries() {
+  try {
+    const stale = [];
+    for (let index = 0; index < sessionStorage.length; index += 1) {
+      const key = sessionStorage.key(index);
+      if (
+        key &&
+        key.startsWith(LEGACY_STORAGE_PREFIX) &&
+        !key.startsWith(STORAGE_PREFIX)
+      ) {
+        stale.push(key);
+      }
+    }
+    stale.forEach((key) => sessionStorage.removeItem(key));
+  } catch (error) {
+    console.warn("[aho-sla-cache] gagal membersihkan cache lama:", error);
+  }
+}
+
 function ensureOwner(session) {
   try {
+    clearLegacyEntries();
     const owner = ownerKey(session);
     const stored = sessionStorage.getItem(STORAGE_OWNER_KEY);
     if (stored === owner) return;
