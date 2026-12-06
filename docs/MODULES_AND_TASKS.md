@@ -299,7 +299,7 @@ AHO memiliki dua sub-modul utama:
 ## 9.1 SLA AHO STORE
 
 Status backend:
-DONE (baca tabel AHO Store `B2:S500`, AHO All `W2:AP10000`, Pending AHO
+DONE (baca tabel AHO Store `B2:S4000`, AHO All `W2:AP15000`, Pending AHO
 `AT2:BC100`; auth ADMIN/IT_STORE; cache server 10 menit) — lihat
 `docs/modules/SLA_STORE.md`.
 

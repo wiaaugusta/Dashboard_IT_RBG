@@ -1611,9 +1611,9 @@ Backend `APPSCRIPT/Modules/Sla.js` membaca tiga tabel dari tab
 
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
-| `getSlaAhoStore` | `ahoStore` | `B2:S500` | SLA AHO Store (data mentah) |
-| `getSlaAhoStoreSummary` | `ahoStore` | `B2:S500` | Agregasi dashboard AHO Store |
-| `getSlaAhoAll` | `ahoAll` | `W2:AP10000` | SLA AHO All |
+| `getSlaAhoStore` | `ahoStore` | `B2:S4000` | SLA AHO Store (data mentah) |
+| `getSlaAhoStoreSummary` | `ahoStore` | `B2:S4000` | Agregasi dashboard AHO Store |
+| `getSlaAhoAll` | `ahoAll` | `W2:AP15000` | SLA AHO All |
 | `getSlaPendingAho` | `pendingAho` | `AT2:BC100` | Pending AHO |
 
 Semua action memerlukan sesi valid dan role `ADMIN` atau `IT_STORE`.
@@ -1698,8 +1698,8 @@ Response `getSlaAhoStore` / `getSlaAhoAll` / `getSlaPendingAho` tetap memakai
     "table": {
       "table": "ahoStore",
       "label": "SLA AHO STORE",
-      "range": "B2:S500",
-      "readRange": "B1:S500",
+      "range": "B2:S4000",
+      "readRange": "B1:S4000",
       "headerRow": 2,
       "totalColumns": 18,
       "headers": ["..."],

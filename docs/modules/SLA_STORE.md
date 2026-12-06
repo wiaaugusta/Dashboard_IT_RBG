@@ -35,8 +35,8 @@ Tab `MASTER SLA STORE` berisi tiga blok tabel:
 
 | Tabel | Range | Kolom |
 | --- | --- | --- |
-| SLA AHO STORE | `B2:S500` | 18 |
-| SLA AHO ALL | `W2:AP10000` | 20 |
+| SLA AHO STORE | `B2:S4000` | 18 |
+| SLA AHO ALL | `W2:AP15000` | 20 |
 | PENDING AHO | `AT2:BC100` | 10 |
 
 Header berada di dalam range dan dideteksi otomatis (baris dengan sel terisi
@@ -60,9 +60,9 @@ Script Properties:
 
 | Action | Tabel |
 | --- | --- |
-| `getSlaAhoStore` | SLA AHO STORE (`B2:S500`, data mentah) |
-| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:S500`, agregasi dashboard) |
-| `getSlaAhoAll` | SLA AHO ALL (`W2:AP10000`) |
+| `getSlaAhoStore` | SLA AHO STORE (`B2:S4000`, data mentah) |
+| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:S4000`, agregasi dashboard) |
+| `getSlaAhoAll` | SLA AHO ALL (`W2:AP15000`) |
 | `getSlaPendingAho` | PENDING AHO (`AT2:BC100`) |
 
 - Auth: session valid, role `ADMIN` atau `IT_STORE`.
