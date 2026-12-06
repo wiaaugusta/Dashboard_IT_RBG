@@ -1611,10 +1611,10 @@ Backend `APPSCRIPT/Modules/Sla.js` membaca tiga tabel dari tab
 
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
-| `getSlaAhoStore` | `ahoStore` | `B2:N500` | SLA AHO Store (data mentah) |
-| `getSlaAhoStoreSummary` | `ahoStore` | `B2:N500` | Agregasi dashboard AHO Store |
-| `getSlaAhoAll` | `ahoAll` | `R2:AG10000` | SLA AHO All |
-| `getSlaPendingAho` | `pendingAho` | `AK2:AT100` | Pending AHO |
+| `getSlaAhoStore` | `ahoStore` | `B2:S500` | SLA AHO Store (data mentah) |
+| `getSlaAhoStoreSummary` | `ahoStore` | `B2:S500` | Agregasi dashboard AHO Store |
+| `getSlaAhoAll` | `ahoAll` | `W2:AP10000` | SLA AHO All |
+| `getSlaPendingAho` | `pendingAho` | `AT2:BC100` | Pending AHO |
 
 Semua action memerlukan sesi valid dan role `ADMIN` atau `IT_STORE`.
 Request body: `{ action, sessionToken, refresh? }`. `refresh: true` melewati
@@ -1698,10 +1698,10 @@ Response `getSlaAhoStore` / `getSlaAhoAll` / `getSlaPendingAho` tetap memakai
     "table": {
       "table": "ahoStore",
       "label": "SLA AHO STORE",
-      "range": "B2:N500",
-      "readRange": "B1:N500",
+      "range": "B2:S500",
+      "readRange": "B1:S500",
       "headerRow": 2,
-      "totalColumns": 13,
+      "totalColumns": 18,
       "headers": ["..."],
       "headerKeys": ["..."],
       "items": [{ "no": "1", "ticket": "...", "__row": 3 }],
@@ -1738,7 +1738,7 @@ mengirim agregasi per bulan dan tabel berubah menjadi kolom "Bulan" (mis.
 Frontend menyimpan cache hasil per owner sesi `role|NIK` dan filter di memori
 dan `sessionStorage`, menduplikasi request yang sedang berjalan, memakai ulang
 hasil saat pengguna kembali ke filter yang sama, serta membersihkan cache saat
-owner berganti. Prefix cache diberi versi (`aho-sla-summary:v2:`) dan entri
+owner berganti. Prefix cache diberi versi (`aho-sla-summary:v3:`) dan entri
 prefix lama dibersihkan agar hasil dengan mode agregasi lama tidak dipakai
 setelah aturan backend berubah.
 

@@ -35,9 +35,9 @@ Tab `MASTER SLA STORE` berisi tiga blok tabel:
 
 | Tabel | Range | Kolom |
 | --- | --- | --- |
-| SLA AHO STORE | `B2:N500` | 13 |
-| SLA AHO ALL | `R2:AG10000` | 16 |
-| PENDING AHO | `AK2:AT100` | 10 |
+| SLA AHO STORE | `B2:S500` | 18 |
+| SLA AHO ALL | `W2:AP10000` | 20 |
+| PENDING AHO | `AT2:BC100` | 10 |
 
 Header berada di dalam range dan dideteksi otomatis (baris dengan sel terisi
 terbanyak pada 10 baris pertama), sehingga header di baris 1 maupun 2 sama-sama
@@ -60,10 +60,10 @@ Script Properties:
 
 | Action | Tabel |
 | --- | --- |
-| `getSlaAhoStore` | SLA AHO STORE (`B2:N500`, data mentah) |
-| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:N500`, agregasi dashboard) |
-| `getSlaAhoAll` | SLA AHO ALL (`R2:AG10000`) |
-| `getSlaPendingAho` | PENDING AHO (`AK2:AT100`) |
+| `getSlaAhoStore` | SLA AHO STORE (`B2:S500`, data mentah) |
+| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:S500`, agregasi dashboard) |
+| `getSlaAhoAll` | SLA AHO ALL (`W2:AP10000`) |
+| `getSlaPendingAho` | PENDING AHO (`AT2:BC100`) |
 
 - Auth: session valid, role `ADMIN` atau `IT_STORE`.
 - Request: `{ action, sessionToken, refresh? }`.
@@ -114,7 +114,7 @@ ditunjukkan secara eksplisit di area detail.
 Frontend cache menyimpan hasil agregasi per `role|NIK` dan filter
 (tahun+bulan) di memori dan `sessionStorage`; request simultan dideduplikasi
 dan cache dibersihkan saat owner berganti. Prefix cache ber-versi
-(`aho-sla-summary:v2:`) dan entri lama dibersihkan agar payload
+(`aho-sla-summary:v3:`) dan entri lama dibersihkan agar payload
 `groupBy` lama tidak dipakai setelah aturan agregasi berubah. Akses tetap
 dibatasi backend ke
 `ADMIN` dan `IT_STORE`. Submenu AHO lain dan action
