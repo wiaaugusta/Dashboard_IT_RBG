@@ -166,7 +166,7 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 - Action `.temp` tabel Kaspersky Bermasalah memakai action backend `updateManagePcTemp` (`add`/`remove`, range B2:B200, auth `ADMIN`/`IT_OFFICE`, `LockService`, invalidasi cache Kaspersky). Tombol hapus muncul bila Source `.temp`; tombol tambah bila status `Tidak ada di .temp`. Keduanya memakai dialog Yes/No, state loading, centang sukses, auto-close ~1.5 detik, lalu refresh tabel Kaspersky dengan `forceRefresh`.
 
 ## Catatan SLA (Snapshot Teknis — Verifikasi Sebelum Mengubah)
-- Backend `APPSCRIPT/Modules/Sla.js` adalah satu modul untuk semua menu SLA. Data Store membaca tab `MASTER SLA STORE`: `B2:S500` (ahoStore), `W2:AP10000` (ahoAll), dan `AT2:BC100` (pendingAho).
+- Backend `APPSCRIPT/Modules/Sla.js` adalah satu modul untuk semua menu SLA. Data Store membaca tab `MASTER SLA STORE`: `B2:S4000` (ahoStore), `W2:AP15000` (ahoAll), dan `AT2:BC100` (pendingAho).
 - Action router: `getSlaAhoStore`, `getSlaAhoStoreSummary`, `getSlaAhoAll`, dan `getSlaPendingAho`; handler per action ada di `Modules/Sla.js`.
 - Header dideteksi otomatis (baris dengan sel terisi terbanyak pada 10 baris pertama); item memakai key camelCase dari header + `__row`; cache server data mentah 10 menit chunked dengan prefix `sla-v1`.
 - Config: semua modul SLA memakai `SPREADSHEET_MANAGE_PC_ID` (tanpa property ID terpisah); nama tab per tabel diatur lewat Script Property pada definisi tabel — data Store memakai `SLA_STORE_SHEET_NAME` (default `MASTER SLA STORE`). Auth per tabel lewat field `roles` (Store: `ADMIN`/`IT_STORE`).
@@ -190,8 +190,8 @@ Jangan berhenti pada rencana jika pengguna meminta implementasi dan ruang lingku
 
 ## Status Terakhir
 - Ikon Lucide lokal: 83 ikon, opsi `size`/`strokeWidth`/`color`/`label`, fallback `dashboard`; semua 36 nama ikon yang dipakai tersedia dan galeri 83/83 render.
-- Frontend commit terakhir: `e5158c7` (`feat(aho): use SLA AHO minutes and Tanggal Problem; refresh detail columns`), sudah di-push ke `origin/main`; service-worker v115.
-- Backend production: versi 66 (SLA AHO: total dari kolom SLA AHO menit + tanggal problem; detail No. Problem/Tanggal Problem/Tanggal Solve).
+- Frontend commit terakhir: `5bb386b` (`docs(aho): extend SLA ranges to store B2:S4000 and all W2:AP15000`), sudah di-push ke `origin/main`; service-worker v115.
+- Backend production: versi 67 (SLA AHO Store baris s/d 4000 `B2:S4000`, AHO All s/d 15000 `W2:AP15000`; total dari kolom SLA AHO menit + tanggal problem).
 - Tabel rincian AHO: kolom Total waktu menampilkan badge status di kiri durasi (durasi rata kiri). Badge kotak membulat (radius 8px) latar tipis + ikon berwarna lebih tebal, dihitung dari nilai SLA AHO per toko: hijau `check-circle` (≤30 menit), kuning `alert` segitiga (30–60 menit), merah `alert-circle` (>60 menit).
 - Saat lebih dari satu bulan dipilih, backend mengelompokkan baris per bulan (`groupBy: "month"`, label `Jan 2026`), kolom pertama menjadi "Bulan" dan kolom tren menjadi "Over 30M" berisi jumlah + persentase tiket >30 menit (`over30Count`/`over30Percent`); persentase memakai badge warna bertahap (hijau <=40%, kuning >40-60%, merah >60%), angka jumlah rata kanan dengan lebar 2 digit, dan nilai 0 diganti ikon centang hijau. Selain itu rincian harian. Perhitungan tetap backend.
 - Tabel detail AHO menampilkan kolom No + No. Problem + Tanggal Problem (tanggal problem asli) pada mode harian maupun bulanan, lalu Kode Toko, Nama Toko, Nama Penanggung, Masalah, Tanggal Solve, dan SLA AHO (menit). Target Hari dan Ach SLA dihapus. Detail dibatasi 10 baris terlihat di viewport 400px dengan scrollbar tersembunyi serta header sticky.
