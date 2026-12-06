@@ -39,13 +39,3 @@ export function formatAhoSlaDate(parts) {
   if (!month) return "—";
   return `${String(parts.day).padStart(2, "0")} ${month.label} ${parts.year}`;
 }
-
-export function formatAhoSlaAchievement(value) {
-  const text = String(value == null ? "" : value).trim();
-  if (!text) return "—";
-  if (text.endsWith("%")) return text;
-
-  const numeric = Number(text.replace(",", "."));
-  if (!Number.isFinite(numeric)) return text;
-  return `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(numeric)}%`;
-}

@@ -200,11 +200,12 @@ Ketentuan:
 
 Parent `/aho` menampilkan dashboard SLA Store dengan satu period picker untuk
 tahun dan multi-select bulan, tiga KPI (total waktu, total problem, rata-rata
-waktu), serta rincian harian berdasarkan tanggal `Tgl Terima`. Hanya tanggal
+waktu), serta rincian harian berdasarkan `Tanggal Problem`. Hanya tanggal
 dengan problem yang ditampilkan. Bar tren, bila digunakan, harus bersumber dari
-total waktu aktual. Tanggal dengan lebih dari satu problem dapat dibuka untuk
-menampilkan detail tiket termasuk kode/nama toko, penanggung jawab, waktu
-penyelesaian, dan Ach SLA. Semua KPI dan rincian mengikuti periode terpilih.
+total waktu aktual (kolom SLA AHO, menit). Tanggal dengan lebih dari satu
+problem dapat dibuka untuk menampilkan detail tiket termasuk no/nomor problem,
+tanggal problem, kode/nama toko, penanggung jawab, masalah, tanggal solve, dan
+SLA AHO. Semua KPI dan rincian mengikuti periode terpilih.
 Pada layar kecil, rincian tetap mempertahankan tanggal dan metrik penting.
 
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:

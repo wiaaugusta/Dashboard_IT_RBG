@@ -306,7 +306,7 @@ DONE (baca tabel AHO Store `B2:S500`, AHO All `W2:AP10000`, Pending AHO
 Dashboard parent `/aho`:
 
 - [x] Ringkasan SLA AHO Store: total waktu, total problem, dan rata-rata
-- [x] Filter tahun dan bulan multi-select; rincian harian berbasis Tgl Terima
+- [x] Filter tahun dan bulan multi-select; rincian harian berbasis Tanggal Problem
 - [x] Cache client per sesi `role|NIK` dengan deduplikasi request
 - [ ] Detail tiket/search/sort pada submenu (di luar cakupan dashboard parent)
 

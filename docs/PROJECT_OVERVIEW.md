@@ -198,7 +198,7 @@ Pada tahap awal modul KPI belum perlu memiliki data.
 
 Modul AHO memiliki submenu. Parent `/aho` menampilkan dashboard SLA AHO
 Store dengan filter tahun dan multi-select bulan, KPI sesuai periode,
-serta rincian problem dan waktu penyelesaian per tanggal terima. Submenu
+serta rincian problem dan SLA AHO (menit) per tanggal problem. Submenu
 SLA AHO Store dan SLA Form Hardware tetap tersedia sebagai route terpisah.
 
 ### SLA AHO STORE

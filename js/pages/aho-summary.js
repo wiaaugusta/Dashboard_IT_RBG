@@ -6,7 +6,6 @@ import {
   loadAhoSlaStoreSummaryCached
 } from "../aho-sla-cache.js";
 import {
-  formatAhoSlaAchievement,
   formatAhoSlaDate,
   formatAhoSlaDuration,
   getAhoSlaMonths
@@ -283,7 +282,7 @@ function renderDashboard(state) {
         <div class="aho-sla-header__icon" aria-hidden="true">${icon("store", { size: 24, strokeWidth: 1.5 })}</div>
         <div>
           <h1 style="text-transform: uppercase;">SLA AHO Store</h1>
-          <span>Ringkasan waktu penyelesaian tiket berdasarkan tanggal diterima.</span>
+          <span>Ringkasan SLA AHO berdasarkan tanggal problem.</span>
         </div>
       </div>
       ${renderPeriodPicker(state, years, months, periodSummary)}
@@ -324,7 +323,7 @@ function renderDashboard(state) {
             <span class="aho-sla-daily__icon" aria-hidden="true">${icon("bar-chart-2", { size: 22, strokeWidth: 1.8 })}</span>
             <div>
               <h2 id="ahoSlaDailyTitle">Memuat rincian ${state.months.size > 1 ? "bulanan" : "harian"}...</h2>
-              <p>${state.months.size > 1 ? "Detail per bulan waktu penyelesaian IT" : "Detail per tanggal waktu penyelesaian IT"}</p>
+              <p>${state.months.size > 1 ? "Detail per bulan berdasarkan tanggal problem" : "Detail per tanggal problem"}</p>
             </div>
           </div>
         </header>
@@ -593,7 +592,7 @@ function renderDailyTable(summary, state, monthLabel) {
           <span class="aho-sla-daily__icon" aria-hidden="true">${icon("bar-chart-2", { size: 22, strokeWidth: 1.8 })}</span>
           <div>
             <h2 id="ahoSlaDailyTitle">${escapeHtml(tableTitle)}</h2>
-            <p>${monthly ? "Detail per bulan waktu penyelesaian IT" : "Detail per tanggal waktu penyelesaian IT"}</p>
+            <p>${monthly ? "Detail per bulan berdasarkan tanggal problem" : "Detail per tanggal problem"}</p>
           </div>
         </div>
       </header>
@@ -634,15 +633,15 @@ function renderAhoSlaStatusBadge(detailItems) {
   const max = Math.max(...durations);
   let modifier = "ok";
   let name = "check-circle";
-  let label = "Waktu penyelesaian 30 menit atau kurang";
+  let label = "SLA AHO 30 menit atau kurang";
   if (max > 60) {
     modifier = "danger";
     name = "alert-circle";
-    label = "Waktu penyelesaian lebih dari 1 jam";
+    label = "SLA AHO lebih dari 1 jam";
   } else if (max > 30) {
     modifier = "warn";
     name = "alert";
-    label = "Waktu penyelesaian 30 sampai 60 menit";
+    label = "SLA AHO 30 sampai 60 menit";
   }
 
   return `<span class="aho-sla-indicator aho-sla-indicator--${modifier}" role="img" aria-label="${label}">${icon(name, { size: 15, strokeWidth: 2.4 })}</span>`;
@@ -708,17 +707,17 @@ function renderDailyRow(row, maxDailyMinutes, expandedDate, monthly = false) {
 function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date), monthly = row.month != null) {
   const missingFields = row.missingDetailFields || [];
   const details = row.detailItems || [];
-  const headers = [["_no", "No"]];
-  if (monthly) headers.push(["_date", "Tanggal"]);
-  headers.push(
+  const headers = [
+    ["_no", "No"],
+    ["noProblem", "No. Problem"],
+    ["_problemDate", "Tanggal Problem"],
     ["storeCode", "Kode Toko"],
     ["storeName", "Nama Toko"],
     ["responsible", "Nama Penanggung"],
     ["issue", "Masalah"],
-    ["durationMinutes", "Waktu Penyelesaian"],
-    ["targetDays", "Target Hari"],
-    ["achievement", "Ach SLA"]
-  );
+    ["solveDate", "Tanggal Solve"],
+    ["durationMinutes", "SLA AHO"]
+  ];
 
   return `
     <tr class="aho-sla-details-row ${expanded ? "is-expanded" : "is-collapsed"}">
@@ -753,9 +752,9 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date),
                       ${headers.map(([key, label]) => {
                         let value = "";
                         if (key === "_no") value = formatNumber(index + 1);
-                        else if (key === "_date") value = formatAhoSlaDate(item.date || row.date);
+                        else if (key === "_problemDate") value = formatAhoSlaDate(item.date || row.date);
+                        else if (key === "solveDate") value = formatAhoSlaDate(item.solveDate);
                         else if (key === "durationMinutes") value = formatAhoSlaDuration(item[key]);
-                        else if (key === "achievement") value = formatAhoSlaAchievement(item[key]);
                         else value = item[key] || "—";
                         
                         const isIssue = key === "issue";

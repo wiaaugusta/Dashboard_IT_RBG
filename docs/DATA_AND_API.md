@@ -1678,7 +1678,7 @@ sebelumnya). `kpiPercent` dihitung backend dengan
 `(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis 120 menit). Saat
 `groupBy: "month"`, setiap row juga berisi `label` (mis. `Jan 2026`), `month`,
 dan `year`; `key` berbentuk `YYYY-MM`. Setiap row juga membawa
-`over30Count` dan `over30Percent` (tiket dengan waktu penyelesaian > 30 menit
+`over30Count` dan `over30Percent` (tiket dengan SLA AHO > 30 menit
 dibagi tiket yang punya durasi valid). Setiap item pada `detailItems` membawa
 `date` `{ year, month, day }` tanggal tiket asli. Frontend hanya menampilkan
 kolom Tanggal pada detail saat mode bulanan aktif; mode harian (satu bulan)
@@ -1743,16 +1743,17 @@ prefix lama dibersihkan agar hasil dengan mode agregasi lama tidak dipakai
 setelah aturan backend berubah.
 
 Satu period picker berisi pilihan tahun dan multi-select bulan menyaring KPI
-serta rincian harian. Setiap tiket dihitung pada tanggal `tglTerima`; durasi
-bersumber dari `waktuPenyelesaian` dalam pecahan hari (contoh
-`0.0125 × 1440 = 18 menit`). Total waktu adalah penjumlahan durasi valid;
-average adalah rata-rata durasi valid pada periode/tanggal; total problem
+serta rincian harian. Setiap tiket dihitung pada tanggal `Tanggal Problem`
+(atau kolom Bulan/Tahun untuk pengelompokan bulanan); durasi bersumber dari
+kolom `SLA AHO` yang sudah dalam satuan menit (tidak memakai
+`Waktu Penyelesaian` lagi). Total waktu adalah penjumlahan nilai SLA AHO valid;
+average adalah rata-rata nilai valid pada periode/tanggal; total problem
 adalah jumlah tiket pada tanggal tersebut. Tanggal tanpa problem tidak
 ditampilkan. Kartu rata-rata per problem menampilkan durasi dan persentase
 KPI (dipisah garis vertikal). Jika suatu tanggal memiliki lebih dari satu
-problem, tanggal dapat dibuka untuk melihat kode toko, nama toko, nama
-penanggung, waktu penyelesaian, dan Ach SLA. Ach SLA ditampilkan sebagai
-persen langsung (nilai `100` menjadi `100%`).
+problem, tanggal dapat dibuka untuk melihat No urut, No. Problem, Tanggal
+Problem, kode toko, nama toko, nama penanggung, masalah, Tanggal Solve, dan
+SLA AHO (menit). Target Hari dan Ach SLA tidak lagi ditampilkan.
 
 Otorisasi tetap dilakukan backend untuk `ADMIN`/`IT_STORE`. Submenu SLA AHO
 Store dan SLA Form Hardware tidak diubah oleh dashboard parent ini.
