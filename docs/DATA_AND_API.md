@@ -1611,8 +1611,8 @@ Backend `APPSCRIPT/Modules/Sla.js` membaca tiga tabel dari tab
 
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
-| `getSlaAhoStore` | `ahoStore` | `B2:S4000` | SLA AHO Store (data mentah) |
-| `getSlaAhoStoreSummary` | `ahoStore` | `B2:S4000` | Agregasi dashboard AHO Store |
+| `getSlaAhoStore` | `ahoStore` | `B2:T4000` | SLA AHO Store (data mentah) |
+| `getSlaAhoStoreSummary` | `ahoStore` | `B2:T4000` | Agregasi dashboard AHO Store |
 | `getSlaAhoAll` | `ahoAll` | `W2:AP15000` | SLA AHO All |
 | `getSlaPendingAho` | `pendingAho` | `AT2:BC100` | Pending AHO |
 
@@ -1698,10 +1698,10 @@ Response `getSlaAhoStore` / `getSlaAhoAll` / `getSlaPendingAho` tetap memakai
     "table": {
       "table": "ahoStore",
       "label": "SLA AHO STORE",
-      "range": "B2:S4000",
-      "readRange": "B1:S4000",
+      "range": "B2:T4000",
+      "readRange": "B1:T4000",
       "headerRow": 2,
-      "totalColumns": 18,
+      "totalColumns": 19,
       "headers": ["..."],
       "headerKeys": ["..."],
       "items": [{ "no": "1", "ticket": "...", "__row": 3 }],
@@ -1753,7 +1753,8 @@ ditampilkan. Kartu rata-rata per problem menampilkan durasi dan persentase
 KPI (dipisah garis vertikal). Jika suatu tanggal memiliki lebih dari satu
 problem, tanggal dapat dibuka untuk melihat No urut, No. Problem, Tanggal
 Problem, kode toko, nama toko, nama penanggung, masalah, Tanggal Solve, dan
-SLA AHO (menit). Target Hari dan Ach SLA tidak lagi ditampilkan.
+SLA AHO (menit); `detailItems` juga membawa `faktorProblem`. Target Hari dan
+Ach SLA tidak lagi ditampilkan.
 
 Otorisasi tetap dilakukan backend untuk `ADMIN`/`IT_STORE`. Submenu SLA AHO
 Store dan SLA Form Hardware tidak diubah oleh dashboard parent ini.

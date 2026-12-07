@@ -35,7 +35,7 @@ Tab `MASTER SLA STORE` berisi tiga blok tabel:
 
 | Tabel | Range | Kolom |
 | --- | --- | --- |
-| SLA AHO STORE | `B2:S4000` | 18 |
+| SLA AHO STORE | `B2:T4000` | 19 |
 | SLA AHO ALL | `W2:AP15000` | 20 |
 | PENDING AHO | `AT2:BC100` | 10 |
 
@@ -60,8 +60,8 @@ Script Properties:
 
 | Action | Tabel |
 | --- | --- |
-| `getSlaAhoStore` | SLA AHO STORE (`B2:S4000`, data mentah) |
-| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:S4000`, agregasi dashboard) |
+| `getSlaAhoStore` | SLA AHO STORE (`B2:T4000`, data mentah) |
+| `getSlaAhoStoreSummary` | SLA AHO STORE (`B2:T4000`, agregasi dashboard) |
 | `getSlaAhoAll` | SLA AHO ALL (`W2:AP15000`) |
 | `getSlaPendingAho` | PENDING AHO (`AT2:BC100`) |
 
@@ -108,7 +108,8 @@ memakai rumus backend `(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis
 
 Jika total problem pada tanggal lebih dari satu, tanggal dapat dibuka untuk
 menampilkan No urut, No. Problem, Tanggal Problem, kode toko, nama toko,
-nama penanggung, masalah, Tanggal Solve, dan SLA AHO (menit). Target Hari dan
+nama penanggung, masalah, Tanggal Solve, dan SLA AHO (menit); `detailItems`
+juga menyertakan `faktorProblem`. Target Hari dan
 Ach SLA tidak lagi ditampilkan. Field detail dicocokkan dari header data;
 header yang tidak tersedia ditunjukkan secara eksplisit di area detail.
 
