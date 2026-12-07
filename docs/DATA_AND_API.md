@@ -1746,7 +1746,9 @@ Satu period picker berisi pilihan tahun dan multi-select bulan menyaring KPI
 serta rincian harian. Setiap tiket dihitung pada tanggal `Tanggal Problem`
 (atau kolom Bulan/Tahun untuk pengelompokan bulanan); durasi bersumber dari
 kolom `SLA AHO` yang sudah dalam satuan menit (tidak memakai
-`Waktu Penyelesaian` lagi). Total waktu adalah penjumlahan nilai SLA AHO valid;
+`Waktu Penyelesaian` lagi). Filter Faktor Problem "Hardware": tahun 2026
+bulan Jan-Jul dikecualikan seluruhnya; tahun 2026 Agu-Des dan tahun lain
+(mis. 2027) hanya diambil bila SLA AHO <= 2660 menit. Total waktu adalah penjumlahan nilai SLA AHO valid;
 average adalah rata-rata nilai valid pada periode/tanggal; total problem
 adalah jumlah tiket pada tanggal tersebut. Tanggal tanpa problem tidak
 ditampilkan. Kartu rata-rata per problem menampilkan durasi dan persentase

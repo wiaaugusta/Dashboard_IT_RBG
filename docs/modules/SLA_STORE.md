@@ -100,7 +100,10 @@ Agregasi total
 problem, total waktu, rata-rata, persentase KPI, dan tren bulan sebelumnya
 dikerjakan backend per filter. Total waktu bersumber dari kolom `SLA AHO`
 yang sudah dalam satuan menit (bukan lagi `Waktu Penyelesaian` pecahan hari);
-total dan rata-rata dihitung dari nilai durasi valid. Tanggal tanpa problem
+total dan rata-rata dihitung dari nilai durasi valid. Filter Faktor Problem
+"Hardware": tahun 2026 bulan Jan-Jul dikecualikan seluruhnya; tahun 2026
+Agu-Des dan tahun lain (mis. 2027) hanya diambil bila SLA AHO <= 2660 menit.
+Tanggal tanpa problem
 tidak ditampilkan. Kartu rata-rata per problem
 menampilkan durasi dan persentase KPI dengan pemisah vertikal; persentase
 memakai rumus backend `(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis
