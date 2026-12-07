@@ -103,6 +103,8 @@ yang sudah dalam satuan menit (bukan lagi `Waktu Penyelesaian` pecahan hari);
 total dan rata-rata dihitung dari nilai durasi valid. Filter Faktor Problem
 "Hardware": tahun 2026 bulan Jan-Jul dikecualikan seluruhnya; tahun 2026
 Agu-Des dan tahun lain (mis. 2027) hanya diambil bila SLA AHO <= 2660 menit.
+Daftar 24 No. Problem tertentu (`SLA_AHO_EXCLUDE_NO_PROBLEM`) dikecualikan
+dari pembacaan dan seluruh perhitungan.
 Tanggal tanpa problem
 tidak ditampilkan. Kartu rata-rata per problem
 menampilkan durasi dan persentase KPI dengan pemisah vertikal; persentase
@@ -110,16 +112,16 @@ memakai rumus backend `(averageMinutes / 120) * 0.7 * 100` (Store 70%, basis
 120 menit).
 
 Jika total problem pada tanggal lebih dari satu, tanggal dapat dibuka untuk
-menampilkan No urut, No. Problem, Tanggal Problem, kode toko, nama toko,
-nama penanggung, masalah, Tanggal Solve, dan SLA AHO (menit); `detailItems`
-juga menyertakan `faktorProblem`. Target Hari dan
+menampilkan No urut, No. Problem, Tanggal Problem (lengkap dengan jam:menit),
+kode toko, nama toko, nama penanggung, masalah, Faktor Problem, dan SLA AHO
+(menit); kolom Tanggal Solve tidak lagi ditampilkan. Target Hari dan
 Ach SLA tidak lagi ditampilkan. Field detail dicocokkan dari header data;
 header yang tidak tersedia ditunjukkan secara eksplisit di area detail.
 
 Frontend cache menyimpan hasil agregasi per `role|NIK` dan filter
 (tahun+bulan) di memori dan `sessionStorage`; request simultan dideduplikasi
 dan cache dibersihkan saat owner berganti. Prefix cache ber-versi
-(`aho-sla-summary:v4:`) dan entri lama dibersihkan agar payload
+(`aho-sla-summary:v5:`) dan entri lama dibersihkan agar payload
 `groupBy` lama tidak dipakai setelah aturan agregasi berubah. Akses tetap
 dibatasi backend ke
 `ADMIN` dan `IT_STORE`. Submenu AHO lain dan action

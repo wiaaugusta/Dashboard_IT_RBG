@@ -7,6 +7,7 @@ import {
 } from "../aho-sla-cache.js";
 import {
   formatAhoSlaDate,
+  formatAhoSlaDateTime,
   formatAhoSlaDuration,
   getAhoSlaMonths
 } from "../aho-sla-data.js";
@@ -715,7 +716,7 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date),
     ["storeName", "Nama Toko"],
     ["responsible", "Nama Penanggung"],
     ["issue", "Masalah"],
-    ["solveDate", "Tanggal Solve"],
+    ["faktorProblem", "Faktor Problem"],
     ["durationMinutes", "SLA AHO"]
   ];
 
@@ -752,8 +753,7 @@ function renderDetailsRow(row, expanded, dateLabel = formatAhoSlaDate(row.date),
                       ${headers.map(([key, label]) => {
                         let value = "";
                         if (key === "_no") value = formatNumber(index + 1);
-                        else if (key === "_problemDate") value = formatAhoSlaDate(item.date || row.date);
-                        else if (key === "solveDate") value = formatAhoSlaDate(item.solveDate);
+                        else if (key === "_problemDate") value = formatAhoSlaDateTime(item.problemDate || item.date || row.date, item.problemHour, item.problemMinute);
                         else if (key === "durationMinutes") value = formatAhoSlaDuration(item[key]);
                         else value = item[key] || "—";
                         

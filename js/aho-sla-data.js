@@ -39,3 +39,9 @@ export function formatAhoSlaDate(parts) {
   if (!month) return "—";
   return `${String(parts.day).padStart(2, "0")} ${month.label} ${parts.year}`;
 }
+
+export function formatAhoSlaDateTime(parts, hour, minute) {
+  const base = formatAhoSlaDate(parts);
+  if (base === "—" || hour == null || minute == null) return base;
+  return `${base} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+}

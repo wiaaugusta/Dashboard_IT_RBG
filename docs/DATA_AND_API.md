@@ -1748,15 +1748,17 @@ serta rincian harian. Setiap tiket dihitung pada tanggal `Tanggal Problem`
 kolom `SLA AHO` yang sudah dalam satuan menit (tidak memakai
 `Waktu Penyelesaian` lagi). Filter Faktor Problem "Hardware": tahun 2026
 bulan Jan-Jul dikecualikan seluruhnya; tahun 2026 Agu-Des dan tahun lain
-(mis. 2027) hanya diambil bila SLA AHO <= 2660 menit. Total waktu adalah penjumlahan nilai SLA AHO valid;
+(mis. 2027) hanya diambil bila SLA AHO <= 2660 menit. Daftar 24 No. Problem
+tertentu (`SLA_AHO_EXCLUDE_NO_PROBLEM`) dikecualikan dari pembacaan dan
+seluruh perhitungan. Total waktu adalah penjumlahan nilai SLA AHO valid;
 average adalah rata-rata nilai valid pada periode/tanggal; total problem
 adalah jumlah tiket pada tanggal tersebut. Tanggal tanpa problem tidak
 ditampilkan. Kartu rata-rata per problem menampilkan durasi dan persentase
 KPI (dipisah garis vertikal). Jika suatu tanggal memiliki lebih dari satu
 problem, tanggal dapat dibuka untuk melihat No urut, No. Problem, Tanggal
-Problem, kode toko, nama toko, nama penanggung, masalah, Tanggal Solve, dan
-SLA AHO (menit); `detailItems` juga membawa `faktorProblem`. Target Hari dan
-Ach SLA tidak lagi ditampilkan.
+Problem (lengkap dengan jam:menit), kode toko, nama toko, nama penanggung,
+masalah, Faktor Problem, dan SLA AHO (menit); kolom Tanggal Solve tidak lagi
+ditampilkan. Target Hari dan Ach SLA tidak lagi ditampilkan.
 
 Otorisasi tetap dilakukan backend untuk `ADMIN`/`IT_STORE`. Submenu SLA AHO
 Store dan SLA Form Hardware tidak diubah oleh dashboard parent ini.

@@ -14,7 +14,7 @@ import { loadSlaAhoStoreSummary } from "./api.js";
 const SUMMARY_CACHE = new Map();
 const SUMMARY_REQUESTS = new Map();
 
-const STORAGE_PREFIX = "aho-sla-summary:v4:";
+const STORAGE_PREFIX = "aho-sla-summary:v5:";
 const LEGACY_STORAGE_PREFIX = "aho-sla-summary:";
 const STORAGE_OWNER_KEY = STORAGE_PREFIX + "owner";
 
