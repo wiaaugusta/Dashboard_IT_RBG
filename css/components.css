@@ -6846,43 +6846,75 @@
 }
 
 .aho-office-header {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
   min-width: 0;
-  padding: 2px 2px 4px;
+  padding: 17px 19px;
+  overflow: visible;
+  border: 1px solid #d6e3f5;
+  border-radius: 17px;
+  background:
+    radial-gradient(75% 180% at 100% 0%, rgba(59, 130, 246, .10), transparent 68%),
+    linear-gradient(120deg, #fff 0%, #f8fbff 100%);
+  box-shadow: 0 5px 16px rgba(27, 57, 102, .055);
+}
+
+.aho-office-header::before {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: linear-gradient(180deg, #60a5fa, #1d4ed8);
+  content: "";
 }
 
 .aho-office-header__title {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 15px;
   min-width: 0;
+  padding-left: 2px;
 }
 
 .aho-office-header__icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   flex: none;
-  border: 1px solid #cfe0fb;
-  border-radius: 13px;
-  background: #eaf3ff;
-  color: #1976e8;
+  border: 1px solid #d5e5fb;
+  border-radius: 15px;
+  background: linear-gradient(145deg, #edf5ff, #dcecff);
+  color: #1769d2;
+  box-shadow: 0 4px 10px rgba(37, 99, 235, .09);
+}
+
+.aho-office-header__eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: #54708f;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+  line-height: 1.2;
 }
 
 .aho-office-header__title h1 {
   margin: 0;
   color: #10264b;
-  font-size: clamp(21px, 2vw, 27px);
+  font-size: clamp(22px, 2vw, 28px);
   font-weight: 750;
-  line-height: 1.15;
+  letter-spacing: -.025em;
+  line-height: 1.08;
 }
 
 .aho-office-header__title p {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   color: #5d6e88;
   font-size: 13px;
 }
@@ -7111,50 +7143,11 @@
 .aho-office-period__year select:focus-visible,
 .aho-office-month:focus-visible,
 .aho-office-refresh-button:focus-visible,
-.aho-office-scopes__tab:focus-visible,
 .aho-office-detail-button:focus-visible,
 .aho-office-icon-button:focus-visible,
 .aho-office-button:focus-visible {
   outline: 2px solid #1976e8;
   outline-offset: 2px;
-}
-
-.aho-office-scopes {
-  display: flex;
-  align-self: flex-start;
-  gap: 0;
-  overflow: hidden;
-  border: 1px solid #cfdcf1;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.aho-office-scopes__tab {
-  min-height: 37px;
-  padding: 0 17px;
-  border: 0;
-  border-right: 1px solid #dbe5f4;
-  background: transparent;
-  color: #344967;
-  font: inherit;
-  font-size: 11px;
-  font-weight: 750;
-  cursor: pointer;
-  transition: background-color .16s ease, color .16s ease;
-}
-
-.aho-office-scopes__tab:last-child {
-  border-right: 0;
-}
-
-.aho-office-scopes__tab:hover {
-  background: #f2f7ff;
-  color: #145ec0;
-}
-
-.aho-office-scopes__tab.is-active {
-  background: #1976e8;
-  color: #fff;
 }
 
 .aho-office-stats {
@@ -7845,15 +7838,6 @@
     left: 0;
   }
 
-  .aho-office-scopes {
-    align-self: stretch;
-  }
-
-  .aho-office-scopes__tab {
-    flex: 1;
-    padding: 0 8px;
-  }
-
   .aho-office-stats {
     gap: 8px;
   }
@@ -7925,7 +7909,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aho-office-scopes__tab,
   .aho-office-detail-button,
   .aho-office-period__trigger,
   .aho-office-month,

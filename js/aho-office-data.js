@@ -28,6 +28,60 @@ function validDateParts(year, month, day) {
   return { year, month, day };
 }
 
+function normalizePeriodFieldName(value) {
+  return String(value ?? "").toLocaleLowerCase("id-ID").replace(/[^a-z0-9]/g, "");
+}
+
+function matchesPeriodField(value, aliases) {
+  const normalized = normalizePeriodFieldName(value);
+  return aliases.some((alias) => normalized === alias || normalized.includes(alias));
+}
+
+function readPeriodField(item, aliases) {
+  if (!item || typeof item !== "object") return null;
+
+  for (const alias of aliases) {
+    const value = item[alias];
+    if (value !== null && value !== undefined && String(value).trim()) return value;
+  }
+
+  const key = Object.keys(item).find((candidate) => matchesPeriodField(candidate, aliases));
+  if (!key) return null;
+  const value = item[key];
+  return value !== null && value !== undefined && String(value).trim() ? value : null;
+}
+
+function resolvePeriodColumn(table, items, aliases, fallbackIndex) {
+  const headers = Array.isArray(table?.headers) ? table.headers : [];
+  const headerKeys = Array.isArray(table?.headerKeys) ? table.headerKeys : [];
+
+  for (let index = 0; index < Math.max(headers.length, headerKeys.length); index += 1) {
+    if (
+      matchesPeriodField(headers[index], aliases) ||
+      matchesPeriodField(headerKeys[index], aliases)
+    ) {
+      return headerKeys[index] || headers[index];
+    }
+  }
+
+  const itemKeys = Object.keys(items[0] || {}).filter((key) => key !== "__row");
+  return itemKeys.find((key) => matchesPeriodField(key, aliases)) || itemKeys[fallbackIndex] || null;
+}
+
+export function normalizeAhoOfficeItems(table) {
+  const source = Array.isArray(table) ? { items: table } : table || {};
+  const items = Array.isArray(source.items) ? source.items : [];
+  if (!items.length) return [];
+
+  const monthKey = resolvePeriodColumn(source, items, ["bulan", "month"], 0);
+  const yearKey = resolvePeriodColumn(source, items, ["tahun", "year"], 1);
+  return items.map((item) => ({
+    ...item,
+    bulan: item?.[monthKey] ?? readPeriodField(item, ["bulan", "month"]),
+    tahun: item?.[yearKey] ?? readPeriodField(item, ["tahun", "year"])
+  }));
+}
+
 export function parseAhoOfficeDate(value) {
   if (value instanceof Date && Number.isFinite(value.getTime())) {
     return {
@@ -76,6 +130,12 @@ export function getAhoOfficeMonth(value) {
     return month >= 1 && month <= 12 ? month : null;
   }
 
+  const slashMonthYear = text.match(/^(\d{1,2})[/-]\d{4}$/);
+  if (slashMonthYear) {
+    const month = Number(slashMonthYear[1]);
+    return month >= 1 && month <= 12 ? month : null;
+  }
+
   for (let index = 0; index < MONTH_ALIASES.length; index += 1) {
     if (MONTH_ALIASES[index].some((alias) => text.includes(alias))) return index + 1;
   }
@@ -92,9 +152,9 @@ function getAhoOfficeYear(value) {
 }
 
 export function getAhoOfficePeriod(item) {
-  const problemDate = parseAhoOfficeDate(item?.problemTime);
-  const month = getAhoOfficeMonth(item?.bulan ?? item?.month) || problemDate?.month || null;
-  const year = getAhoOfficeYear(item?.tahun ?? item?.year) || problemDate?.year || null;
+  const problemDate = parseAhoOfficeDate(readPeriodField(item, ["problemtime", "problemdate", "tanggalproblem"]));
+  const month = getAhoOfficeMonth(readPeriodField(item, ["bulan", "month"])) || problemDate?.month || null;
+  const year = getAhoOfficeYear(readPeriodField(item, ["tahun", "year"])) || problemDate?.year || null;
   return { year, month };
 }
 

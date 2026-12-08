@@ -216,8 +216,13 @@ performa, ketersediaan, aksesibilitas, dan fallback.
 
 ## Dashboard SLA AHO Office
 
-Dashboard SLA AHO Office memakai pemilih satu bulan yang ringkas, empat kartu
-KPI, dan tabel aktivitas problem per tanggal. Ringkasan PIC serta detail problem
+Dashboard SLA AHO Office memakai header ringkas, pemilih bulan/tahun yang tetap
+dapat dibuka saat bulan kalender saat ini belum memiliki data, empat kartu KPI,
+dan tabel aktivitas problem per tanggal. Pilihan bulan bersumber dari periode
+yang benar-benar ditemukan pada data backend; bulan saat ini tetap menjadi
+pilihan awal dan menampilkan kondisi kosong bila belum tersedia. Tidak ada
+tab filter Total/Warehouse/Office; hitungan Warehouse dan Office ditampilkan
+di ringkasan PIC setelah tanggal dipilih. Ringkasan PIC serta detail problem
 per tanggal hanya ditampilkan setelah pengguna memilih tanggal; sebelum itu,
 tabel aktivitas menggunakan lebar konten yang tersedia. Gunakan ikon Lucide
 lokal dan skeleton yang mengikuti struktur KPI/tabel saat data dimuat. Layout

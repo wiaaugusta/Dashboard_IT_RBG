@@ -1633,12 +1633,14 @@ cache server dan membaca ulang sheet.
   Sla Aho, PIC Problem, Faktor Problem, Security Level, Dept.
 - Role: `ADMIN` atau `IT_OFFICE`.
 - Frontend dashboard SLA AHO Office menggunakan data mentah action ini
-  untuk rekap per bulan/tahun dan filter `Total`, `Warehouse`, atau `Office`;
-  frontend membaca baris dari `data.table.items`; tidak ada perubahan
-  kontrak backend.
-- Header dinormalisasi oleh backend menjadi key camelCase, termasuk
-  `Bulan` → `bulan` dan `Tahun` → `tahun`. Frontend memakai kedua kolom itu
-  untuk mengelompokkan periode dan memilih bulan terbaru yang tersedia; tanggal
+  untuk rekap per bulan/tahun; frontend membaca baris dari
+  `data.table.items` tanpa perubahan kontrak backend.
+- Frontend menggunakan `headers`/`headerKeys` untuk memetakan kolom Bulan dan
+  Tahun ke key baris, tetap mendukung key camelCase `bulan`/`tahun`, dan
+  memakai dua kolom pertama sebagai fallback sesuai urutan range di atas.
+  Pilihan bulan yang tersedia berasal dari periode pada data backend. Halaman
+  dibuka pada bulan kalender saat ini; jika belum ada data untuk bulan itu,
+  dashboard menampilkan kondisi kosong dan pemilih periode tetap dapat dibuka.
   `Problem Time` dipakai untuk rincian aktivitas harian.
 - `Total Problem` dihitung dari jumlah baris pada periode terpilih.
   `Total Eskalasi` menghitung baris dengan `Security Level` bernilai
@@ -1647,11 +1649,11 @@ cache server dan membaca ulang sheet.
   `Total Eskalasi ÷ Total Problem`; kartu menampilkan target informasi 0,20%
   dan poin berdasarkan rasio: 5 untuk <0,2%; 4 untuk >=0,2% dan <1,2%;
   3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%.
-- Filter/breakdown Warehouse dan Office menggunakan kolom `Dept`; ringkasan
-  PIC menggunakan `PIC Problem`. Tabel aktivitas merangkum problem dan PIC
-  aktif per tanggal `Problem Time`; pemilihan tanggal menampilkan hitungan
-  PIC per Dept dan rincian problem di frontend. Panel detail tanggal hanya
-  dirender setelah tanggal dipilih.
+- Ringkasan PIC menggunakan `PIC Problem` dan menghitung Warehouse/Office
+  berdasarkan kolom `Dept`. Tabel aktivitas merangkum problem dan PIC aktif
+  per tanggal `Problem Time`; pemilihan tanggal menampilkan hitungan PIC per
+  Dept dan rincian problem di frontend. Panel detail tanggal hanya dirender
+  setelah tanggal dipilih.
 - Cache tabel frontend bersifat in-memory per owner `role|NIK` dan
   mendeduplikasi request aktif. Baris mentah tidak disimpan di browser storage;
   tombol muat ulang melewati cache client dan meminta refresh backend. Saat

@@ -9,7 +9,8 @@ import {
   aggregateAhoOffice,
   aggregateAhoOfficePics,
   formatAhoOfficeMonth,
-  getAhoOfficePeriods
+  getAhoOfficePeriods,
+  normalizeAhoOfficeItems
 } from "../aho-office-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
@@ -48,7 +49,6 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   const state = {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
-    scope: "total",
     selectedDate: "",
     items: [],
     periods: [],
@@ -120,7 +120,6 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const target = event.target instanceof Element ? event.target : null;
     const periodToggle = target?.closest("[data-aho-office-period-toggle]");
     const monthButton = target?.closest("[data-aho-office-month]");
-    const scopeButton = target?.closest("[data-aho-office-scope]");
     const dateButton = target?.closest("[data-aho-office-date]");
     const closeButton = target?.closest("[data-aho-office-close]");
     const refreshButton = target?.closest("[data-aho-office-refresh]");
@@ -139,14 +138,6 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       closePeriod();
       render();
       page.querySelector("[data-aho-office-period-toggle]")?.focus();
-      return;
-    }
-
-    if (scopeButton) {
-      state.scope = scopeButton.getAttribute("data-aho-office-scope") || "total";
-      state.selectedDate = "";
-      render();
-      page.querySelector(`[data-aho-office-scope="${state.scope}"]`)?.focus();
       return;
     }
 
@@ -220,26 +211,26 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   }
 
   function applyData(data) {
-    const officeItems = data?.table?.items;
-    if (!Array.isArray(officeItems)) {
+    const table = data?.table;
+    if (!Array.isArray(table?.items)) {
       throw new Error("Respons SLA AHO Office tidak memuat data.table.items.");
     }
 
+    const officeItems = normalizeAhoOfficeItems(table);
     const periods = getAhoOfficePeriods(officeItems);
     if (officeItems.length && !periods.length) {
-      throw new Error("Data AHO Office diterima, tetapi kolom Bulan/Tahun tidak memiliki periode yang valid.");
+      const columns = Array.isArray(table.headers)
+        ? table.headers.slice(0, 2).join(" / ")
+        : Array.isArray(table.headerKeys)
+          ? table.headerKeys.slice(0, 2).join(" / ")
+          : "metadata kolom tidak tersedia";
+      throw new Error(
+        `Data AHO Office (${officeItems.length} baris) diterima, tetapi periode tidak valid. Kolom awal: ${columns}.`
+      );
     }
 
     state.items = officeItems;
     state.periods = periods;
-    const currentPeriodExists = periods.some(
-      (period) => period.year === state.year && period.month === state.month
-    );
-    if (!currentPeriodExists && periods.length) {
-      const latestPeriod = periods[periods.length - 1];
-      state.year = latestPeriod.year;
-      state.month = latestPeriod.month;
-    }
     state.hasLoaded = true;
     state.loading = false;
     state.refreshing = false;
@@ -251,9 +242,9 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 function renderDashboard(state) {
   const summary = state.loading || state.error
     ? null
-    : aggregateAhoOffice(state.items, state.year, state.month, state.scope);
+    : aggregateAhoOffice(state.items, state.year, state.month);
   const selectedDay = summary?.rows.find((row) => row.key === state.selectedDate) || null;
-  const availableYears = Array.from(new Set(state.periods.map((period) => period.year)))
+  const availableYears = Array.from(new Set([state.year, ...state.periods.map((period) => period.year)]))
     .sort((a, b) => a - b);
   const availableMonths = new Set(
     state.periods
@@ -267,6 +258,7 @@ function renderDashboard(state) {
         <div class="aho-office-header__title">
           <div class="aho-office-header__icon" aria-hidden="true">${icon("aho", { size: 23, strokeWidth: 1.7 })}</div>
           <div>
+            <span class="aho-office-header__eyebrow">RINGKASAN OPERASIONAL</span>
             <h1>AHO Office</h1>
             <p>Monitoring problem dan eskalasi bulanan</p>
           </div>
@@ -283,12 +275,6 @@ function renderDashboard(state) {
           >${icon("refresh", { size: 17 })}</button>
         </div>
       </header>
-
-      <div class="aho-office-scopes" role="group" aria-label="Lingkup problem">
-        ${renderScopeButton("total", "Total", state.scope)}
-        ${renderScopeButton("warehouse", "Warehouse", state.scope)}
-        ${renderScopeButton("office", "Office", state.scope)}
-      </div>
 
       ${state.error ? renderErrorState(state.error) : ""}
       ${state.refreshError ? renderRefreshWarning(state.refreshError) : ""}
@@ -315,11 +301,9 @@ function renderDashboard(state) {
 }
 
 function renderPeriodPicker(state, availableYears, availableMonths) {
-  const label = state.periods.length
-    ? `${formatAhoOfficeMonth(state.month)} ${state.year}`
-    : state.loading
-      ? "Memuat periode..."
-      : "Tidak ada data periode";
+  const label = state.loading
+    ? "Memuat periode..."
+    : `${formatAhoOfficeMonth(state.month)} ${state.year}`;
 
   return `
     <div class="aho-office-period" data-aho-office-period>
@@ -330,7 +314,7 @@ function renderPeriodPicker(state, availableYears, availableMonths) {
         aria-expanded="${state.periodOpen}"
         aria-haspopup="dialog"
         aria-controls="ahoOfficePeriodPanel"
-        ${state.loading || !state.periods.length ? "disabled" : ""}
+        ${state.loading ? "disabled" : ""}
       >
         <span class="aho-office-period__icon" aria-hidden="true">${icon("calendar", { size: 18 })}</span>
         <span class="aho-office-period__text">
@@ -381,19 +365,6 @@ function renderPeriodPicker(state, availableYears, availableMonths) {
         </p>
       </div>
     </div>
-  `;
-}
-
-function renderScopeButton(value, label, activeScope) {
-  const selected = value === activeScope;
-  return `
-    <button
-      class="aho-office-scopes__tab ${selected ? "is-active" : ""}"
-      type="button"
-      aria-pressed="${selected}"
-      aria-controls="ahoOfficeActivity"
-      data-aho-office-scope="${value}"
-    >${label}</button>
   `;
 }
 
@@ -548,7 +519,7 @@ function renderActivityTable(summary, state) {
         <div class="aho-office-empty">
           <span aria-hidden="true">${icon("inbox", { size: 22 })}</span>
           <strong>Belum ada problem pada periode ini</strong>
-          <p>Pilih bulan, tahun, atau lingkup lain untuk melihat data.</p>
+          <p>Pilih bulan atau tahun lain yang tersedia untuk melihat data.</p>
         </div>
       `}
     </section>
