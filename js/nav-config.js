@@ -70,6 +70,12 @@ export const NAV_ITEMS = [
         label: "SLA Form Hardware",
         path: "/aho/sla-form-hardware",
         roles: null
+      },
+      {
+        key: "aho-sla-office",
+        label: "SLA AHO Office",
+        path: "/aho/sla-aho-office",
+        roles: ["ADMIN", "IT_OFFICE"]
       }
     ]
   },

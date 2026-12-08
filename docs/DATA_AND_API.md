@@ -1620,6 +1620,20 @@ Semua action memerlukan sesi valid dan role `ADMIN` atau `IT_STORE`.
 Request body: `{ action, sessionToken, refresh? }`. `refresh: true` melewati
 cache server dan membaca ulang sheet.
 
+### SLA AHO OFFICE (MASTER AHO OFFICE)
+
+| Action | Key | Range | Isi |
+| --- | --- | --- | --- |
+| `getSlaAhoOffice` | `ahoOffice` | `B3:Q8000` | SLA AHO Office (data mentah) |
+
+- Sumber: tab Script Property `SLA_OFFICE_SHEET_NAME`, default
+  `MASTER AHO OFFICE` pada spreadsheet `SPREADSHEET_MANAGE_PC_ID`.
+- Kolom (16): Bulan, Tahun, No Problem, Code Unit, Unit, Sub module,
+  Information, Problem Time, User ID, User Name, Solving Time, Close Time,
+  Sla Aho, PIC Problem, Faktor Problem, Security Level.
+- Role: `ADMIN` atau `IT_OFFICE`.
+- Agregasi/KPI Office belum diimplementasikan; dashboard Office menyusul.
+
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
 KPI, dan rincian; frontend hanya menampilkan hasil. Bila `months` berisi

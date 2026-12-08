@@ -30,7 +30,7 @@ function registerServiceWorker() {
   window.addEventListener("load", () => {
 
     navigator.serviceWorker
-      .register("./service-worker.js?v=22", { updateViaCache: "none" })
+      .register("./service-worker.js?v=23", { updateViaCache: "none" })
       .then((registration) => {
 
         console.log(
@@ -145,6 +145,18 @@ function registerRoutes() {
         withRole(
           ["ADMIN", "IT_OFFICE", "IT_STORE"],
           (container) => renderManagePcPage(container, route)
+        )
+      );
+      return;
+    }
+
+    // Submenu SLA AHO Office (data & agregasi menyusul) - hanya
+    // ADMIN & IT_OFFICE. Sementara memakai halaman placeholder.
+    if (route.key === "aho-sla-office") {
+      registerRoute(
+        route.path,
+        withRole(["ADMIN", "IT_OFFICE"], (container) =>
+          renderComingSoonPage(container, route)
         )
       );
       return;
