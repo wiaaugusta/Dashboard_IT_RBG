@@ -1632,7 +1632,21 @@ cache server dan membaca ulang sheet.
   Information, Problem Time, User ID, User Name, Solving Time, Close Time,
   Sla Aho, PIC Problem, Faktor Problem, Security Level, Dept.
 - Role: `ADMIN` atau `IT_OFFICE`.
-- Agregasi/KPI Office belum diimplementasikan; dashboard Office menyusul.
+- Frontend dashboard SLA AHO Office menggunakan data mentah action ini
+  untuk rekap per bulan/tahun dan filter `Total`, `Warehouse`, atau `Office`;
+  frontend membaca baris dari `data.table.items`; tidak ada perubahan
+  kontrak backend.
+- `Total Problem` dihitung dari jumlah baris pada periode terpilih.
+  `Total Eskalasi` menghitung baris dengan `Security Level` bernilai
+  `IT Call Center` (perbandingan tanpa membedakan kapitalisasi/spasi).
+- `Target Inputan` adalah `Total Eskalasi × 500`. `Rasio Eskalasi` adalah
+  `Total Eskalasi ÷ Total Problem`; kartu menampilkan target informasi 0,20%
+  dan poin berdasarkan rasio: 5 untuk <0,2%; 4 untuk >=0,2% dan <1,2%;
+  3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%.
+- Filter/breakdown Warehouse dan Office menggunakan kolom `Dept`; ringkasan
+  PIC menggunakan `PIC Problem`. Tabel aktivitas merangkum problem dan PIC
+  aktif per tanggal `Problem Time`; pemilihan tanggal menampilkan hitungan
+  PIC per Dept dan rincian problem di frontend.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase

@@ -306,6 +306,12 @@ export async function loadSlaAhoStore(options = {}) {
   }, options);
 }
 
+export async function loadSlaAhoOffice(options = {}) {
+  return apiRequest("getSlaAhoOffice", {
+    refresh: options.refresh ? true : undefined
+  }, options);
+}
+
 export async function loadSlaAhoStoreSummary(options = {}) {
   return apiRequest("getSlaAhoStoreSummary", {
     year: options.year,

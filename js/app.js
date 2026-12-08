@@ -16,6 +16,7 @@ import { init as initRouter, registerRoute, navigate } from "./router.js";
 import { renderLoginPage } from "./pages/login.js";
 import { renderDashboardPage } from "./pages/dashboard.js";
 import { renderManagePcPage } from "./pages/manage-pc.js";
+import { renderAhoOfficeSummaryPage } from "./pages/aho-office-summary.js";
 import { renderGroupSummaryPage } from "./pages/group-summary.js";
 import { renderComingSoonPage } from "./pages/coming-soon.js";
 import { renderCctvPage } from "./modules/cctv.js";
@@ -30,7 +31,7 @@ function registerServiceWorker() {
   window.addEventListener("load", () => {
 
     navigator.serviceWorker
-      .register("./service-worker.js?v=23", { updateViaCache: "none" })
+      .register("./service-worker.js?v=24", { updateViaCache: "none" })
       .then((registration) => {
 
         console.log(
@@ -112,9 +113,8 @@ function registerRoutes() {
   registerRoute("/dashboard", withAuth(renderDashboardPage));
   registerRoute("/cctv", withAuth(renderCctvPage));
 
-  // Semua menu selain Dashboard & CCTV didaftarkan otomatis dari
-  // nav-config.js, memakai halaman placeholder generik sampai modulnya
-  // benar-benar dibangun.
+  // Route menu tambahan didaftarkan dari nav-config.js; route khusus di
+  // bawah memakai renderer modulnya, sementara sisanya memakai placeholder.
   getFlatRoutes().forEach((route) => {
     if (route.key === "dashboard" || route.key === "cctv") return; // sudah didaftarkan di atas
 
@@ -150,13 +150,12 @@ function registerRoutes() {
       return;
     }
 
-    // Submenu SLA AHO Office (data & agregasi menyusul) - hanya
-    // ADMIN & IT_OFFICE. Sementara memakai halaman placeholder.
+    // Submenu SLA AHO Office - hanya ADMIN & IT_OFFICE.
     if (route.key === "aho-sla-office") {
       registerRoute(
         route.path,
         withRole(["ADMIN", "IT_OFFICE"], (container) =>
-          renderComingSoonPage(container, route)
+          renderAhoOfficeSummaryPage(container, route)
         )
       );
       return;
