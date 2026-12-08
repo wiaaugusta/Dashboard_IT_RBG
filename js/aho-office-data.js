@@ -93,8 +93,8 @@ function getAhoOfficeYear(value) {
 
 export function getAhoOfficePeriod(item) {
   const problemDate = parseAhoOfficeDate(item?.problemTime);
-  const month = getAhoOfficeMonth(item?.month) || problemDate?.month || null;
-  const year = getAhoOfficeYear(item?.year) || problemDate?.year || null;
+  const month = getAhoOfficeMonth(item?.bulan ?? item?.month) || problemDate?.month || null;
+  const year = getAhoOfficeYear(item?.tahun ?? item?.year) || problemDate?.year || null;
   return { year, month };
 }
 

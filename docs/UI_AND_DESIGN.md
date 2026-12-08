@@ -214,6 +214,16 @@ implementasi historis. Referensi online, aset, font, atau dependency dapat
 digunakan bila meningkatkan pengalaman secara nyata; pertimbangkan lisensi,
 performa, ketersediaan, aksesibilitas, dan fallback.
 
+## Dashboard SLA AHO Office
+
+Dashboard SLA AHO Office memakai pemilih satu bulan yang ringkas, empat kartu
+KPI, dan tabel aktivitas problem per tanggal. Ringkasan PIC serta detail problem
+per tanggal hanya ditampilkan setelah pengguna memilih tanggal; sebelum itu,
+tabel aktivitas menggunakan lebar konten yang tersedia. Gunakan ikon Lucide
+lokal dan skeleton yang mengikuti struktur KPI/tabel saat data dimuat. Layout
+harus tetap terbaca pada layar kecil, termasuk tabel detail yang dapat digulir
+secara horizontal tanpa membuat halaman ikut melebar.
+
 # 10. TABLE DAN DATA-DENSE INTERFACE
 
 Pilih format penyajian berdasarkan kebutuhan pengguna dan volume data. Table tidak selalu harus menjadi pilihan, tetapi tetap tepat untuk banyak data operasional.

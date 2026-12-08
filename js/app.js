@@ -31,7 +31,7 @@ function registerServiceWorker() {
   window.addEventListener("load", () => {
 
     navigator.serviceWorker
-      .register("./service-worker.js?v=24", { updateViaCache: "none" })
+      .register("./service-worker.js?v=25", { updateViaCache: "none" })
       .then((registration) => {
 
         console.log(

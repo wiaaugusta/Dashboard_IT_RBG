@@ -1,5 +1,8 @@
 import { getSession } from "../auth.js";
-import { loadSlaAhoOffice } from "../api.js";
+import {
+  getAhoOfficeTableCache,
+  loadAhoOfficeTableCached
+} from "../aho-office-cache.js";
 import { icon } from "../icons.js";
 import { renderShell } from "../shell.js";
 import {
@@ -49,8 +52,12 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     selectedDate: "",
     items: [],
     periods: [],
+    hasLoaded: false,
     loading: true,
-    error: ""
+    refreshing: false,
+    periodOpen: false,
+    error: "",
+    refreshError: ""
   };
 
   renderShell(container, {
@@ -67,29 +74,73 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     page.innerHTML = renderDashboard(state);
   };
 
+  let outsidePeriodClick = null;
+
+  const closePeriod = () => {
+    state.periodOpen = false;
+    if (outsidePeriodClick) {
+      document.removeEventListener("click", outsidePeriodClick);
+      outsidePeriodClick = null;
+    }
+  };
+
+  const openPeriod = () => {
+    state.periodOpen = true;
+    if (outsidePeriodClick) document.removeEventListener("click", outsidePeriodClick);
+    outsidePeriodClick = (event) => {
+      const target = event.target;
+      const eventPath = typeof event.composedPath === "function" ? event.composedPath() : [];
+      const insidePicker = eventPath.some(
+        (node) => node instanceof Element && node.matches("[data-aho-office-period]")
+      );
+      if (insidePicker || (target instanceof Element && target.closest("[data-aho-office-period]"))) return;
+      closePeriod();
+      render();
+    };
+    document.addEventListener("click", outsidePeriodClick);
+  };
+
   page.addEventListener("change", (event) => {
     const target = event.target instanceof HTMLSelectElement ? event.target : null;
-    if (!target) return;
+    if (!target || !target.matches("[data-aho-office-year]")) return;
 
-    if (target.matches("[data-aho-office-month]")) {
-      state.month = Number(target.value);
-      state.selectedDate = "";
-      render();
-      page.querySelector("[data-aho-office-month]")?.focus();
-    } else if (target.matches("[data-aho-office-year]")) {
-      state.year = Number(target.value);
-      state.selectedDate = "";
-      render();
-      page.querySelector("[data-aho-office-year]")?.focus();
+    state.year = Number(target.value);
+    const monthsForYear = state.periods
+      .filter((period) => period.year === state.year)
+      .map((period) => period.month);
+    if (!monthsForYear.includes(state.month) && monthsForYear.length) {
+      state.month = monthsForYear[monthsForYear.length - 1];
     }
+    state.selectedDate = "";
+    render();
+    page.querySelector("[data-aho-office-year]")?.focus();
   });
 
   page.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    const periodToggle = target?.closest("[data-aho-office-period-toggle]");
+    const monthButton = target?.closest("[data-aho-office-month]");
     const scopeButton = target?.closest("[data-aho-office-scope]");
     const dateButton = target?.closest("[data-aho-office-date]");
     const closeButton = target?.closest("[data-aho-office-close]");
-    const retryButton = target?.closest("[data-aho-office-retry]");
+    const refreshButton = target?.closest("[data-aho-office-refresh]");
+
+    if (periodToggle) {
+      if (state.periodOpen) closePeriod();
+      else openPeriod();
+      render();
+      page.querySelector("[data-aho-office-period-toggle]")?.focus();
+      return;
+    }
+
+    if (monthButton && !monthButton.disabled) {
+      state.month = Number(monthButton.getAttribute("data-aho-office-month"));
+      state.selectedDate = "";
+      closePeriod();
+      render();
+      page.querySelector("[data-aho-office-period-toggle]")?.focus();
+      return;
+    }
 
     if (scopeButton) {
       state.scope = scopeButton.getAttribute("data-aho-office-scope") || "total";
@@ -114,48 +165,86 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       return;
     }
 
-    if (retryButton) loadData(true);
+    if (refreshButton && !state.loading && !state.refreshing) loadData(true);
   });
 
-  render();
-  loadData();
+  page.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !state.periodOpen) return;
+    closePeriod();
+    render();
+    page.querySelector("[data-aho-office-period-toggle]")?.focus();
+  });
 
-  function loadData(forceRefresh = false) {
-    state.loading = true;
+  const cachedData = getAhoOfficeTableCache(session);
+  let invalidCache = false;
+  if (cachedData) {
+    try {
+      applyData(cachedData);
+    } catch (error) {
+      console.error("[aho-office-summary.js] Cache SLA AHO Office tidak valid:", error);
+      invalidCache = true;
+    }
+  }
+
+  render();
+  if (!state.hasLoaded) loadData(invalidCache);
+
+  async function loadData(forceRefresh = false) {
+    const hasExistingData = state.hasLoaded;
+    state.loading = !hasExistingData;
+    state.refreshing = hasExistingData;
     state.error = "";
+    state.refreshError = "";
     render();
 
-    loadSlaAhoOffice({ refresh: forceRefresh, sessionToken: session.sessionToken })
-      .then((result) => {
-        if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-        const officeItems = result?.data?.table?.items;
-        if (!result?.success || !Array.isArray(officeItems)) {
-          throw new Error(result?.message || "Data SLA AHO Office tidak tersedia.");
-        }
+    try {
+      const result = await loadAhoOfficeTableCached(session, { forceRefresh });
+      if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+      if (!result?.success) {
+        throw new Error(result?.message || "Data SLA AHO Office tidak tersedia.");
+      }
+      applyData(result.data || {});
+    } catch (error) {
+      if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+      const message = error.message || "Data SLA AHO Office gagal dimuat.";
+      if (hasExistingData) state.refreshError = message;
+      else state.error = message;
+      console.error("[aho-office-summary.js] Data SLA AHO Office gagal dimuat:", error);
+    } finally {
+      if (getSession()?.sessionToken === session.sessionToken && container.contains(page)) {
+        state.loading = false;
+        state.refreshing = false;
+        render();
+      }
+    }
+  }
 
-        state.items = officeItems;
-        state.periods = getAhoOfficePeriods(state.items);
-        const currentPeriodExists = state.periods.some(
-          (period) => period.year === state.year && period.month === state.month
-        );
-        if (!currentPeriodExists && state.periods.length) {
-          const latestPeriod = state.periods[state.periods.length - 1];
-          state.year = latestPeriod.year;
-          state.month = latestPeriod.month;
-        }
-        state.loading = false;
-        state.error = "";
-        render();
-      })
-      .catch((error) => {
-        if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-        state.items = [];
-        state.periods = [];
-        state.loading = false;
-        state.error = error.message || "Data SLA AHO Office gagal dimuat.";
-        console.error("[aho-office-summary.js] Data SLA AHO Office gagal dimuat:", error);
-        render();
-      });
+  function applyData(data) {
+    const officeItems = data?.table?.items;
+    if (!Array.isArray(officeItems)) {
+      throw new Error("Respons SLA AHO Office tidak memuat data.table.items.");
+    }
+
+    const periods = getAhoOfficePeriods(officeItems);
+    if (officeItems.length && !periods.length) {
+      throw new Error("Data AHO Office diterima, tetapi kolom Bulan/Tahun tidak memiliki periode yang valid.");
+    }
+
+    state.items = officeItems;
+    state.periods = periods;
+    const currentPeriodExists = periods.some(
+      (period) => period.year === state.year && period.month === state.month
+    );
+    if (!currentPeriodExists && periods.length) {
+      const latestPeriod = periods[periods.length - 1];
+      state.year = latestPeriod.year;
+      state.month = latestPeriod.month;
+    }
+    state.hasLoaded = true;
+    state.loading = false;
+    state.refreshing = false;
+    state.error = "";
+    state.refreshError = "";
   }
 }
 
@@ -164,10 +253,13 @@ function renderDashboard(state) {
     ? null
     : aggregateAhoOffice(state.items, state.year, state.month, state.scope);
   const selectedDay = summary?.rows.find((row) => row.key === state.selectedDate) || null;
-  const availableYears = Array.from(new Set([
-    ...state.periods.map((period) => period.year),
-    state.year
-  ])).sort((a, b) => a - b);
+  const availableYears = Array.from(new Set(state.periods.map((period) => period.year)))
+    .sort((a, b) => a - b);
+  const availableMonths = new Set(
+    state.periods
+      .filter((period) => period.year === state.year)
+      .map((period) => period.month)
+  );
 
   return `
     <div class="aho-office-dashboard">
@@ -179,25 +271,16 @@ function renderDashboard(state) {
             <p>Monitoring problem dan eskalasi bulanan</p>
           </div>
         </div>
-        <div class="aho-office-period" aria-label="Filter periode">
-          <label>
-            <span>Bulan</span>
-            <select data-aho-office-month aria-label="Pilih bulan" ${state.loading ? "disabled" : ""}>
-              ${MONTHS.map((month) => `
-                <option value="${month.value}" ${month.value === state.month ? "selected" : ""}>
-                  ${month.label}
-                </option>
-              `).join("")}
-            </select>
-          </label>
-          <label>
-            <span>Tahun</span>
-            <select data-aho-office-year aria-label="Pilih tahun" ${state.loading ? "disabled" : ""}>
-              ${availableYears.map((year) => `
-                <option value="${year}" ${year === state.year ? "selected" : ""}>${year}</option>
-              `).join("")}
-            </select>
-          </label>
+        <div class="aho-office-header__actions">
+          ${renderPeriodPicker(state, availableYears, availableMonths)}
+          <button
+            class="aho-office-refresh-button${state.refreshing ? " is-refreshing" : ""}"
+            type="button"
+            data-aho-office-refresh
+            aria-label="Muat ulang data AHO Office"
+            title="Muat ulang data"
+            ${state.loading || state.refreshing ? "disabled" : ""}
+          >${icon("refresh", { size: 17 })}</button>
         </div>
       </header>
 
@@ -208,20 +291,95 @@ function renderDashboard(state) {
       </div>
 
       ${state.error ? renderErrorState(state.error) : ""}
-      <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading}">
+      ${state.refreshError ? renderRefreshWarning(state.refreshError) : ""}
+      <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading || state.refreshing}">
         ${renderStatCard("ticket", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "Tercatat pada bulan terpilih", state.loading)}
-        ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "Security Level IT Call Center", state.loading)}
-        ${renderStatCard("database", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
+        ${renderStatCard("activity", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "Security Level IT Call Center", state.loading)}
+        ${renderStatCard("checklist", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
         ${renderRatioCard(summary, state)}
       </section>
 
-      ${state.loading ? renderLoadingState() : ""}
-      ${!state.loading && !state.error ? `
-        <div class="aho-office-content">
-          ${renderActivityTable(summary, state)}
-          ${renderDatePanel(selectedDay, state)}
+      ${state.loading ? `
+        <div class="aho-office-content" aria-busy="true">
+          ${renderActivitySkeleton(state)}
         </div>
       ` : ""}
+      ${!state.loading && !state.error ? `
+        <div class="aho-office-content${selectedDay ? " has-date-selection" : ""}" aria-busy="${state.refreshing}">
+          ${renderActivityTable(summary, state)}
+          ${selectedDay ? renderDatePanel(selectedDay, state) : ""}
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function renderPeriodPicker(state, availableYears, availableMonths) {
+  const label = state.periods.length
+    ? `${formatAhoOfficeMonth(state.month)} ${state.year}`
+    : state.loading
+      ? "Memuat periode..."
+      : "Tidak ada data periode";
+
+  return `
+    <div class="aho-office-period" data-aho-office-period>
+      <button
+        class="aho-office-period__trigger"
+        type="button"
+        data-aho-office-period-toggle
+        aria-expanded="${state.periodOpen}"
+        aria-haspopup="dialog"
+        aria-controls="ahoOfficePeriodPanel"
+        ${state.loading || !state.periods.length ? "disabled" : ""}
+      >
+        <span class="aho-office-period__icon" aria-hidden="true">${icon("calendar", { size: 18 })}</span>
+        <span class="aho-office-period__text">
+          <span>Periode</span>
+          <strong>${escapeHtml(label)}</strong>
+        </span>
+        ${icon(state.periodOpen ? "chevron-up" : "chevron-down", { size: 16, className: "aho-office-period__chevron" })}
+      </button>
+      <div
+        class="aho-office-period__panel"
+        id="ahoOfficePeriodPanel"
+        role="dialog"
+        aria-modal="false"
+        aria-label="Pilih bulan dan tahun"
+        ${state.periodOpen ? "" : "hidden"}
+      >
+        <div class="aho-office-period__panel-heading">
+          <div>
+            <h2>Pilih periode</h2>
+            <p>Data tersedia dari Master AHO Office.</p>
+          </div>
+          <label class="aho-office-period__year">
+            <span>Tahun</span>
+            <select data-aho-office-year aria-label="Pilih tahun">
+              ${availableYears.map((year) => `
+                <option value="${year}"${year === state.year ? " selected" : ""}>${year}</option>
+              `).join("")}
+            </select>
+          </label>
+        </div>
+        <div class="aho-office-months" role="group" aria-label="Pilih bulan">
+          ${MONTHS.map((month) => {
+            const selected = month.value === state.month;
+            const available = availableMonths.has(month.value);
+            return `
+              <button
+                class="aho-office-month${selected ? " is-selected" : ""}"
+                type="button"
+                data-aho-office-month="${month.value}"
+                aria-pressed="${selected}"
+                ${available ? "" : "disabled"}
+              >${month.label}</button>
+            `;
+          }).join("")}
+        </div>
+        <p class="aho-office-period__selection" aria-live="polite">
+          ${escapeHtml(label)}
+        </p>
+      </div>
     </div>
   `;
 }
@@ -245,7 +403,9 @@ function renderStatCard(iconName, label, value, modifier, note, loading) {
       <span class="aho-office-stat__icon" aria-hidden="true">${icon(iconName, { size: 24, strokeWidth: 1.9 })}</span>
       <div class="aho-office-stat__content">
         <span>${label}</span>
-        <strong>${escapeHtml(value)}</strong>
+        <strong>${loading
+          ? '<span class="skeleton aho-office-skeleton-value" aria-hidden="true"></span>'
+          : escapeHtml(value)}</strong>
         <small>${note}</small>
       </div>
     </article>
@@ -265,7 +425,9 @@ function renderRatioCard(summary, state) {
       <span class="aho-office-stat__icon" aria-hidden="true">${icon("gauge", { size: 24, strokeWidth: 1.9 })}</span>
       <div class="aho-office-stat__content">
         <span>Rasio eskalasi</span>
-        <strong>${escapeHtml(displayedRatio)}</strong>
+        <strong>${state.loading
+          ? '<span class="skeleton aho-office-skeleton-value" aria-hidden="true"></span>'
+          : escapeHtml(displayedRatio)}</strong>
         <div class="aho-office-ratio-meta">
           <small>Target 0,20%</small>
           ${point == null
@@ -285,18 +447,56 @@ function renderErrorState(message) {
         <strong>Data AHO Office belum dapat ditampilkan</strong>
         <p>${escapeHtml(message)}</p>
       </div>
-      <button class="aho-office-button" type="button" data-aho-office-retry>
+      <button class="aho-office-button" type="button" data-aho-office-refresh>
         ${icon("refresh", { size: 16 })}<span>Muat ulang</span>
       </button>
     </section>
   `;
 }
 
-function renderLoadingState() {
+function renderRefreshWarning(message) {
   return `
-    <section class="aho-office-loading" role="status" aria-live="polite">
-      <span class="aho-office-loading__spinner" aria-hidden="true"></span>
-      <span>Memuat data SLA AHO Office...</span>
+    <section class="aho-office-refresh-warning" role="status">
+      <span aria-hidden="true">${icon("alert-circle", { size: 16 })}</span>
+      <span>Data terakhir tetap ditampilkan. Pembaruan gagal: ${escapeHtml(message)}</span>
+    </section>
+  `;
+}
+
+function renderActivitySkeleton(state) {
+  const skeletonRows = Array.from({ length: 7 }, (_, index) => `
+    <tr class="aho-office-table__skeleton-row">
+      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${54 + (index % 3) * 9}%"></span></td>
+      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${32 + (index % 2) * 12}%"></span></td>
+      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${28 + (index % 3) * 8}%"></span></td>
+      <td><span class="skeleton aho-office-table__skeleton-bar aho-office-table__skeleton-bar--action"></span></td>
+    </tr>
+  `).join("");
+
+  return `
+    <section class="aho-office-panel aho-office-activity aho-office-activity--loading" id="ahoOfficeActivity"
+      aria-labelledby="ahoOfficeActivityTitle" aria-busy="true" role="status">
+      <header class="aho-office-panel__header">
+        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
+        <div>
+          <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
+          <p>Memuat ${formatAhoOfficeMonth(state.month)} ${state.year} dari Master AHO Office...</p>
+        </div>
+      </header>
+      <div class="aho-office-table-scroll">
+        <table class="aho-office-table aho-office-activity-table">
+          <thead>
+            <tr>
+              <th scope="col">Tanggal</th>
+              <th scope="col">Total problem</th>
+              <th scope="col">PIC aktif</th>
+              <th scope="col"><span class="aho-office-sr-only">Tindakan</span></th>
+            </tr>
+          </thead>
+          <tbody>${skeletonRows}</tbody>
+        </table>
+      </div>
+      <span class="aho-office-sr-only">Memuat data SLA AHO Office.</span>
     </section>
   `;
 }
@@ -356,17 +556,7 @@ function renderActivityTable(summary, state) {
 }
 
 function renderDatePanel(selectedDay, state) {
-  if (!selectedDay) {
-    return `
-      <aside class="aho-office-panel aho-office-date-panel" aria-label="Detail aktivitas tanggal">
-        <div class="aho-office-date-panel__empty">
-          <span class="aho-office-date-panel__empty-icon" aria-hidden="true">${icon("users", { size: 24 })}</span>
-          <strong>Pilih tanggal untuk melihat ringkasan PIC</strong>
-          <p>Ringkasan jumlah problem per PIC dan rincian problem akan tampil di sini.</p>
-        </div>
-      </aside>
-    `;
-  }
+  if (!selectedDay) return "";
 
   const picRows = aggregateAhoOfficePics(selectedDay.items);
   const details = selectedDay.items;

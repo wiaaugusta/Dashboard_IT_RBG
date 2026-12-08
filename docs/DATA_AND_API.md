@@ -1636,6 +1636,10 @@ cache server dan membaca ulang sheet.
   untuk rekap per bulan/tahun dan filter `Total`, `Warehouse`, atau `Office`;
   frontend membaca baris dari `data.table.items`; tidak ada perubahan
   kontrak backend.
+- Header dinormalisasi oleh backend menjadi key camelCase, termasuk
+  `Bulan` → `bulan` dan `Tahun` → `tahun`. Frontend memakai kedua kolom itu
+  untuk mengelompokkan periode dan memilih bulan terbaru yang tersedia; tanggal
+  `Problem Time` dipakai untuk rincian aktivitas harian.
 - `Total Problem` dihitung dari jumlah baris pada periode terpilih.
   `Total Eskalasi` menghitung baris dengan `Security Level` bernilai
   `IT Call Center` (perbandingan tanpa membedakan kapitalisasi/spasi).
@@ -1646,7 +1650,12 @@ cache server dan membaca ulang sheet.
 - Filter/breakdown Warehouse dan Office menggunakan kolom `Dept`; ringkasan
   PIC menggunakan `PIC Problem`. Tabel aktivitas merangkum problem dan PIC
   aktif per tanggal `Problem Time`; pemilihan tanggal menampilkan hitungan
-  PIC per Dept dan rincian problem di frontend.
+  PIC per Dept dan rincian problem di frontend. Panel detail tanggal hanya
+  dirender setelah tanggal dipilih.
+- Cache tabel frontend bersifat in-memory per owner `role|NIK` dan
+  mendeduplikasi request aktif. Baris mentah tidak disimpan di browser storage;
+  tombol muat ulang melewati cache client dan meminta refresh backend. Saat
+  request pertama berlangsung, kartu KPI dan baris tabel memakai skeleton.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
