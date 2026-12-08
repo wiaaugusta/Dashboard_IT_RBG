@@ -1624,13 +1624,13 @@ cache server dan membaca ulang sheet.
 
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
-| `getSlaAhoOffice` | `ahoOffice` | `B3:Q8000` | SLA AHO Office (data mentah) |
+| `getSlaAhoOffice` | `ahoOffice` | `B3:R8000` | SLA AHO Office (data mentah) |
 
 - Sumber: tab Script Property `SLA_OFFICE_SHEET_NAME`, default
   `MASTER AHO OFFICE` pada spreadsheet `SPREADSHEET_MANAGE_PC_ID`.
-- Kolom (16): Bulan, Tahun, No Problem, Code Unit, Unit, Sub module,
+- Kolom (17): Bulan, Tahun, No Problem, Code Unit, Unit, Sub module,
   Information, Problem Time, User ID, User Name, Solving Time, Close Time,
-  Sla Aho, PIC Problem, Faktor Problem, Security Level.
+  Sla Aho, PIC Problem, Faktor Problem, Security Level, Dept.
 - Role: `ADMIN` atau `IT_OFFICE`.
 - Agregasi/KPI Office belum diimplementasikan; dashboard Office menyusul.
 
