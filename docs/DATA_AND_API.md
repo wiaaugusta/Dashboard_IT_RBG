@@ -1635,9 +1635,10 @@ cache server dan membaca ulang sheet.
 - Frontend dashboard SLA AHO Office menggunakan data mentah action ini
   untuk rekap per bulan/tahun; frontend membaca baris dari
   `data.table.items` tanpa perubahan kontrak backend.
-- Frontend menggunakan `headers`/`headerKeys` untuk memetakan kolom Bulan dan
-  Tahun ke key baris, tetap mendukung key camelCase `bulan`/`tahun`, dan
-  memakai dua kolom pertama sebagai fallback sesuai urutan range di atas.
+- Frontend menggunakan `headers`/`headerKeys` untuk memetakan kolom periode,
+  tanggal, PIC, Dept, Security Level, dan detail ke key baris; key camelCase
+  yang sudah tersedia tetap didukung. Kolom penting memakai fallback posisi
+  sesuai urutan range di atas bila metadata header tidak mengenali namanya.
   Pilihan bulan yang tersedia berasal dari periode pada data backend. Halaman
   dibuka pada bulan kalender saat ini; jika belum ada data untuk bulan itu,
   dashboard menampilkan kondisi kosong dan pemilih periode tetap dapat dibuka.

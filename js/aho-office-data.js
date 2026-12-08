@@ -34,7 +34,7 @@ function normalizePeriodFieldName(value) {
 
 function matchesPeriodField(value, aliases) {
   const normalized = normalizePeriodFieldName(value);
-  return aliases.some((alias) => normalized === alias || normalized.includes(alias));
+  return aliases.some((alias) => normalized === alias || (alias.length > 4 && normalized.includes(alias)));
 }
 
 function readPeriodField(item, aliases) {
@@ -51,7 +51,13 @@ function readPeriodField(item, aliases) {
   return value !== null && value !== undefined && String(value).trim() ? value : null;
 }
 
-function resolvePeriodColumn(table, items, aliases, fallbackIndex) {
+function readAhoOfficeField(item, key, aliases) {
+  const value = key ? item?.[key] : null;
+  if (value !== null && value !== undefined && String(value).trim()) return value;
+  return readPeriodField(item, aliases);
+}
+
+function resolveAhoOfficeColumn(table, items, aliases, fallbackIndex) {
   const headers = Array.isArray(table?.headers) ? table.headers : [];
   const headerKeys = Array.isArray(table?.headerKeys) ? table.headerKeys : [];
 
@@ -68,18 +74,36 @@ function resolvePeriodColumn(table, items, aliases, fallbackIndex) {
   return itemKeys.find((key) => matchesPeriodField(key, aliases)) || itemKeys[fallbackIndex] || null;
 }
 
+const AHO_OFFICE_FIELDS = [
+  { name: "bulan", aliases: ["bulan", "month"], fallbackIndex: 0 },
+  { name: "tahun", aliases: ["tahun", "year"], fallbackIndex: 1 },
+  { name: "noProblem", aliases: ["noproblem", "problemno"], fallbackIndex: 2 },
+  { name: "unit", aliases: ["unit"], fallbackIndex: 4 },
+  { name: "subModule", aliases: ["submodule"], fallbackIndex: 5 },
+  { name: "information", aliases: ["information", "description", "problemtext"], fallbackIndex: 6 },
+  { name: "problemTime", aliases: ["problemtime", "problemdate", "tanggalproblem", "dateproblem"], fallbackIndex: 7 },
+  { name: "picProblem", aliases: ["picproblem", "pic"], fallbackIndex: 13 },
+  { name: "faktorProblem", aliases: ["faktorproblem", "factorproblem"], fallbackIndex: 14 },
+  { name: "securityLevel", aliases: ["securitylevel", "security"], fallbackIndex: 15 },
+  { name: "dept", aliases: ["dept", "department"], fallbackIndex: 16 }
+];
+
 export function normalizeAhoOfficeItems(table) {
   const source = Array.isArray(table) ? { items: table } : table || {};
   const items = Array.isArray(source.items) ? source.items : [];
   if (!items.length) return [];
 
-  const monthKey = resolvePeriodColumn(source, items, ["bulan", "month"], 0);
-  const yearKey = resolvePeriodColumn(source, items, ["tahun", "year"], 1);
-  return items.map((item) => ({
-    ...item,
-    bulan: item?.[monthKey] ?? readPeriodField(item, ["bulan", "month"]),
-    tahun: item?.[yearKey] ?? readPeriodField(item, ["tahun", "year"])
+  const columns = AHO_OFFICE_FIELDS.map((field) => ({
+    ...field,
+    sourceKey: resolveAhoOfficeColumn(source, items, field.aliases, field.fallbackIndex)
   }));
+  return items.map((item) => {
+    const normalized = { ...item };
+    columns.forEach(({ name, aliases, sourceKey }) => {
+      normalized[name] = readAhoOfficeField(item, sourceKey, aliases);
+    });
+    return normalized;
+  });
 }
 
 export function parseAhoOfficeDate(value) {
