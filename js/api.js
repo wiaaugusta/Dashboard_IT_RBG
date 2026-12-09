@@ -312,6 +312,23 @@ export async function loadSlaAhoOffice(options = {}) {
   }, options);
 }
 
+export async function loadSlaAhoOfficeSummary(options = {}) {
+  return apiRequest("getSlaAhoOfficeSummary", {
+    refresh: options.refresh ? true : undefined
+  }, options);
+}
+
+export async function loadSlaAhoOfficeDetails(options = {}) {
+  return apiRequest("getSlaAhoOfficeDetails", {
+    year: options.year,
+    month: options.month,
+    dateKey: options.dateKey,
+    page: options.page,
+    limit: options.limit,
+    refresh: options.refresh ? true : undefined
+  }, options);
+}
+
 export async function loadSlaAhoStoreSummary(options = {}) {
   return apiRequest("getSlaAhoStoreSummary", {
     year: options.year,

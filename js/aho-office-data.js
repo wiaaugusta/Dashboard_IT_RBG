@@ -1,6 +1,6 @@
-const MONTH_NAMES = [
-  "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-  "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+const MONTH_ABBREVIATIONS = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+  "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
 ];
 
 const MONTH_ALIASES = [
@@ -242,9 +242,7 @@ export function aggregateAhoOffice(items, year, month, scope = "total") {
     if (!dateGroups.has(key)) {
       dateGroups.set(key, {
         key,
-        label: date
-          ? `${String(date.day).padStart(2, "0")} ${MONTH_NAMES[date.month - 1]} ${date.year}`
-          : "Tanggal tidak tersedia",
+        label: date ? formatAhoOfficeDateLabel(key) : "Tanggal tidak tersedia",
         items: []
       });
     }
@@ -303,5 +301,13 @@ export function aggregateAhoOfficePics(items) {
 }
 
 export function formatAhoOfficeMonth(month) {
-  return MONTH_NAMES[Number(month) - 1] || "";
+  return MONTH_ABBREVIATIONS[Number(month) - 1] || "";
+}
+
+export function formatAhoOfficeDateLabel(value) {
+  if (value === "unknown") return "Tanggal tidak tersedia";
+  const date = parseAhoOfficeDate(value);
+  if (!date) return "Tanggal tidak tersedia";
+  const month = MONTH_ABBREVIATIONS[date.month - 1].toLocaleUpperCase("id-ID");
+  return `${String(date.day).padStart(2, "0")} ${month} ${date.year}`;
 }

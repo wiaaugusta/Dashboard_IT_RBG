@@ -3,6 +3,7 @@
  */
 
 import { apiRequest } from "./api.js";
+import { clearAhoOfficeSessionCache } from "./aho-office-cache.js";
 
 const SESSION_KEY = "it_platform_session";
 
@@ -36,7 +37,7 @@ export function getSession() {
        server (penyebab "login gagal, reload pun tetap gagal"). */
     if (Date.now() - lastActiveAt > CLIENT_SESSION_MAX_IDLE_MS) {
 
-      sessionStorage.removeItem(SESSION_KEY);
+      clearSession();
 
       return null;
 
@@ -107,6 +108,7 @@ export function clearSession() {
   sessionStorage.removeItem(
     SESSION_KEY
   );
+  clearAhoOfficeSessionCache();
 
 }
 

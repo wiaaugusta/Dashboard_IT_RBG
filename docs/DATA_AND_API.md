@@ -1625,6 +1625,8 @@ cache server dan membaca ulang sheet.
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
 | `getSlaAhoOffice` | `ahoOffice` | `B3:R8000` | SLA AHO Office (data mentah) |
+| `getSlaAhoOfficeSummary` | `ahoOffice` | `B3:R8000` | Rekap per periode dan tanggal |
+| `getSlaAhoOfficeDetails` | `ahoOffice` | `B3:R8000` | Ringkasan PIC dan halaman detail tanggal |
 
 - Sumber: tab Script Property `SLA_OFFICE_SHEET_NAME`, default
   `MASTER AHO OFFICE` pada spreadsheet `SPREADSHEET_MANAGE_PC_ID`.
@@ -1632,17 +1634,20 @@ cache server dan membaca ulang sheet.
   Information, Problem Time, User ID, User Name, Solving Time, Close Time,
   Sla Aho, PIC Problem, Faktor Problem, Security Level, Dept.
 - Role: `ADMIN` atau `IT_OFFICE`.
-- Frontend dashboard SLA AHO Office menggunakan data mentah action ini
-  untuk rekap per bulan/tahun; frontend membaca baris dari
-  `data.table.items` tanpa perubahan kontrak backend.
-- Frontend menggunakan `headers`/`headerKeys` untuk memetakan kolom periode,
-  tanggal, PIC, Dept, Security Level, dan detail ke key baris; key camelCase
-  yang sudah tersedia tetap didukung. Kolom penting memakai fallback posisi
-  sesuai urutan range di atas bila metadata header tidak mengenali namanya.
-  Pilihan bulan yang tersedia berasal dari periode pada data backend. Halaman
-  dibuka pada bulan kalender saat ini; jika belum ada data untuk bulan itu,
-  dashboard menampilkan kondisi kosong dan pemilih periode tetap dapat dibuka.
-  `Problem Time` dipakai untuk rincian aktivitas harian.
+- Dashboard memakai `getSlaAhoOfficeSummary` untuk mengambil periode, KPI,
+  dan hitungan problem/PIC per tanggal; respons ringkas tidak mengirim seluruh
+  baris ke browser. Field periode, tanggal, PIC, Dept, dan Security Level
+  dipetakan dari `headers`/`headerKeys`, dengan fallback ke posisi kolom
+  sesuai urutan range bila metadata header tidak mengenali namanya.
+- `getSlaAhoOfficeDetails` menerima `year`, `month`, `dateKey`, `page`, dan
+  `limit`; backend membatasi `limit` maksimum ke 15. Respons membawa ringkasan
+  PIC untuk seluruh tanggal terpilih dan hanya baris detail untuk halaman
+  yang diminta. Detail baru diminta setelah tanggal dipilih.
+- Pilihan periode berasal dari data backend. Halaman dibuka pada bulan
+  kalender saat ini; bila belum ada data pada bulan itu, dashboard
+  menampilkan kondisi kosong sementara pemilih periode tetap dapat digunakan.
+  Label bulan menggunakan singkatan Indonesia dan tanggal ditampilkan sebagai
+  `DD MMM YYYY` (huruf bulan kapital).
 - `Total Problem` dihitung dari jumlah baris pada periode terpilih.
   `Total Eskalasi` menghitung baris dengan `Security Level` bernilai
   `IT Call Center` (perbandingan tanpa membedakan kapitalisasi/spasi).
@@ -1652,13 +1657,14 @@ cache server dan membaca ulang sheet.
   3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%.
 - Ringkasan PIC menggunakan `PIC Problem` dan menghitung Warehouse/Office
   berdasarkan kolom `Dept`. Tabel aktivitas merangkum problem dan PIC aktif
-  per tanggal `Problem Time`; pemilihan tanggal menampilkan hitungan PIC per
-  Dept dan rincian problem di frontend. Panel detail tanggal hanya dirender
-  setelah tanggal dipilih.
-- Cache tabel frontend bersifat in-memory per owner `role|NIK` dan
-  mendeduplikasi request aktif. Baris mentah tidak disimpan di browser storage;
-  tombol muat ulang melewati cache client dan meminta refresh backend. Saat
-  request pertama berlangsung, kartu KPI dan baris tabel memakai skeleton.
+  per tanggal `Problem Time`; panel detail tanggal hanya dirender setelah
+  tanggal dipilih.
+- Cache ringkasan dan halaman detail disimpan di memori dan `sessionStorage`,
+  dibatasi owner `role|NIK`, serta memakai stale-while-revalidate agar data
+  sesi tampil tanpa menunggu respons jaringan. Cache dibersihkan saat owner
+  berubah atau sesi berakhir. Tombol muat ulang meminta refresh backend.
+  Loading pertama memakai skeleton; detail menampilkan maksimal 15 baris per
+  halaman dan memuat halaman berikutnya sesuai permintaan.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
