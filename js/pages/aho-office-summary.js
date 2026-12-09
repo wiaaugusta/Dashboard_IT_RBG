@@ -13,6 +13,7 @@ import {
 } from "../aho-office-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
+const ACTIVITY_PAGE_SIZE = 15;
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,
   label: formatAhoOfficeMonth(index + 1)
@@ -51,6 +52,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     selectedDate: "",
     summaryData: null,
     periods: [],
+    activityPage: 1,
     detailPage: 1,
     detailData: null,
     detailLoading: false,
@@ -246,6 +248,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (!monthsForYear.includes(state.month) && monthsForYear.length) {
       state.month = monthsForYear[monthsForYear.length - 1];
     }
+    state.activityPage = 1;
     clearSelectedDate();
     render();
     page.querySelector("[data-aho-office-year]")?.focus();
@@ -256,6 +259,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const periodToggle = target?.closest("[data-aho-office-period-toggle]");
     const monthButton = target?.closest("[data-aho-office-month]");
     const dateButton = target?.closest("[data-aho-office-date]");
+    const activityPageButton = target?.closest("[data-aho-office-activity-page]");
     const detailPageButton = target?.closest("[data-aho-office-detail-page]");
     const closeButton = target?.closest("[data-aho-office-close]");
     const refreshButton = target?.closest("[data-aho-office-refresh]");
@@ -271,6 +275,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
     if (monthButton && !monthButton.disabled) {
       state.month = Number(monthButton.getAttribute("data-aho-office-month"));
+      state.activityPage = 1;
       clearSelectedDate();
       closePeriod();
       render();
@@ -280,6 +285,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
     if (dateButton) {
       selectDate(dateButton.getAttribute("data-aho-office-date") || "");
+      return;
+    }
+
+    if (activityPageButton && !activityPageButton.disabled) {
+      state.activityPage = Number(activityPageButton.getAttribute("data-aho-office-activity-page"));
+      render();
+      page.querySelector("[data-aho-office-activity-page].is-active")?.focus();
       return;
     }
 
@@ -561,6 +573,12 @@ function renderActivitySkeleton(state) {
 function renderActivityTable(summary, state) {
   const rows = summary?.rows || [];
   const dateLabel = (row) => formatAhoOfficeDateLabel(row.dateKey);
+  const limit = ACTIVITY_PAGE_SIZE;
+  const total = rows.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const currentPage = Math.min(Math.max(1, state.activityPage || 1), totalPages);
+  const start = (currentPage - 1) * limit;
+  const pageRows = rows.slice(start, start + limit);
   return `
     <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
       <header class="aho-office-panel__header">
@@ -583,7 +601,7 @@ function renderActivityTable(summary, state) {
               </tr>
             </thead>
             <tbody>
-              ${rows.map((row) => `
+              ${pageRows.map((row) => `
                 <tr class="${row.dateKey === state.selectedDate ? "is-selected" : ""}">
                   <td>${escapeHtml(dateLabel(row))}</td>
                   <td><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
@@ -602,6 +620,7 @@ function renderActivityTable(summary, state) {
             </tbody>
           </table>
         </div>
+        ${renderActivityPagination(currentPage, totalPages, total, limit)}
       ` : `
         <div class="aho-office-empty">
           <span aria-hidden="true">${icon("inbox", { size: 22 })}</span>
@@ -610,6 +629,36 @@ function renderActivityTable(summary, state) {
         </div>
       `}
     </section>
+  `;
+}
+
+function renderActivityPagination(page, totalPages, total, limit) {
+  if (totalPages <= 1) return "";
+  const pages = [];
+  const start = Math.max(1, Math.min(page - 2, totalPages - 4));
+  const end = Math.min(totalPages, start + 4);
+  for (let index = start; index <= end; index += 1) pages.push(index);
+
+  return `
+    <footer class="aho-sla-daily__footer aho-office-activity-footer">
+      <span>Menampilkan ${NUMBER_FORMAT.format((page - 1) * limit + 1)}–${NUMBER_FORMAT.format(Math.min(page * limit, total))} dari ${NUMBER_FORMAT.format(total)} tanggal</span>
+      <nav class="aho-sla-pagination" aria-label="Navigasi halaman aktivitas AHO Office">
+        <button class="aho-sla-pagination__button aho-sla-pagination__previous" type="button"
+          data-aho-office-activity-page="${page - 1}" aria-label="Halaman sebelumnya" ${page <= 1 ? "disabled" : ""}>
+          ${icon("chevron-right", { size: 15 })}
+        </button>
+        ${start > 1 ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
+        ${pages.map((pageNumber) => `
+          <button class="aho-sla-pagination__button${pageNumber === page ? " is-active" : ""}" type="button"
+            data-aho-office-activity-page="${pageNumber}" aria-label="Halaman ${pageNumber}" aria-current="${pageNumber === page ? "page" : "false"}">${pageNumber}</button>
+        `).join("")}
+        ${end < totalPages ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
+        <button class="aho-sla-pagination__button" type="button"
+          data-aho-office-activity-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= totalPages ? "disabled" : ""}>
+          ${icon("chevron-right", { size: 15 })}
+        </button>
+      </nav>
+    </footer>
   `;
 }
 
