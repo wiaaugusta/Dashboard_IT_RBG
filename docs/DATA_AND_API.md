@@ -1659,12 +1659,14 @@ cache server dan membaca ulang sheet.
   berdasarkan kolom `Dept`. Tabel aktivitas merangkum problem dan PIC aktif
   per tanggal `Problem Time`; panel detail tanggal hanya dirender setelah
   tanggal dipilih.
-- Cache ringkasan dan halaman detail disimpan di memori dan `sessionStorage`,
-  dibatasi owner `role|NIK`, serta memakai stale-while-revalidate agar data
-  sesi tampil tanpa menunggu respons jaringan. Cache dibersihkan saat owner
-  berubah atau sesi berakhir. Tombol muat ulang meminta refresh backend.
-  Loading pertama memakai skeleton; detail menampilkan maksimal 15 baris per
-  halaman dan memuat halaman berikutnya sesuai permintaan.
+- Cache ringkasan dan halaman detail disimpan di memori modul saja (model
+  sama seperti Manage PC), dibatasi owner `role|NIK`. Karena tidak memakai
+  `sessionStorage`, hard refresh browser memuat ulang modul dan mengambil
+  data terbaru dari API; pindah menu dalam SPA tetap memakai cache instan.
+  Cache dibersihkan saat owner berubah atau sesi berakhir. Tombol muat ulang
+  meminta refresh backend. Loading pertama memakai skeleton; detail
+  menampilkan maksimal 15 baris per halaman dan memuat halaman berikutnya
+  sesuai permintaan.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
@@ -1782,11 +1784,10 @@ mengirim agregasi per bulan dan tabel berubah menjadi kolom "Bulan" (mis.
 `Jan 2026`) dengan kolom "Over 30M" berisi jumlah dan persentase tiket
 > 30 menit.
 Frontend menyimpan cache hasil per owner sesi `role|NIK` dan filter di memori
-dan `sessionStorage`, menduplikasi request yang sedang berjalan, memakai ulang
-hasil saat pengguna kembali ke filter yang sama, serta membersihkan cache saat
-owner berganti. Prefix cache diberi versi (`aho-sla-summary:v3:`) dan entri
-prefix lama dibersihkan agar hasil dengan mode agregasi lama tidak dipakai
-setelah aturan backend berubah.
+modul saja (model sama seperti Manage PC), menduplikasi request yang sedang
+berjalan, memakai ulang hasil saat pengguna kembali ke filter yang sama, serta
+membersihkan cache saat owner berganti atau logout. Tidak ada `sessionStorage`,
+sehingga hard refresh browser mengambil data terbaru dari API.
 
 Satu period picker berisi pilihan tahun dan multi-select bulan menyaring KPI
 serta rincian harian. Setiap tiket dihitung pada tanggal `Tanggal Problem`

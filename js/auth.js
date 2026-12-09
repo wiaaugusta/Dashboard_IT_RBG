@@ -4,6 +4,7 @@
 
 import { apiRequest } from "./api.js";
 import { clearAhoOfficeSessionCache } from "./aho-office-cache.js";
+import { clearAhoSlaSessionCache } from "./aho-sla-cache.js";
 
 const SESSION_KEY = "it_platform_session";
 
@@ -109,6 +110,7 @@ export function clearSession() {
     SESSION_KEY
   );
   clearAhoOfficeSessionCache();
+  clearAhoSlaSessionCache();
 
 }
 

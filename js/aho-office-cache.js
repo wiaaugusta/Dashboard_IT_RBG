@@ -1,7 +1,16 @@
+/**
+ * Client cache untuk dashboard SLA AHO Office (ringkasan + detail per halaman),
+ * di-scope ke role|NIK user yang login.
+ *
+ * Model sama dengan manage-pc-cache.js: data hanya disimpan di memori modul.
+ * Hard refresh memuat ulang modul sehingga Map kosong dan data terbaru diambil
+ * dari API. Pindah menu (SPA) tidak memuat ulang modul, jadi ringkasan/detail
+ * tetap tampil instan. Request yang berjalan dideduplikasi. Cache dibersihkan
+ * otomatis saat owner (role|NIK) berganti.
+ */
+
 import { loadSlaAhoOfficeDetails, loadSlaAhoOfficeSummary } from "./api.js";
 
-const STORAGE_PREFIX = "aho-office-dashboard:v1:";
-const STORAGE_OWNER_KEY = STORAGE_PREFIX + "owner";
 const OFFICE_CACHE = new Map();
 const OFFICE_REQUESTS = new Map();
 const DETAIL_CACHE = new Map();
@@ -10,20 +19,6 @@ let activeOwner = "";
 
 function ownerKey(session) {
   return `${session?.role || ""}|${session?.nik || ""}`;
-}
-
-function storageKey(owner, suffix) {
-  return `${STORAGE_PREFIX}${encodeURIComponent(owner)}:${suffix}`;
-}
-
-function clearStoredCache() {
-  if (typeof sessionStorage === "undefined") return;
-  const keys = [];
-  for (let index = 0; index < sessionStorage.length; index += 1) {
-    const key = sessionStorage.key(index);
-    if (key && key.startsWith(STORAGE_PREFIX)) keys.push(key);
-  }
-  keys.forEach((key) => sessionStorage.removeItem(key));
 }
 
 function clearMemoryCache() {
@@ -38,17 +33,6 @@ function activateOwner(session) {
   if (activeOwner && activeOwner !== owner) {
     clearMemoryCache();
   }
-
-  if (typeof sessionStorage !== "undefined") {
-    try {
-      const storedOwner = sessionStorage.getItem(STORAGE_OWNER_KEY);
-      if (storedOwner !== owner) clearStoredCache();
-      sessionStorage.setItem(STORAGE_OWNER_KEY, owner);
-    } catch (error) {
-      console.warn("[aho-office-cache] sessionStorage tidak tersedia:", error);
-    }
-  }
-
   activeOwner = owner;
   return owner;
 }
@@ -80,40 +64,6 @@ function isValidDetails(data) {
   );
 }
 
-function readStored(owner, suffix, validate) {
-  if (typeof sessionStorage === "undefined") return null;
-  const key = storageKey(owner, suffix);
-  try {
-    const raw = sessionStorage.getItem(key);
-    if (!raw) return null;
-    const data = JSON.parse(raw);
-    if (validate(data)) return data;
-    sessionStorage.removeItem(key);
-    console.warn("[aho-office-cache] cache sesi tidak valid, dihapus:", suffix);
-  } catch (error) {
-    console.warn("[aho-office-cache] cache sesi gagal dibaca:", error);
-    try {
-      sessionStorage.removeItem(key);
-    } catch (removeError) {
-      console.warn("[aho-office-cache] cache sesi tidak dapat dihapus:", removeError);
-    }
-  }
-  return null;
-}
-
-function writeStored(owner, suffix, data) {
-  if (typeof sessionStorage === "undefined") return;
-  try {
-    sessionStorage.setItem(storageKey(owner, suffix), JSON.stringify(data));
-  } catch (error) {
-    console.warn("[aho-office-cache] cache sesi tidak dapat disimpan:", error);
-  }
-}
-
-function summarySuffix() {
-  return "summary";
-}
-
 function detailSuffix(query) {
   return [
     "detail",
@@ -127,11 +77,7 @@ function detailSuffix(query) {
 export function getAhoOfficeSummaryCache(session) {
   if (!session?.sessionToken) return null;
   const owner = activateOwner(session);
-  if (OFFICE_CACHE.has(owner)) return OFFICE_CACHE.get(owner);
-
-  const stored = readStored(owner, summarySuffix(), isValidSummary);
-  if (stored) OFFICE_CACHE.set(owner, stored);
-  return stored;
+  return OFFICE_CACHE.get(owner) || null;
 }
 
 export async function loadAhoOfficeSummaryCached(session, options = {}) {
@@ -144,7 +90,7 @@ export async function loadAhoOfficeSummaryCached(session, options = {}) {
     const cached = getAhoOfficeSummaryCache(session);
     if (cached) return { success: true, data: cached };
   }
-  if (OFFICE_REQUESTS.has(owner)) return OFFICE_REQUESTS.get(owner);
+  if (!options.forceRefresh && OFFICE_REQUESTS.has(owner)) return OFFICE_REQUESTS.get(owner);
 
   const request = loadSlaAhoOfficeSummary({
     refresh: options.forceRefresh ? true : undefined,
@@ -158,7 +104,6 @@ export async function loadAhoOfficeSummaryCached(session, options = {}) {
       }
       if (activeOwner === owner) {
         OFFICE_CACHE.set(owner, result.data);
-        writeStored(owner, summarySuffix(), result.data);
       }
       return result;
     })
@@ -175,11 +120,7 @@ export function getAhoOfficeDetailsCache(session, query) {
   if (!session?.sessionToken) return null;
   const owner = activateOwner(session);
   const key = owner + "|" + detailSuffix(query);
-  if (DETAIL_CACHE.has(key)) return DETAIL_CACHE.get(key);
-
-  const stored = readStored(owner, detailSuffix(query), isValidDetails);
-  if (stored) DETAIL_CACHE.set(key, stored);
-  return stored;
+  return DETAIL_CACHE.get(key) || null;
 }
 
 export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
@@ -191,10 +132,10 @@ export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
   const suffix = detailSuffix(query);
   const key = owner + "|" + suffix;
   if (!options.forceRefresh) {
-    const cached = getAhoOfficeDetailsCache(session, query);
+    const cached = DETAIL_CACHE.get(key);
     if (cached) return { success: true, data: cached };
   }
-  if (DETAIL_REQUESTS.has(key)) return DETAIL_REQUESTS.get(key);
+  if (!options.forceRefresh && DETAIL_REQUESTS.has(key)) return DETAIL_REQUESTS.get(key);
 
   const request = loadSlaAhoOfficeDetails({
     ...query,
@@ -210,7 +151,6 @@ export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
       }
       if (activeOwner === owner) {
         DETAIL_CACHE.set(key, result.data);
-        writeStored(owner, suffix, result.data);
       }
       return result;
     })
@@ -226,10 +166,4 @@ export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
 export function clearAhoOfficeSessionCache() {
   clearMemoryCache();
   activeOwner = "";
-  if (typeof sessionStorage === "undefined") return;
-  try {
-    clearStoredCache();
-  } catch (error) {
-    console.warn("[aho-office-cache] cache sesi tidak dapat dibersihkan:", error);
-  }
 }
