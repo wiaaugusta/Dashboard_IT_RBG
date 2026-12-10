@@ -8,7 +8,7 @@
  * Cache hanya menjadi fallback jika network gagal.
  */
 
-const CACHE_NAME = "it-platform-shell-v126";
+const CACHE_NAME = "it-platform-shell-v127";
 
 const APP_SHELL_FILES = [
   "./index.html",
@@ -145,7 +145,7 @@ self.addEventListener("fetch", (event) => {
       .catch(() => {
 
         /*
-         * Network gagal â†’ gunakan cache lama.
+         * Network gagal -> gunakan cache lama.
          */
 
         return caches.match(request);

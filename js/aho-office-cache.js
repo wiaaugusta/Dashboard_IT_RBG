@@ -1,5 +1,5 @@
 /**
- * Client cache untuk dashboard SLA AHO Office (ringkasan + detail per halaman),
+ * Client cache untuk dashboard SLA AHO Office (ringkasan + detail per tanggal),
  * di-scope ke role|NIK user yang login.
  *
  * Model sama dengan manage-pc-cache.js: data hanya disimpan di memori modul.
@@ -56,7 +56,7 @@ function isValidDetails(data) {
     data &&
     data.api === "sla-aho-office-details-v1" &&
     Array.isArray(data.items) &&
-    data.items.length <= 15 &&
+    data.items.length <= 500 &&
     Array.isArray(data.picSummary) &&
     Number.isInteger(data.total) &&
     Number.isInteger(data.page) &&
@@ -70,7 +70,7 @@ function detailSuffix(query) {
     Number(query.year),
     Number(query.month),
     encodeURIComponent(query.dateKey),
-    Number(query.page)
+    Number(query.limit) || 100
   ].join(":");
 }
 
@@ -139,7 +139,7 @@ export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
 
   const request = loadSlaAhoOfficeDetails({
     ...query,
-    limit: 15,
+    limit: Number(query.limit) || 100,
     refresh: options.forceRefresh ? true : undefined,
     sessionToken: session.sessionToken
   })

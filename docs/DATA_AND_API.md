@@ -1629,7 +1629,7 @@ cache server dan membaca ulang sheet.
 | --- | --- | --- | --- |
 | `getSlaAhoOffice` | `ahoOffice` | `B3:R8000` | SLA AHO Office (data mentah) |
 | `getSlaAhoOfficeSummary` | `ahoOffice` | `B3:R8000` | Rekap per periode dan tanggal |
-| `getSlaAhoOfficeDetails` | `ahoOffice` | `B3:R8000` | Ringkasan PIC dan halaman detail tanggal |
+| `getSlaAhoOfficeDetails` | `ahoOffice` | `B3:R8000` | Ringkasan PIC dan detail tanggal |
 
 - Sumber: tab Script Property `SLA_OFFICE_SHEET_NAME`, default
   `MASTER AHO OFFICE` pada spreadsheet `SPREADSHEET_MANAGE_PC_ID`.
@@ -1643,9 +1643,11 @@ cache server dan membaca ulang sheet.
   dipetakan dari `headers`/`headerKeys`, dengan fallback ke posisi kolom
   sesuai urutan range bila metadata header tidak mengenali namanya.
 - `getSlaAhoOfficeDetails` menerima `year`, `month`, `dateKey`, `page`, dan
-  `limit`; backend membatasi `limit` maksimum ke 15. Respons membawa ringkasan
-  PIC untuk seluruh tanggal terpilih dan hanya baris detail untuk halaman
-  yang diminta. Detail baru diminta setelah tanggal dipilih.
+  `limit`; backend membatasi `limit` maksimum ke 200. Respons membawa ringkasan
+  PIC untuk seluruh tanggal terpilih dan baris detail tanggal tersebut
+  (`noProblem`, `information`, `dept`, `unit`, `subModule`, `problemTime`,
+  `userName`, `slaAho`, `picProblem`, `faktorProblem`). Detail baru diminta
+  setelah tanggal dibuka.
 - Pilihan periode berasal dari data backend. Halaman dibuka pada bulan
   kalender saat ini; bila belum ada data pada bulan itu, dashboard
   menampilkan kondisi kosong sementara pemilih periode tetap dapat digunakan.
@@ -1665,16 +1667,20 @@ cache server dan membaca ulang sheet.
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
 - Ringkasan PIC menggunakan `PIC Problem` dan menghitung Warehouse/Office
   berdasarkan kolom `Dept`. Tabel aktivitas merangkum problem dan PIC aktif
-  per tanggal `Problem Time`; panel detail tanggal hanya dirender setelah
-  tanggal dipilih.
-- Cache ringkasan dan halaman detail disimpan di memori modul saja (model
-  sama seperti Manage PC), dibatasi owner `role|NIK`. Karena tidak memakai
-  `sessionStorage`, hard refresh browser memuat ulang modul dan mengambil
-  data terbaru dari API; pindah menu dalam SPA tetap memakai cache instan.
-  Cache dibersihkan saat owner berubah atau sesi berakhir. Tombol muat ulang
-  meminta refresh backend. Loading pertama memakai skeleton; detail
-  menampilkan maksimal 15 baris per halaman dan memuat halaman berikutnya
-  sesuai permintaan.
+  per tanggal `Problem Time`; baris tanggal dapat diklik untuk membuka
+  accordion inline (hanya satu yang terbuka). Isi accordion: ringkasan PIC
+  lalu tabel detail 8 kolom (No, No. Problem, Sub module, Problem time,
+  User Name, Dept, PIC Problem, Solving time). Teks `Information` tampil
+  sebagai tooltip native pada sel Sub module. Tabel detail menampilkan seluruh
+  problem tanggal tersebut (±10 baris terlihat) dan dapat discroll, tanpa
+  pagination detail; tanggal dengan satu problem memakai tombol polos tanpa
+  chevron.
+- Cache ringkasan dan detail disimpan di memori modul saja (model sama seperti
+  Manage PC), dibatasi owner `role|NIK`. Karena tidak memakai `sessionStorage`,
+  hard refresh browser memuat ulang modul dan mengambil data terbaru dari API;
+  pindah menu dalam SPA tetap memakai cache instan. Cache dibersihkan saat
+  owner berubah atau sesi berakhir. Tombol muat ulang meminta refresh backend.
+  Loading pertama memakai skeleton.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase

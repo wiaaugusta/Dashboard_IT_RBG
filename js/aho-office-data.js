@@ -311,3 +311,15 @@ export function formatAhoOfficeDateLabel(value) {
   const month = MONTH_ABBREVIATIONS[date.month - 1].toLocaleUpperCase("id-ID");
   return `${String(date.day).padStart(2, "0")} ${month} ${date.year}`;
 }
+
+export function formatAhoOfficeProblemTime(value) {
+  const text = String(value ?? "").trim();
+  if (!text) return "—";
+  const date = parseAhoOfficeDate(text);
+  const timeMatch = text.match(/(?:^|[^\d])(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?(?:[^\d]|$)/);
+  let label = date
+    ? `${String(date.day).padStart(2, "0")} ${MONTH_ABBREVIATIONS[date.month - 1].toLocaleUpperCase("id-ID")} ${date.year}`
+    : text;
+  if (timeMatch) label += ` ${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}`;
+  return label;
+}

@@ -7349,15 +7349,8 @@
 }
 
 .aho-office-content {
-  display: grid;
-  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
-  align-items: stretch;
-  gap: 13px;
+  display: block;
   min-width: 0;
-}
-
-.aho-office-content:not(.has-date-selection) {
-  grid-template-columns: minmax(0, 1fr);
 }
 
 .aho-office-panel {
@@ -7463,6 +7456,89 @@
 .aho-office-activity-table tbody tr.is-selected td:first-child {
   color: #1466c5;
   font-weight: 750;
+}
+
+.aho-office-activity-table .aho-sla-date-toggle {
+  font-size: 11px;
+}
+
+.aho-office-activity-table .aho-sla-date-toggle.is-plain {
+  color: #17233f;
+}
+
+.aho-office-activity-table .aho-sla-details-row > td {
+  padding: 0;
+}
+
+.aho-office-details {
+  padding: 14px 16px 18px;
+}
+
+.aho-office-details .aho-sla-details__header {
+  margin-bottom: 10px;
+}
+
+.aho-office-details .aho-sla-details__header--secondary {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #d9e3f1;
+}
+
+.aho-office-details__table-wrap {
+  max-height: 388px;
+}
+
+.aho-office-details__table {
+  min-width: 820px;
+  font-size: 10px;
+}
+
+.aho-office-details__table td {
+  white-space: nowrap;
+  max-width: none;
+}
+
+.aho-office-details__table tbody tr:nth-child(even) {
+  background: #fbfcfe;
+}
+
+.aho-office-details__submodule {
+  cursor: help;
+}
+
+.aho-office-details__empty {
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed #d9e3f1;
+  border-radius: 10px;
+  color: #63748d;
+  font-size: 11px;
+  text-align: center;
+}
+
+.aho-office-details__error {
+  padding: 12px 14px !important;
+  color: #9a2b2b !important;
+  text-align: center;
+  white-space: normal;
+}
+
+.aho-office-pic-table-wrap {
+  max-height: 214px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.aho-office-pic-table-wrap::-webkit-scrollbar {
+  display: none;
+}
+
+.aho-office-pic-table-wrap .aho-office-pic-table {
+  min-width: 360px;
 }
 
 .aho-office-count {
@@ -7838,16 +7914,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .aho-office-content {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .aho-office-date-panel {
-    max-height: none;
-    min-height: 300px;
-  }
-
-  .aho-office-problem-details .aho-office-table-scroll {
+  .aho-office-details__table-wrap {
     max-height: 420px;
   }
 }
@@ -7922,6 +7989,22 @@
   .aho-office-table tbody td {
     padding-right: 9px;
     padding-left: 9px;
+  }
+
+  .aho-office-details {
+    padding: 12px 12px 14px;
+  }
+
+  .aho-office-details__table {
+    min-width: 0;
+  }
+
+  .aho-office-details__table td {
+    white-space: normal;
+  }
+
+  .aho-office-pic-table-wrap .aho-office-pic-table {
+    min-width: 320px;
   }
 }
 

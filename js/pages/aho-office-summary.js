@@ -9,7 +9,8 @@ import { icon } from "../icons.js";
 import { renderShell } from "../shell.js";
 import {
   formatAhoOfficeDateLabel,
-  formatAhoOfficeMonth
+  formatAhoOfficeMonth,
+  formatAhoOfficeProblemTime
 } from "../aho-office-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
@@ -49,11 +50,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   const state = {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
-    selectedDate: "",
+    expandedDate: "",
     summaryData: null,
     periods: [],
     activityPage: 1,
-    detailPage: 1,
     detailData: null,
     detailLoading: false,
     detailRefreshing: false,
@@ -107,9 +107,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     document.addEventListener("click", outsidePeriodClick);
   };
 
-  const clearSelectedDate = () => {
-    state.selectedDate = "";
-    state.detailPage = 1;
+  const DETAIL_LIMIT = 100;
+
+  const clearExpandedDate = () => {
+    state.expandedDate = "";
     state.detailData = null;
     state.detailLoading = false;
     state.detailRefreshing = false;
@@ -117,21 +118,20 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.detailRefreshError = "";
   };
 
-  const getDetailQuery = () => ({
+  const getDetailQuery = (dateKey = state.expandedDate) => ({
     year: state.year,
     month: state.month,
-    dateKey: state.selectedDate,
-    page: state.detailPage
+    dateKey,
+    page: 1,
+    limit: DETAIL_LIMIT
   });
 
   const loadDetails = async (forceRefresh = false) => {
-    if (!state.selectedDate) return;
+    if (!state.expandedDate) return;
     const query = getDetailQuery();
-    const requestKey = `${query.year}|${query.month}|${query.dateKey}|${query.page}`;
+    const requestKey = `${query.year}|${query.month}|${query.dateKey}`;
     const hasExistingData = Boolean(
-      state.detailData &&
-      state.detailData.dateKey === query.dateKey &&
-      state.detailData.page === query.page
+      state.detailData && state.detailData.dateKey === query.dateKey
     );
     state.detailLoading = !hasExistingData;
     state.detailRefreshing = hasExistingData;
@@ -142,14 +142,14 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     try {
       const result = await loadAhoOfficeDetailsCached(session, query, { forceRefresh });
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      if (`${state.year}|${state.month}|${state.selectedDate}|${state.detailPage}` !== requestKey) return;
+      if (`${state.year}|${state.month}|${state.expandedDate}` !== requestKey) return;
       if (!result?.success) {
         throw new Error(result?.message || "Detail AHO Office gagal dimuat.");
       }
       state.detailData = result.data;
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      if (`${state.year}|${state.month}|${state.selectedDate}|${state.detailPage}` !== requestKey) return;
+      if (`${state.year}|${state.month}|${state.expandedDate}` !== requestKey) return;
       const message = error.message || "Detail AHO Office gagal dimuat.";
       if (hasExistingData) state.detailRefreshError = message;
       else state.detailError = message;
@@ -158,7 +158,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       if (
         getSession()?.sessionToken === session.sessionToken &&
         container.contains(page) &&
-        `${state.year}|${state.month}|${state.selectedDate}|${state.detailPage}` === requestKey
+        `${state.year}|${state.month}|${state.expandedDate}` === requestKey
       ) {
         state.detailLoading = false;
         state.detailRefreshing = false;
@@ -167,24 +167,24 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
   };
 
-  const selectDate = (dateKey) => {
-    state.selectedDate = dateKey;
-    state.detailPage = 1;
-    state.detailData = getAhoOfficeDetailsCache(session, getDetailQuery());
-    state.detailError = "";
-    state.detailRefreshError = "";
-    render();
-    page.querySelector(`[data-aho-office-date="${dateKey}"]`)?.focus();
-    loadDetails(Boolean(state.detailData));
-  };
+  const toggleDateDetails = (dateKey) => {
+    const willExpand = state.expandedDate !== dateKey;
+    if (!willExpand) {
+      clearExpandedDate();
+      render();
+      page.querySelector(`[data-aho-office-details="${dateKey}"]`)?.focus();
+      return;
+    }
 
-  const selectDetailPage = (pageNumber) => {
-    state.detailPage = pageNumber;
-    state.detailData = getAhoOfficeDetailsCache(session, getDetailQuery());
+    state.expandedDate = dateKey;
+    state.detailData = getAhoOfficeDetailsCache(session, getDetailQuery(dateKey));
+    state.detailLoading = !state.detailData;
+    state.detailRefreshing = Boolean(state.detailData);
     state.detailError = "";
     state.detailRefreshError = "";
     render();
     loadDetails(Boolean(state.detailData));
+    page.querySelector(`[data-aho-office-details="${dateKey}"]`)?.focus();
   };
 
   const loadSummary = async (forceRefresh = false) => {
@@ -230,10 +230,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.refreshError = "";
     const currentSummary = getSelectedSummary(state);
     if (
-      state.selectedDate &&
-      !currentSummary.rows.some((row) => row.dateKey === state.selectedDate)
+      state.expandedDate &&
+      !currentSummary.rows.some((row) => row.dateKey === state.expandedDate)
     ) {
-      clearSelectedDate();
+      clearExpandedDate();
     }
   };
 
@@ -249,7 +249,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       state.month = monthsForYear[monthsForYear.length - 1];
     }
     state.activityPage = 1;
-    clearSelectedDate();
+    clearExpandedDate();
     render();
     page.querySelector("[data-aho-office-year]")?.focus();
   });
@@ -258,10 +258,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const target = event.target instanceof Element ? event.target : null;
     const periodToggle = target?.closest("[data-aho-office-period-toggle]");
     const monthButton = target?.closest("[data-aho-office-month]");
-    const dateButton = target?.closest("[data-aho-office-date]");
+    const detailToggle = target?.closest("[data-aho-office-details]");
     const activityPageButton = target?.closest("[data-aho-office-activity-page]");
-    const detailPageButton = target?.closest("[data-aho-office-detail-page]");
-    const closeButton = target?.closest("[data-aho-office-close]");
     const refreshButton = target?.closest("[data-aho-office-refresh]");
     const retryDetailsButton = target?.closest("[data-aho-office-retry-details]");
 
@@ -276,35 +274,23 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (monthButton && !monthButton.disabled) {
       state.month = Number(monthButton.getAttribute("data-aho-office-month"));
       state.activityPage = 1;
-      clearSelectedDate();
+      clearExpandedDate();
       closePeriod();
       render();
       page.querySelector("[data-aho-office-period-toggle]")?.focus();
       return;
     }
 
-    if (dateButton) {
-      selectDate(dateButton.getAttribute("data-aho-office-date") || "");
+    if (detailToggle) {
+      toggleDateDetails(detailToggle.getAttribute("data-aho-office-details") || "");
       return;
     }
 
     if (activityPageButton && !activityPageButton.disabled) {
       state.activityPage = Number(activityPageButton.getAttribute("data-aho-office-activity-page"));
+      clearExpandedDate();
       render();
       page.querySelector("[data-aho-office-activity-page].is-active")?.focus();
-      return;
-    }
-
-    if (detailPageButton && !detailPageButton.disabled) {
-      selectDetailPage(Number(detailPageButton.getAttribute("data-aho-office-detail-page")));
-      return;
-    }
-
-    if (closeButton) {
-      const selectedDate = state.selectedDate;
-      clearSelectedDate();
-      render();
-      page.querySelector(`[data-aho-office-date="${selectedDate}"]`)?.focus();
       return;
     }
 
@@ -333,7 +319,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   async function refreshData() {
     await loadSummary(true);
-    if (state.selectedDate) await loadDetails(true);
+    if (state.expandedDate) await loadDetails(true);
   }
 }
 
@@ -341,7 +327,6 @@ function renderDashboard(state) {
   const summary = state.loading || state.error
     ? null
     : getSelectedSummary(state);
-  const selectedDay = summary?.rows.find((row) => row.dateKey === state.selectedDate) || null;
   const availableYears = Array.from(new Set([state.year, ...state.periods.map((period) => period.year)]))
     .sort((a, b) => a - b);
   const availableMonths = new Set(
@@ -389,9 +374,8 @@ function renderDashboard(state) {
         </div>
       ` : ""}
       ${!state.loading && !state.error ? `
-        <div class="aho-office-content${selectedDay ? " has-date-selection" : ""}" aria-busy="${state.refreshing}">
+        <div class="aho-office-content" aria-busy="${state.refreshing}">
           ${renderActivityTable(summary, state)}
-          ${selectedDay ? renderDatePanel(selectedDay, state) : ""}
         </div>
       ` : ""}
     </div>
@@ -541,7 +525,6 @@ function renderActivitySkeleton(state) {
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${54 + (index % 3) * 9}%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${32 + (index % 2) * 12}%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${28 + (index % 3) * 8}%"></span></td>
-      <td><span class="skeleton aho-office-table__skeleton-bar aho-office-table__skeleton-bar--action"></span></td>
     </tr>
   `).join("");
 
@@ -562,7 +545,6 @@ function renderActivitySkeleton(state) {
               <th scope="col">Tanggal</th>
               <th scope="col">Total problem</th>
               <th scope="col">PIC aktif</th>
-              <th scope="col"><span class="aho-office-sr-only">Tindakan</span></th>
             </tr>
           </thead>
           <tbody>${skeletonRows}</tbody>
@@ -575,7 +557,6 @@ function renderActivitySkeleton(state) {
 
 function renderActivityTable(summary, state) {
   const rows = summary?.rows || [];
-  const dateLabel = (row) => formatAhoOfficeDateLabel(row.dateKey);
   const limit = ACTIVITY_PAGE_SIZE;
   const total = rows.length;
   const totalPages = Math.max(1, Math.ceil(total / limit));
@@ -594,31 +575,18 @@ function renderActivityTable(summary, state) {
 
       ${rows.length ? `
         <div class="aho-office-table-scroll">
-          <table class="aho-office-table aho-office-activity-table">
+          <table class="aho-office-table aho-office-activity-table aho-sla-table">
             <thead>
               <tr>
                 <th scope="col">Tanggal</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">PIC aktif</th>
-                <th scope="col"><span class="aho-office-sr-only">Tindakan</span></th>
               </tr>
             </thead>
             <tbody>
               ${pageRows.map((row) => `
-                <tr class="${row.dateKey === state.selectedDate ? "is-selected" : ""}">
-                  <td>${escapeHtml(dateLabel(row))}</td>
-                  <td><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
-                  <td>${NUMBER_FORMAT.format(row.activePics)}</td>
-                  <td class="aho-office-activity-table__action">
-                    <button
-                      class="aho-office-detail-button ${row.dateKey === state.selectedDate ? "is-selected" : ""}"
-                      type="button"
-                      data-aho-office-date="${escapeHtml(row.dateKey)}"
-                      aria-pressed="${row.dateKey === state.selectedDate}"
-                      aria-label="Lihat ringkasan ${NUMBER_FORMAT.format(row.totalProblems)} problem pada ${escapeHtml(dateLabel(row))}"
-                    >Lihat detail ${icon("chevron-right", { size: 15 })}</button>
-                  </td>
-                </tr>
+                ${renderActivityRow(row, state)}
+                ${renderOfficeDetailsRow(row, state)}
               `).join("")}
             </tbody>
           </table>
@@ -633,6 +601,162 @@ function renderActivityTable(summary, state) {
       `}
     </section>
   `;
+}
+
+function renderActivityRow(row, state) {
+  const expanded = state.expandedDate === row.dateKey;
+  const singleProblem = row.totalProblems === 1;
+  const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
+
+  return `
+    <tr class="${expanded ? "is-selected is-expanded" : ""}">
+      <td data-label="Tanggal">
+        <button
+          class="aho-sla-date-toggle ${singleProblem ? "is-plain" : ""}"
+          type="button"
+          data-aho-office-details="${escapeHtml(row.dateKey)}"
+          aria-expanded="${expanded}"
+          aria-controls="ahoOfficeDetails-${escapeHtml(row.dateKey)}"
+          aria-label="${expanded ? "Sembunyikan" : "Tampilkan"} detail ${NUMBER_FORMAT.format(row.totalProblems)} problem pada ${escapeHtml(dateLabel)}"
+        >
+          <span>${escapeHtml(dateLabel)}</span>
+          ${!singleProblem ? icon(expanded ? "chevron-up" : "chevron-down", { size: 15 }) : ""}
+        </button>
+      </td>
+      <td data-label="Total problem"><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
+      <td data-label="PIC aktif">${NUMBER_FORMAT.format(row.activePics)}</td>
+    </tr>
+  `;
+}
+
+function renderOfficeDetailsRow(row, state) {
+  const expanded = state.expandedDate === row.dateKey;
+  if (!expanded) {
+    return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="3"></td></tr>`;
+  }
+
+  const detailData = state.detailData;
+  const hasDetail = detailData?.dateKey === row.dateKey;
+  const details = hasDetail ? (detailData.items || []) : [];
+  const picRows = hasDetail ? (detailData.picSummary || []) : [];
+  const loadingRows = state.detailLoading && !hasDetail;
+  const loadError = Boolean(state.detailError) && !hasDetail;
+  const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
+
+  return `
+    <tr class="aho-sla-details-row is-expanded">
+      <td colspan="3">
+        <div class="aho-sla-details-clip">
+          <div>
+            <section
+              class="aho-sla-details aho-office-details"
+              id="ahoOfficeDetails-${escapeHtml(row.dateKey)}"
+              aria-label="Detail problem ${escapeHtml(dateLabel)}"
+            >
+              <header class="aho-sla-details__header">
+                <span class="aho-sla-details__icon">${icon("users", { size: 18 })}</span>
+                <div>
+                  <h3>Ringkasan PIC · ${escapeHtml(dateLabel)}</h3>
+                  <p>${NUMBER_FORMAT.format(row.totalProblems)} problem · ${NUMBER_FORMAT.format(row.activePics)} PIC aktif</p>
+                </div>
+              </header>
+
+              ${loadError ? `
+                <div class="aho-office-details__empty" role="alert">
+                  ${escapeHtml(state.detailError)}
+                  <button class="aho-office-button" type="button" data-aho-office-retry-details>Muat ulang</button>
+                </div>
+              ` : picRows.length ? `
+                <div class="aho-office-pic-table-wrap">
+                  <table class="aho-office-table aho-office-pic-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">PIC Problem</th>
+                        <th scope="col">Warehouse</th>
+                        <th scope="col">Office</th>
+                        <th scope="col">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${picRows.map((pic) => `
+                        <tr>
+                          <td>${escapeHtml(pic.name)}</td>
+                          <td>${NUMBER_FORMAT.format(pic.warehouse)}</td>
+                          <td>${NUMBER_FORMAT.format(pic.office)}</td>
+                          <td><strong>${NUMBER_FORMAT.format(pic.total)}</strong></td>
+                        </tr>
+                      `).join("")}
+                    </tbody>
+                  </table>
+                </div>
+              ` : `
+                <p class="aho-office-details__empty">${loadingRows ? "Memuat ringkasan PIC..." : "Tidak ada PIC pada tanggal ini."}</p>
+              `}
+
+              <header class="aho-sla-details__header aho-sla-details__header--secondary">
+                <span class="aho-sla-details__icon">${icon("file-text", { size: 18 })}</span>
+                <div>
+                  <h3>Detail problem</h3>
+                  <p>${NUMBER_FORMAT.format(row.totalProblems)} problem</p>
+                </div>
+              </header>
+
+              ${state.detailRefreshError ? renderRefreshWarning(state.detailRefreshError) : ""}
+
+              <div class="aho-sla-details__table-wrap aho-office-details__table-wrap" aria-busy="${state.detailLoading || state.detailRefreshing}">
+                <table class="aho-sla-details__table aho-office-details__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">No</th>
+                      <th scope="col">No. Problem</th>
+                      <th scope="col">Sub module</th>
+                      <th scope="col">Problem time</th>
+                      <th scope="col">User Name</th>
+                      <th scope="col">Dept</th>
+                      <th scope="col">PIC Problem</th>
+                      <th scope="col">Solving time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${loadingRows ? renderOfficeDetailSkeletonRows() : loadError ? `
+                      <tr>
+                        <td colspan="8" class="aho-office-details__error">${escapeHtml(state.detailError)}</td>
+                      </tr>
+                    ` : details.length ? details.map((item, index) => `
+                      <tr>
+                        <td data-label="No">${index + 1}</td>
+                        <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
+                        <td data-label="Sub module" class="aho-office-details__submodule" title="${escapeHtml(item?.information || "")}">${escapeHtml(item?.subModule || "—")}</td>
+                        <td data-label="Problem time">${escapeHtml(formatAhoOfficeProblemTime(item?.problemTime))}</td>
+                        <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
+                        <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>
+                        <td data-label="PIC Problem">${escapeHtml(item?.picProblem || "—")}</td>
+                        <td data-label="Solving time">${escapeHtml(item?.slaAho || "—")}</td>
+                      </tr>
+                    `).join("") : `
+                      <tr>
+                        <td colspan="8" class="aho-office-details__empty">Tidak ada problem pada tanggal ini.</td>
+                      </tr>
+                    `}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </div>
+      </td>
+    </tr>
+  `;
+}
+
+function renderOfficeDetailSkeletonRows() {
+  return Array.from({ length: 5 }, (_, index) => `
+    <tr class="aho-office-table__skeleton-row">
+      ${Array.from({ length: 8 }, (_, cellIndex) => `
+        <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${40 + ((index + cellIndex) % 4) * 12}%"></span></td>
+      `).join("")}
+    </tr>
+  `).join("");
 }
 
 function renderActivityPagination(page, totalPages, total, limit) {
@@ -658,159 +782,6 @@ function renderActivityPagination(page, totalPages, total, limit) {
         ${end < totalPages ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
         <button class="aho-sla-pagination__button" type="button"
           data-aho-office-activity-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= totalPages ? "disabled" : ""}>
-          ${icon("chevron-right", { size: 15 })}
-        </button>
-      </nav>
-    </footer>
-  `;
-}
-
-function renderDatePanel(selectedDay, state) {
-  if (!selectedDay) return "";
-
-  const detailData = state.detailData;
-  const picRows = detailData?.picSummary || [];
-  const details = detailData?.items || [];
-  const isCurrentPage = detailData?.dateKey === selectedDay.dateKey &&
-    detailData?.page === state.detailPage;
-  const detailCount = isCurrentPage ? detailData.total : selectedDay.totalProblems;
-  const loadingRows = state.detailLoading && !isCurrentPage;
-  const loadError = state.detailError && !isCurrentPage;
-  return `
-    <aside class="aho-office-panel aho-office-date-panel" aria-labelledby="ahoOfficeDateTitle">
-      <header class="aho-office-panel__header aho-office-date-panel__header">
-        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
-        <div>
-          <h2 id="ahoOfficeDateTitle">${escapeHtml(formatAhoOfficeDateLabel(selectedDay.dateKey))}</h2>
-          <p>${NUMBER_FORMAT.format(selectedDay.totalProblems)} problem · ${NUMBER_FORMAT.format(selectedDay.activePics)} PIC aktif</p>
-        </div>
-        <button class="aho-office-icon-button" type="button" data-aho-office-close aria-label="Tutup detail tanggal">
-          ${icon("close", { size: 17 })}
-        </button>
-      </header>
-
-      <section class="aho-office-subpanel" aria-labelledby="ahoOfficePicTitle">
-        <header class="aho-office-subpanel__header">
-          <span aria-hidden="true">${icon("users", { size: 17 })}</span>
-          <h3 id="ahoOfficePicTitle">Ringkasan PIC</h3>
-          <span class="aho-office-subpanel__count">${isCurrentPage ? NUMBER_FORMAT.format(picRows.length) : "—"}</span>
-        </header>
-        ${loadingRows ? `
-          <div class="aho-office-subpanel__empty" aria-live="polite">Memuat ringkasan PIC...</div>
-        ` : loadError ? `
-          <div class="aho-office-subpanel__empty" role="alert">
-            ${escapeHtml(state.detailError)}
-            <button class="aho-office-button" type="button" data-aho-office-retry-details>Muat ulang</button>
-          </div>
-        ` : picRows.length ? `
-          <div class="aho-office-table-scroll">
-            <table class="aho-office-table aho-office-pic-table">
-              <thead>
-                <tr>
-                  <th scope="col">PIC Problem</th>
-                  <th scope="col">Warehouse</th>
-                  <th scope="col">Office</th>
-                  <th scope="col">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${picRows.map((pic) => `
-                  <tr>
-                    <td>${escapeHtml(pic.name)}</td>
-                    <td>${NUMBER_FORMAT.format(pic.warehouse)}</td>
-                    <td>${NUMBER_FORMAT.format(pic.office)}</td>
-                    <td><strong>${NUMBER_FORMAT.format(pic.total)}</strong></td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        ` : '<div class="aho-office-subpanel__empty">Tidak ada PIC pada tanggal ini.</div>'}
-      </section>
-
-      <section class="aho-office-subpanel aho-office-problem-details" aria-labelledby="ahoOfficeProblemTitle">
-        <header class="aho-office-subpanel__header">
-          <span aria-hidden="true">${icon("file-text", { size: 17 })}</span>
-          <h3 id="ahoOfficeProblemTitle">Detail problem</h3>
-          <span class="aho-office-subpanel__count">${NUMBER_FORMAT.format(detailCount)}</span>
-        </header>
-        ${state.detailRefreshError ? renderRefreshWarning(state.detailRefreshError) : ""}
-        ${loadError ? `
-          <div class="aho-office-subpanel__empty" role="alert">
-            ${escapeHtml(state.detailError)}
-            <button class="aho-office-button" type="button" data-aho-office-retry-details>Muat ulang</button>
-          </div>
-        ` : `
-        <div class="aho-office-table-scroll" aria-busy="${state.detailLoading || state.detailRefreshing}">
-          <table class="aho-office-table aho-office-problem-table">
-            <thead>
-              <tr>
-                <th scope="col">No. Problem</th>
-                <th scope="col">Problem</th>
-                <th scope="col">Dept</th>
-                <th scope="col">Unit</th>
-                <th scope="col">Sub module</th>
-                <th scope="col">PIC Problem</th>
-                <th scope="col">Faktor Problem</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${loadingRows ? renderDetailSkeletonRows() : details.map((item) => `
-                <tr>
-                  <td>${escapeHtml(item?.noProblem || "—")}</td>
-                  <td>${escapeHtml(item?.information || "—")}</td>
-                  <td>${escapeHtml(item?.dept || "—")}</td>
-                  <td>${escapeHtml(item?.unit || "—")}</td>
-                  <td>${escapeHtml(item?.subModule || "—")}</td>
-                  <td>${escapeHtml(item?.picProblem || "—")}</td>
-                  <td>${escapeHtml(item?.faktorProblem || "—")}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        ${isCurrentPage ? renderDetailPagination(detailData, state) : ""}
-        `}
-      </section>
-    </aside>
-  `;
-}
-
-function renderDetailSkeletonRows() {
-  return Array.from({ length: 6 }, (_, index) => `
-    <tr class="aho-office-table__skeleton-row">
-      ${Array.from({ length: 7 }, (_, cellIndex) => `
-        <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${42 + ((index + cellIndex) % 4) * 11}%"></span></td>
-      `).join("")}
-    </tr>
-  `).join("");
-}
-
-function renderDetailPagination(data, state) {
-  if (!data || data.totalPages <= 1) return "";
-  const pages = [];
-  const start = Math.max(1, Math.min(data.page - 2, data.totalPages - 4));
-  const end = Math.min(data.totalPages, start + 4);
-  for (let page = start; page <= end; page += 1) pages.push(page);
-  const disabled = state.detailLoading || state.detailRefreshing;
-
-  return `
-    <footer class="aho-sla-daily__footer aho-office-detail-footer">
-      <span>Menampilkan ${NUMBER_FORMAT.format((data.page - 1) * data.limit + 1)}–${NUMBER_FORMAT.format(Math.min(data.page * data.limit, data.total))} dari ${NUMBER_FORMAT.format(data.total)} baris</span>
-      <nav class="aho-sla-pagination" aria-label="Navigasi halaman detail AHO Office">
-        <button class="aho-sla-pagination__button aho-sla-pagination__previous" type="button"
-          data-aho-office-detail-page="${data.page - 1}" aria-label="Halaman sebelumnya" ${data.page <= 1 || disabled ? "disabled" : ""}>
-          ${icon("chevron-right", { size: 15 })}
-        </button>
-        ${start > 1 ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
-        ${pages.map((page) => `
-          <button class="aho-sla-pagination__button${page === data.page ? " is-active" : ""}" type="button"
-            data-aho-office-detail-page="${page}" aria-label="Halaman ${page}" aria-current="${page === data.page ? "page" : "false"}"
-            ${disabled ? "disabled" : ""}>${page}</button>
-        `).join("")}
-        ${end < data.totalPages ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
-        <button class="aho-sla-pagination__button" type="button"
-          data-aho-office-detail-page="${data.page + 1}" aria-label="Halaman berikutnya" ${data.page >= data.totalPages || disabled ? "disabled" : ""}>
           ${icon("chevron-right", { size: 15 })}
         </button>
       </nav>
