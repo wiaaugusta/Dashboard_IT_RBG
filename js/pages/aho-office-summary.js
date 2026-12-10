@@ -15,7 +15,7 @@ import {
 import { formatAhoSlaDuration } from "../aho-sla-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
-const ACTIVITY_PAGE_SIZE = 15;
+const VISIBLE_TABLE_ROWS = 10;
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,
   label: formatAhoOfficeMonth(index + 1)
@@ -54,7 +54,6 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     expandedDate: "",
     summaryData: null,
     periods: [],
-    activityPage: 1,
     detailData: null,
     detailLoading: false,
     detailRefreshing: false,
@@ -79,10 +78,19 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   const render = () => {
     if (!container.contains(page)) return;
+    const previousScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
+    const activityScrollTop = resetActivityScroll ? 0 : previousScroll?.scrollTop || 0;
+    resetActivityScroll = false;
     page.innerHTML = renderDashboard(state);
+    const activityScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
+    fitTableScroll(activityScroll, ".aho-office-activity-table tbody > tr:not(.aho-sla-details-row)");
+    const detailScroll = page.querySelector(".aho-office-details__table-wrap");
+    fitTableScroll(detailScroll, "tbody > tr");
+    if (activityScroll) activityScroll.scrollTop = activityScrollTop;
   };
 
   let outsidePeriodClick = null;
+  let resetActivityScroll = false;
 
   const closePeriod = () => {
     state.periodOpen = false;
@@ -249,7 +257,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (!monthsForYear.includes(state.month) && monthsForYear.length) {
       state.month = monthsForYear[monthsForYear.length - 1];
     }
-    state.activityPage = 1;
+    resetActivityScroll = true;
     clearExpandedDate();
     render();
     page.querySelector("[data-aho-office-year]")?.focus();
@@ -260,7 +268,6 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const periodToggle = target?.closest("[data-aho-office-period-toggle]");
     const monthButton = target?.closest("[data-aho-office-month]");
     const detailToggle = target?.closest("[data-aho-office-details]");
-    const activityPageButton = target?.closest("[data-aho-office-activity-page]");
     const refreshButton = target?.closest("[data-aho-office-refresh]");
     const retryDetailsButton = target?.closest("[data-aho-office-retry-details]");
 
@@ -274,7 +281,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
     if (monthButton && !monthButton.disabled) {
       state.month = Number(monthButton.getAttribute("data-aho-office-month"));
-      state.activityPage = 1;
+      resetActivityScroll = true;
       clearExpandedDate();
       closePeriod();
       render();
@@ -284,14 +291,6 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
     if (detailToggle) {
       toggleDateDetails(detailToggle.getAttribute("data-aho-office-details") || "");
-      return;
-    }
-
-    if (activityPageButton && !activityPageButton.disabled) {
-      state.activityPage = Number(activityPageButton.getAttribute("data-aho-office-activity-page"));
-      clearExpandedDate();
-      render();
-      page.querySelector("[data-aho-office-activity-page].is-active")?.focus();
       return;
     }
 
@@ -523,6 +522,7 @@ function renderRefreshWarning(message) {
 function renderActivitySkeleton(state) {
   const skeletonRows = Array.from({ length: 7 }, (_, index) => `
     <tr class="aho-office-table__skeleton-row">
+      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:60%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${54 + (index % 3) * 9}%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${32 + (index % 2) * 12}%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${28 + (index % 3) * 8}%"></span></td>
@@ -543,6 +543,7 @@ function renderActivitySkeleton(state) {
         <table class="aho-office-table aho-office-activity-table">
           <thead>
             <tr>
+              <th scope="col">No</th>
               <th scope="col">Tanggal</th>
               <th scope="col">Total problem</th>
               <th scope="col">PIC aktif</th>
@@ -558,12 +559,6 @@ function renderActivitySkeleton(state) {
 
 function renderActivityTable(summary, state) {
   const rows = summary?.rows || [];
-  const limit = ACTIVITY_PAGE_SIZE;
-  const total = rows.length;
-  const totalPages = Math.max(1, Math.ceil(total / limit));
-  const currentPage = Math.min(Math.max(1, state.activityPage || 1), totalPages);
-  const start = (currentPage - 1) * limit;
-  const pageRows = rows.slice(start, start + limit);
   return `
     <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
       <header class="aho-office-panel__header">
@@ -579,20 +574,20 @@ function renderActivityTable(summary, state) {
           <table class="aho-office-table aho-office-activity-table aho-sla-table">
             <thead>
               <tr>
+                <th scope="col">No</th>
                 <th scope="col">Tanggal</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">PIC aktif</th>
               </tr>
             </thead>
             <tbody>
-              ${pageRows.map((row) => `
-                ${renderActivityRow(row, state)}
+              ${rows.map((row, index) => `
+                ${renderActivityRow(row, state, index + 1)}
                 ${renderOfficeDetailsRow(row, state)}
               `).join("")}
             </tbody>
           </table>
         </div>
-        ${renderActivityPagination(currentPage, totalPages, total, limit)}
       ` : `
         <div class="aho-office-empty">
           <span aria-hidden="true">${icon("inbox", { size: 22 })}</span>
@@ -604,13 +599,14 @@ function renderActivityTable(summary, state) {
   `;
 }
 
-function renderActivityRow(row, state) {
+function renderActivityRow(row, state, number) {
   const expanded = state.expandedDate === row.dateKey;
   const singleProblem = row.totalProblems === 1;
   const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
 
   return `
     <tr class="${expanded ? "is-selected is-expanded" : ""}">
+      <td data-label="No" class="aho-office-activity-table__number">${number}</td>
       <td data-label="Tanggal">
         <button
           class="aho-sla-date-toggle ${singleProblem ? "is-plain" : ""}"
@@ -633,7 +629,7 @@ function renderActivityRow(row, state) {
 function renderOfficeDetailsRow(row, state) {
   const expanded = state.expandedDate === row.dateKey;
   if (!expanded) {
-    return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="3"></td></tr>`;
+    return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="4"></td></tr>`;
   }
 
   const detailData = state.detailData;
@@ -645,7 +641,7 @@ function renderOfficeDetailsRow(row, state) {
 
   return `
     <tr class="aho-sla-details-row is-expanded">
-      <td colspan="3">
+      <td colspan="4">
         <div class="aho-sla-details-clip">
           <div>
             <section
@@ -722,34 +718,19 @@ function renderOfficeDetailSkeletonRows() {
   `).join("");
 }
 
-function renderActivityPagination(page, totalPages, total, limit) {
-  if (totalPages <= 1) return "";
-  const pages = [];
-  const start = Math.max(1, Math.min(page - 2, totalPages - 4));
-  const end = Math.min(totalPages, start + 4);
-  for (let index = start; index <= end; index += 1) pages.push(index);
-
-  return `
-    <footer class="aho-sla-daily__footer aho-office-activity-footer">
-      <span>Menampilkan ${NUMBER_FORMAT.format((page - 1) * limit + 1)}–${NUMBER_FORMAT.format(Math.min(page * limit, total))} dari ${NUMBER_FORMAT.format(total)} tanggal</span>
-      <nav class="aho-sla-pagination" aria-label="Navigasi halaman aktivitas AHO Office">
-        <button class="aho-sla-pagination__button aho-sla-pagination__previous" type="button"
-          data-aho-office-activity-page="${page - 1}" aria-label="Halaman sebelumnya" ${page <= 1 ? "disabled" : ""}>
-          ${icon("chevron-right", { size: 15 })}
-        </button>
-        ${start > 1 ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
-        ${pages.map((pageNumber) => `
-          <button class="aho-sla-pagination__button${pageNumber === page ? " is-active" : ""}" type="button"
-            data-aho-office-activity-page="${pageNumber}" aria-label="Halaman ${pageNumber}" aria-current="${pageNumber === page ? "page" : "false"}">${pageNumber}</button>
-        `).join("")}
-        ${end < totalPages ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>' : ""}
-        <button class="aho-sla-pagination__button" type="button"
-          data-aho-office-activity-page="${page + 1}" aria-label="Halaman berikutnya" ${page >= totalPages ? "disabled" : ""}>
-          ${icon("chevron-right", { size: 15 })}
-        </button>
-      </nav>
-    </footer>
-  `;
+function fitTableScroll(scroll, rowSelector) {
+  if (!scroll) return;
+  const table = scroll.querySelector("table");
+  const head = table?.querySelector("thead");
+  const rows = Array.from(table?.querySelectorAll(rowSelector) || []);
+  if (!head || !rows.length) return;
+  const headerHeight = head.getBoundingClientRect().height;
+  const bodyHeight = rows
+    .slice(0, VISIBLE_TABLE_ROWS)
+    .reduce((total, row) => total + row.getBoundingClientRect().height, 0);
+  if (headerHeight && bodyHeight) {
+    scroll.style.maxHeight = `${Math.ceil(headerHeight + bodyHeight) + 1}px`;
+  }
 }
 
 function getSelectedSummary(state) {

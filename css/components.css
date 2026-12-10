@@ -7446,14 +7446,25 @@
 }
 
 .aho-office-activity-table {
-  min-width: 510px;
+  min-width: 560px;
+}
+
+.aho-office-activity-table__number {
+  width: 1%;
+  color: #6b7e98;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.aho-office-activity-table th:first-child {
+  text-align: right;
 }
 
 .aho-office-activity-table tbody tr.is-selected td {
   background: #eaf3ff;
 }
 
-.aho-office-activity-table tbody tr.is-selected td:first-child {
+.aho-office-activity-table tbody tr.is-selected td:nth-child(2) {
   color: #1466c5;
   font-weight: 750;
 }
