@@ -846,7 +846,12 @@ function itamStatusTone(value) {
 function renderItamStatus(value) {
   const text = String(value == null ? "" : value).trim();
   const label = text || "Tidak ditemukan";
-  return `<span class="mpc-kav-status mpc-kav-status--${itamStatusTone(value)}">${escapeHtml(label)}</span>`;
+  const parts = label.split("|").map((part) => part.trim()).filter(Boolean);
+  const stacked = parts.length > 1;
+  const content = stacked
+    ? parts.map((part) => `<span>${escapeHtml(part)}</span>`).join("")
+    : escapeHtml(label);
+  return `<span class="mpc-kav-status mpc-kav-status--${itamStatusTone(value)}${stacked ? " mpc-kav-status--stacked" : ""}">${content}</span>`;
 }
 
 /** Last connected: keterangan "(x day)" / "x day" ditampilkan merah. */

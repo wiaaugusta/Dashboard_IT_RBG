@@ -1552,6 +1552,34 @@
     text-overflow: ellipsis;
   }
 
+/* Status multi-kondisi (mis. "VERSI NOK | PRIVILEGE NOK") ditumpuk
+   vertikal dan rata tengah tanpa menambah tinggi baris tabel. */
+.mpc-kav-table td.mpc-table__status .mpc-kav-status--stacked {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    gap: 1px;
+    padding: 1px 6px;
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    text-align: center;
+  }
+
+.mpc-kav-table td.mpc-table__status .mpc-kav-status--stacked > span {
+    display: block;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
 /* Padding horizontal lebih rapat supaya kedua tabel muat tanpa scrollbar. */
 .mpc-kav-table th .mpc-table__th-label,
 .mpc-kav-table th .mpc-table__th-sort {

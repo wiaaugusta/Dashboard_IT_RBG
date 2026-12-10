@@ -1447,7 +1447,10 @@ not found from `status`, and Last Inventory values containing `(x day)` where
 the day count is greater than four. Summary counts come from the cached ITAM
 table. ITAM main and problem tables keep Last Inventory uncut, mark `(x day)`
 values red, and keep Status and Source fixed at the right side of the problem
-table, with Source fully visible and rightmost. Problem headers sort except No.
+table, with Source fully visible and rightmost. Multi-condition Status values
+(such as `VERSI NOK | PRIVILEGE NOK`) are split on `|`, stacked vertically and
+centered with a 9px font (`mpc-kav-status--stacked`), without increasing the
+42px row height. Problem headers sort except No.
 
 **Sorting (sortable column headers).** Every column except `No` sorts when
 its header is clicked, following the CCTV table's three-state cycle:
