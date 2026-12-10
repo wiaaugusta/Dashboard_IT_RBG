@@ -7282,6 +7282,22 @@
   background: linear-gradient(110deg, #f1fbf6, #fff 90%);
 }
 
+.aho-office-stat--ratio.aho-office-stat--warn {
+  --aho-office-stat-color: #d97706;
+  --aho-office-stat-soft: #fef3c7;
+  border-color: #fde68a;
+  border-left-color: #f59e0b;
+  background: linear-gradient(110deg, #fffbeb, #fff 90%);
+}
+
+.aho-office-stat--ratio.aho-office-stat--warn .aho-office-stat__content > strong {
+  color: #d97706;
+}
+
+.aho-office-stat--ratio.aho-office-stat--ok .aho-office-stat__content > strong {
+  color: #17865b;
+}
+
 .aho-office-stat--ratio.aho-office-stat--neutral {
   --aho-office-stat-color: #64748b;
   --aho-office-stat-soft: #e9eef6;

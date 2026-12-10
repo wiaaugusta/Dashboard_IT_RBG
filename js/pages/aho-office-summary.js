@@ -377,9 +377,9 @@ function renderDashboard(state) {
       ${state.error ? renderErrorState(state.error) : ""}
       ${state.refreshError ? renderRefreshWarning(state.refreshError) : ""}
       <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading || state.refreshing}">
-        ${renderStatCard("ticket", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "Tercatat pada bulan terpilih", state.loading)}
-        ${renderStatCard("activity", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "Security Level IT Call Center", state.loading)}
-        ${renderStatCard("checklist", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
+        ${renderStatCard("file-warning", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "Tercatat pada bulan terpilih", state.loading)}
+        ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "Security Level IT Call Center", state.loading)}
+        ${renderStatCard("target", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
         ${renderRatioCard(summary, state)}
       </section>
 
@@ -485,13 +485,16 @@ function renderRatioCard(summary, state) {
   const ratio = summary?.ratio;
   const point = summary?.point;
   const aboveTarget = ratio != null && ratio > 0.002;
-  const tone = ratio == null ? "neutral" : aboveTarget ? "danger" : "ok";
-  const scoreTone = point == null ? "neutral" : point >= 4 ? "ok" : point >= 2 ? "warn" : "danger";
+  const tone = point == null
+    ? (ratio == null ? "neutral" : aboveTarget ? "danger" : "ok")
+    : point >= 4 ? "ok" : point === 3 ? "warn" : "danger";
+  const ratioIcon = tone === "ok" ? "check-circle" : tone === "warn" ? "alert" : tone === "danger" ? "alert-circle" : "gauge";
+  const scoreTone = point == null ? "neutral" : point >= 4 ? "ok" : point === 3 ? "warn" : "danger";
   const displayedRatio = ratio == null ? "—" : `${PERCENT_FORMAT.format(ratio * 100)}%`;
 
   return `
     <article class="aho-office-stat aho-office-stat--ratio aho-office-stat--${tone}" aria-busy="${state.loading}">
-      <span class="aho-office-stat__icon" aria-hidden="true">${icon("gauge", { size: 24, strokeWidth: 1.9 })}</span>
+      <span class="aho-office-stat__icon" aria-hidden="true">${icon(ratioIcon, { size: 24, strokeWidth: 1.9 })}</span>
       <div class="aho-office-stat__content">
         <span>Rasio eskalasi</span>
         <strong>${state.loading

@@ -75,6 +75,7 @@ const PATHS = {
   ticket: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="7" y2="20"/><line x1="17" y1="8" x2="17" y2="20"/><line x1="5" y1="6" x2="7" y2="8"/><line x1="7" y1="6" x2="5" y2="8"/><line x1="17" y1="6" x2="19" y2="8"/><line x1="19" y1="6" x2="17" y2="8"/>',
   timer: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="4" x2="12" y2="12"/><line x1="12" y1="12" x2="15.5" y2="13.5"/><circle cx="12" cy="12" r="1"/>',
   gauge: '<path d="M4 12a8 8 0 0 1 16 0"/><line x1="12" y1="4" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="8"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
 
   /* ---------- Lokasi & peta ---------- */
   "map-pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
@@ -90,6 +91,7 @@ const PATHS = {
   inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
   "help-circle": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" x2="12.01" y1="17" y2="17"/>',
   "file-text": '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+  "file-warning": '<path d="M15 3H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h4"/><path d="M15 3v3.5a1.5 1.5 0 0 0 1.5 1.5H20"/><path d="M20 8v3"/><path d="M8 8h5"/><path d="M8 12h5"/><path d="M8 16h2"/><path d="M16 12.5 21.5 21.5H10.5L16 12.5Z"/><path d="M16 16v2.3"/><path d="M16 21h.01"/>',
   tool: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
   zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
   calendar: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>',

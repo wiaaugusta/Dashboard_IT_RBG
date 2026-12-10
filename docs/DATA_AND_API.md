@@ -1657,7 +1657,12 @@ cache server dan membaca ulang sheet.
 - `Target Inputan` adalah `Total Eskalasi × 500`. `Rasio Eskalasi` adalah
   `Total Eskalasi ÷ Total Problem`; kartu menampilkan target informasi 0,20%
   dan poin berdasarkan rasio: 5 untuk <0,2%; 4 untuk >=0,2% dan <1,2%;
-  3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%.
+  3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%. Kartu memakai ikon
+  lokal bergaya Lucide: `file-warning` (dokumen + segitiga peringatan) untuk
+  Total Problem, `trending-up` untuk Total Eskalasi, `target` untuk Target
+  Inputan. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
+  `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
+  4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
 - Ringkasan PIC menggunakan `PIC Problem` dan menghitung Warehouse/Office
   berdasarkan kolom `Dept`. Tabel aktivitas merangkum problem dan PIC aktif
   per tanggal `Problem Time`; panel detail tanggal hanya dirender setelah
