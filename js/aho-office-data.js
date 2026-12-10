@@ -308,8 +308,9 @@ export function formatAhoOfficeDateLabel(value) {
   if (value === "unknown") return "Tanggal tidak tersedia";
   const date = parseAhoOfficeDate(value);
   if (!date) return "Tanggal tidak tersedia";
-  const month = MONTH_ABBREVIATIONS[date.month - 1].toLocaleUpperCase("id-ID");
-  return `${String(date.day).padStart(2, "0")} ${month} ${date.year}`;
+  const month = MONTH_ABBREVIATIONS[date.month - 1];
+  const monthLabel = month.charAt(0).toUpperCase() + month.slice(1).toLowerCase();
+  return `${String(date.day).padStart(2, "0")}-${monthLabel}-${date.year}`;
 }
 
 export function formatAhoOfficeProblemTime(value) {
@@ -317,9 +318,7 @@ export function formatAhoOfficeProblemTime(value) {
   if (!text) return "—";
   const date = parseAhoOfficeDate(text);
   const timeMatch = text.match(/(?:^|[^\d])(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?(?:[^\d]|$)/);
-  let label = date
-    ? `${String(date.day).padStart(2, "0")} ${MONTH_ABBREVIATIONS[date.month - 1].toLocaleUpperCase("id-ID")} ${date.year}`
-    : text;
+  let label = date ? formatAhoOfficeDateLabel(text) : text;
   if (timeMatch) label += ` ${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}`;
   return label;
 }

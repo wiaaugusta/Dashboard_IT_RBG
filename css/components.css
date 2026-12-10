@@ -7470,18 +7470,16 @@
   padding: 0;
 }
 
+.aho-office-activity-table > tbody > tr:not(.aho-sla-details-row) > td {
+  border-top: 0;
+}
+
 .aho-office-details {
   padding: 14px 16px 18px;
 }
 
 .aho-office-details .aho-sla-details__header {
   margin-bottom: 10px;
-}
-
-.aho-office-details .aho-sla-details__header--secondary {
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px dashed #d9e3f1;
 }
 
 .aho-office-details__table-wrap {
@@ -7514,31 +7512,6 @@
   color: #63748d;
   font-size: 11px;
   text-align: center;
-}
-
-.aho-office-details__error {
-  padding: 12px 14px !important;
-  color: #9a2b2b !important;
-  text-align: center;
-  white-space: normal;
-}
-
-.aho-office-pic-table-wrap {
-  max-height: 214px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.aho-office-pic-table-wrap::-webkit-scrollbar {
-  display: none;
-}
-
-.aho-office-pic-table-wrap .aho-office-pic-table {
-  min-width: 360px;
 }
 
 .aho-office-count {
@@ -7691,21 +7664,6 @@
   color: #1d5eae;
   font-size: 10px;
   font-weight: 750;
-}
-
-.aho-office-pic-table {
-  min-width: 390px;
-}
-
-.aho-office-pic-table thead th:not(:first-child),
-.aho-office-pic-table tbody td:not(:first-child) {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.aho-office-pic-table tbody td:first-child {
-  max-width: 150px;
-  overflow-wrap: anywhere;
 }
 
 .aho-office-problem-details {
@@ -8001,10 +7959,6 @@
 
   .aho-office-details__table td {
     white-space: normal;
-  }
-
-  .aho-office-pic-table-wrap .aho-office-pic-table {
-    min-width: 320px;
   }
 }
 

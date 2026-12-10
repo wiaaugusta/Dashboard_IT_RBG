@@ -1665,12 +1665,13 @@ cache server dan membaca ulang sheet.
   Inputan. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
   `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
-- Ringkasan PIC menggunakan `PIC Problem` dan menghitung Warehouse/Office
-  berdasarkan kolom `Dept`. Tabel aktivitas merangkum problem dan PIC aktif
-  per tanggal `Problem Time`; baris tanggal dapat diklik untuk membuka
-  accordion inline (hanya satu yang terbuka). Isi accordion: ringkasan PIC
-  lalu tabel detail 8 kolom (No, No. Problem, Sub module, Problem time,
-  User Name, Dept, PIC Problem, Solving time). Teks `Information` tampil
+- Tabel aktivitas merangkum problem dan PIC aktif per tanggal `Problem Time`;
+  baris tanggal dapat diklik untuk membuka accordion inline (hanya satu yang
+  terbuka). Isi accordion hanya tabel detail 8 kolom (No, No. Problem, Sub
+  module, Problem time, User Name, Dept, PIC Problem, Solving time);
+  ringkasan PIC tidak ditampilkan. Nilai `Sla Aho` dalam menit ditampilkan
+  sebagai `X Jam Y Menit`. Tanggal aktivitas dan Problem time memakai format
+  `DD-Mmm-YYYY` title-case (mis. `05-Nov-2026`). Teks `Information` tampil
   sebagai tooltip native pada sel Sub module. Tabel detail menampilkan seluruh
   problem tanggal tersebut (±10 baris terlihat) dan dapat discroll, tanpa
   pagination detail; tanggal dengan satu problem memakai tombol polos tanpa

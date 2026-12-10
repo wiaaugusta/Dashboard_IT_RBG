@@ -12,6 +12,7 @@ import {
   formatAhoOfficeMonth,
   formatAhoOfficeProblemTime
 } from "../aho-office-data.js";
+import { formatAhoSlaDuration } from "../aho-sla-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
 const ACTIVITY_PAGE_SIZE = 15;
@@ -638,7 +639,6 @@ function renderOfficeDetailsRow(row, state) {
   const detailData = state.detailData;
   const hasDetail = detailData?.dateKey === row.dateKey;
   const details = hasDetail ? (detailData.items || []) : [];
-  const picRows = hasDetail ? (detailData.picSummary || []) : [];
   const loadingRows = state.detailLoading && !hasDetail;
   const loadError = Boolean(state.detailError) && !hasDetail;
   const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
@@ -654,10 +654,10 @@ function renderOfficeDetailsRow(row, state) {
               aria-label="Detail problem ${escapeHtml(dateLabel)}"
             >
               <header class="aho-sla-details__header">
-                <span class="aho-sla-details__icon">${icon("users", { size: 18 })}</span>
+                <span class="aho-sla-details__icon">${icon("file-text", { size: 18 })}</span>
                 <div>
-                  <h3>Ringkasan PIC · ${escapeHtml(dateLabel)}</h3>
-                  <p>${NUMBER_FORMAT.format(row.totalProblems)} problem · ${NUMBER_FORMAT.format(row.activePics)} PIC aktif</p>
+                  <h3>Detail problem · ${escapeHtml(dateLabel)}</h3>
+                  <p>${NUMBER_FORMAT.format(row.totalProblems)} problem</p>
                 </div>
               </header>
 
@@ -666,41 +666,7 @@ function renderOfficeDetailsRow(row, state) {
                   ${escapeHtml(state.detailError)}
                   <button class="aho-office-button" type="button" data-aho-office-retry-details>Muat ulang</button>
                 </div>
-              ` : picRows.length ? `
-                <div class="aho-office-pic-table-wrap">
-                  <table class="aho-office-table aho-office-pic-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">PIC Problem</th>
-                        <th scope="col">Warehouse</th>
-                        <th scope="col">Office</th>
-                        <th scope="col">Total</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      ${picRows.map((pic) => `
-                        <tr>
-                          <td>${escapeHtml(pic.name)}</td>
-                          <td>${NUMBER_FORMAT.format(pic.warehouse)}</td>
-                          <td>${NUMBER_FORMAT.format(pic.office)}</td>
-                          <td><strong>${NUMBER_FORMAT.format(pic.total)}</strong></td>
-                        </tr>
-                      `).join("")}
-                    </tbody>
-                  </table>
-                </div>
               ` : `
-                <p class="aho-office-details__empty">${loadingRows ? "Memuat ringkasan PIC..." : "Tidak ada PIC pada tanggal ini."}</p>
-              `}
-
-              <header class="aho-sla-details__header aho-sla-details__header--secondary">
-                <span class="aho-sla-details__icon">${icon("file-text", { size: 18 })}</span>
-                <div>
-                  <h3>Detail problem</h3>
-                  <p>${NUMBER_FORMAT.format(row.totalProblems)} problem</p>
-                </div>
-              </header>
-
               ${state.detailRefreshError ? renderRefreshWarning(state.detailRefreshError) : ""}
 
               <div class="aho-sla-details__table-wrap aho-office-details__table-wrap" aria-busy="${state.detailLoading || state.detailRefreshing}">
@@ -718,11 +684,7 @@ function renderOfficeDetailsRow(row, state) {
                     </tr>
                   </thead>
                   <tbody>
-                    ${loadingRows ? renderOfficeDetailSkeletonRows() : loadError ? `
-                      <tr>
-                        <td colspan="8" class="aho-office-details__error">${escapeHtml(state.detailError)}</td>
-                      </tr>
-                    ` : details.length ? details.map((item, index) => `
+                    ${loadingRows ? renderOfficeDetailSkeletonRows() : details.length ? details.map((item, index) => `
                       <tr>
                         <td data-label="No">${index + 1}</td>
                         <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
@@ -731,7 +693,7 @@ function renderOfficeDetailsRow(row, state) {
                         <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
                         <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>
                         <td data-label="PIC Problem">${escapeHtml(item?.picProblem || "—")}</td>
-                        <td data-label="Solving time">${escapeHtml(item?.slaAho || "—")}</td>
+                        <td data-label="Solving time">${escapeHtml(item?.slaAho ? formatAhoSlaDuration(item.slaAho) : "—")}</td>
                       </tr>
                     `).join("") : `
                       <tr>
@@ -741,6 +703,7 @@ function renderOfficeDetailsRow(row, state) {
                   </tbody>
                 </table>
               </div>
+              `}
             </section>
           </div>
         </div>
