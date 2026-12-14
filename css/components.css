@@ -7424,7 +7424,7 @@
 .aho-office-table thead th {
   position: sticky;
   top: 0;
-  z-index: 1;
+  z-index: 10;
   padding: 10px 11px;
   border-bottom: 1px solid #d5e1f1;
   background: #edf4ff;
@@ -7498,6 +7498,7 @@
 
 .aho-office-details__table-wrap {
   max-height: 388px;
+  overflow-x: auto;
 }
 
 .aho-office-details__table {
