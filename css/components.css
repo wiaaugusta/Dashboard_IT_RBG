@@ -7469,10 +7469,6 @@
   text-align: right;
 }
 
-.aho-office-activity-table > thead > tr > th:first-child {
-  text-align: left;
-}
-
 .aho-office-activity-table tbody tr.is-selected td {
   background: #eaf3ff;
 }
@@ -7534,6 +7530,10 @@
   z-index: 2;
   border-bottom: 1px solid #a6aeb9;
   line-height: 14px;
+}
+
+.aho-office-activity-table .aho-office-details__table thead th:first-child {
+  text-align: left;
 }
 
 .aho-office-details__table {

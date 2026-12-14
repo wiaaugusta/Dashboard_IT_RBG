@@ -244,8 +244,9 @@ header 14px, sel 15px), dan garis pemisah baris tetap terlihat namun tipis
 (`#dde4ec`; border wrap `#d8e0e9`; garis bawah header `#a6aeb9`). Saat kursor
 berada di atas baris, sel menampilkan warna hover (`#e4e9f0`, baris eskalasi
 `#e2dcfd`) yang mengikuti posisi mouse; aturan ini hanya berlaku pada tampilan
-tabel (`min-width: 561px`), bukan mode kartu. Header kolom "No" tabel aktivitas
-rata kiri, sedangkan angka pada baris data tetap rata kanan.
+tabel (`min-width: 561px`), bukan mode kartu. Header kolom "No" tabel detail
+rata kiri, sedangkan header "No" tabel aktivitas dan angka pada baris data tetap
+rata kanan.
 Header kolom tabel aktivitas memakai huruf kapital semua, ukuran teks tabel
 aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
 Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Sel eskalasi
