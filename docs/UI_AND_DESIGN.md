@@ -232,8 +232,10 @@ sebagai accordion inline; viewport tabel utama ikut memanjang sebesar tinggi
 detail sehingga footer bergeser turun dan 10 baris detail terlihat tanpa scroll
 internal, sementara detail lebih dari 10 baris digulir di dalam wrap detail.
 Header tabel detail sticky hanya di dalam wrap dan tidak menutupi header tabel
-utama. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur KPI/tabel
-saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
+utama. Tanggal yang memiliki problem `IT Call Center` menampilkan ikon
+`trending-up` ungu `#635bdf` di samping tanggal, dan baris detail eskalasi
+berlatar ungu tipis `#f5f3ff`. Gunakan ikon Lucide lokal dan skeleton yang
+mengikuti struktur KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
 detail yang dapat digulir secara horizontal tanpa membuat halaman ikut melebar.
 
 # 10. TABLE DAN DATA-DENSE INTERFACE

@@ -7480,6 +7480,12 @@
   color: #17233f;
 }
 
+.aho-office-escalation-icon {
+  flex: none;
+  color: #635bdf;
+  vertical-align: middle;
+}
+
 .aho-office-activity-table .aho-sla-details-row > td {
   padding: 0;
 }

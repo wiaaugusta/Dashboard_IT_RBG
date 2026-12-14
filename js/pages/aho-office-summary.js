@@ -703,7 +703,7 @@ function renderActivityRow(row, state, number) {
           aria-label="Tampilkan detail ${NUMBER_FORMAT.format(row.totalProblems)} problem pada ${escapeHtml(dateLabel)}"
         >
           <span>${escapeHtml(dateLabel)}</span>
-          ${row.totalEscalations > 0 ? icon("trending-up", { size: 15, className: "aho-office-escalation-icon" }) : ""}
+          ${Number(row.totalEscalations) > 0 ? icon("trending-up", { size: 15, strokeWidth: 1.9, className: "aho-office-escalation-icon" }) : ""}
         </button>
       </td>
       <td data-label="Total problem"><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
@@ -815,9 +815,18 @@ function fitTableScroll(scroll, rowSelector, extraHeight = 0) {
   const headerHeight = head.getBoundingClientRect().height;
   const bodyHeight = rows
     .slice(0, VISIBLE_TABLE_ROWS)
-    .reduce((total, row) => total + row.getBoundingClientRect().height, 0);
+    .reduce((total, row) => {
+      const rowStyle = getComputedStyle(row);
+      return total
+        + row.getBoundingClientRect().height
+        + (parseFloat(rowStyle.marginTop) || 0)
+        + (parseFloat(rowStyle.marginBottom) || 0);
+    }, 0);
   if (headerHeight && bodyHeight) {
-    scroll.style.maxHeight = `${Math.ceil(headerHeight + bodyHeight + extraHeight) + 1}px`;
+    const style = getComputedStyle(scroll);
+    const boxExtra = ["borderTopWidth", "borderBottomWidth", "paddingTop", "paddingBottom"]
+      .reduce((total, prop) => total + (parseFloat(style[prop]) || 0), 0);
+    scroll.style.maxHeight = `${Math.ceil(headerHeight + bodyHeight + extraHeight + boxExtra) + 1}px`;
   }
 }
 
