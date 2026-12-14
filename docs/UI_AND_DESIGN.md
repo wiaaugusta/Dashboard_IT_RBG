@@ -234,9 +234,13 @@ internal, sementara detail lebih dari 10 baris digulir di dalam wrap detail.
 Header tabel detail sticky hanya di dalam wrap dan tidak menutupi header tabel
 utama. Tanggal yang memiliki problem `IT Call Center` menampilkan ikon
 `trending-up` ungu `#635bdf` di samping tanggal, dan baris detail eskalasi
-berlatar ungu `#ddd6fe`. Tabel detail memakai lebar 95% panel dan rata tengah
-termasuk latarnya (wrap dan header "Detail problem" ikut 95%; lantai
+berlatar ungu `#ede9fe`. Tabel detail memakai lebar 98% panel dan rata tengah
+termasuk latarnya (wrap dan header "Detail problem" ikut 98%; lantai
 `min-width` 680px; 100% pada layar kecil) dengan font data 11px. Latar sel
+memakai `#eef1f4` yang sama dengan panel detail Inventory Device di Manage PC.
+Header kolom tabel aktivitas memakai huruf kapital semua, ukuran teks tabel
+aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
+Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Latar sel
 memakai `#eef1f4` yang sama dengan panel detail Inventory Device di Manage PC,
 dan sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga
 warna tetap stabil saat hover maupun saat baris tanggal berstatus

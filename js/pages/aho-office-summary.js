@@ -98,7 +98,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const activityScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
     fitTableScroll(
       activityScroll,
-      ".aho-office-activity-table tbody > tr:not(.aho-sla-details-row)",
+      ":scope > tbody > tr:not(.aho-sla-details-row)",
       expandedDetailHeight
     );
     if (activityScroll) activityScroll.scrollTop = activityScrollTop;
@@ -555,6 +555,7 @@ function renderActivitySkeleton(state) {
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${54 + (index % 3) * 9}%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${32 + (index % 2) * 12}%"></span></td>
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${28 + (index % 3) * 8}%"></span></td>
+      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${34 + (index % 3) * 7}%"></span></td>
     </tr>
   `).join("");
 
@@ -575,7 +576,8 @@ function renderActivitySkeleton(state) {
               <th scope="col">No</th>
               <th scope="col">Tanggal</th>
               <th scope="col">Total problem</th>
-              <th scope="col">PIC aktif</th>
+              <th scope="col">PIC Problem</th>
+              <th scope="col">Ach solving time</th>
             </tr>
           </thead>
           <tbody>${skeletonRows}</tbody>
@@ -614,7 +616,8 @@ function renderActivityTable(summary, state) {
                 <th scope="col">No</th>
                 <th scope="col">Tanggal</th>
                 <th scope="col">Total problem</th>
-                <th scope="col">PIC aktif</th>
+                <th scope="col">PIC Problem</th>
+                <th scope="col">Ach solving time</th>
               </tr>
             </thead>
             <tbody>
@@ -707,7 +710,8 @@ function renderActivityRow(row, state, number) {
         </button>
       </td>
       <td data-label="Total problem"><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
-      <td data-label="PIC aktif">${NUMBER_FORMAT.format(row.activePics)}</td>
+      <td data-label="PIC Problem">${NUMBER_FORMAT.format(row.activePics)}</td>
+      <td data-label="Ach solving time">${row.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(row.achSolvingTime))}</td>
     </tr>
   `;
 }
@@ -715,7 +719,7 @@ function renderActivityRow(row, state, number) {
 function renderOfficeDetailsRow(row, state) {
   const expanded = state.expandedDate === row.dateKey;
   if (!expanded) {
-    return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="4"></td></tr>`;
+    return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="5"></td></tr>`;
   }
 
   const detailData = state.detailData;
@@ -727,7 +731,7 @@ function renderOfficeDetailsRow(row, state) {
 
   return `
     <tr class="aho-sla-details-row is-expanded">
-      <td colspan="4">
+      <td colspan="5">
         <div class="aho-sla-details-clip">
           <div>
             <section

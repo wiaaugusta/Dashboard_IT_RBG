@@ -1649,8 +1649,11 @@ cache server dan membaca ulang sheet.
   `userName`, `slaAho`, `picProblem`, `faktorProblem`, `securityLevel`). Detail
   baru diminta setelah tanggal dibuka.
 - Setiap baris tanggal pada respons ringkasan membawa `totalEscalations`
-  (jumlah problem `IT Call Center` pada tanggal itu) selain `totalProblems` dan
-  `activePics`; kolom tanggal memakai nilai ini untuk ikon eskalasi.
+  (jumlah problem `IT Call Center` pada tanggal itu) selain `totalProblems`,
+  `activePics`, dan `achSolvingTime` (rata-rata `Sla Aho` dalam menit dari
+  problem bertanggal valid, satu desimal; `null` bila tidak ada nilai numerik);
+  kolom tanggal memakai `totalEscalations` untuk ikon eskalasi dan kolom
+  Ach solving time memakai `achSolvingTime`.
 - Pilihan periode berasal dari data backend. Halaman dibuka pada bulan
   kalender saat ini; bila belum ada data pada bulan itu, dashboard
   menampilkan kondisi kosong sementara pemilih periode tetap dapat digunakan.
@@ -1671,14 +1674,17 @@ cache server dan membaca ulang sheet.
   Inputan. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
   `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
-- Tabel aktivitas menampilkan nomor urut dan merangkum problem serta PIC aktif
-  per tanggal `Problem Time`; 15 baris per halaman dengan pagination dan
-  informasi rentang baris, serta viewport 10 baris yang dapat discroll. Baris
+- Tabel aktivitas menampilkan nomor urut dan merangkum problem, PIC Problem,
+  serta Ach solving time (rata-rata `Sla Aho` per tanggal) per tanggal
+  `Problem Time`; header kolom memakai huruf kapital semua dan ukuran teks tabel
+  satu piksel lebih besar dari tabel lain; 15 baris per halaman dengan
+  pagination dan informasi rentang baris, serta viewport 10 baris yang dapat
+  discroll. Baris
   tanggal dapat diklik untuk membuka accordion inline (hanya satu yang
   terbuka). Isi accordion hanya tabel detail 8 kolom (No, No. Problem, Sub
   module, Problem time, User Name, Dept, PIC Problem, Solving time); ringkasan
   PIC tidak ditampilkan. Baris detail dengan `Security Level` `IT Call Center`
-  diberi latar ungu tipis (`#f5f3ff`) sebagai penanda data eskalasi. Nilai
+  diberi latar ungu tipis (`#ede9fe`) sebagai penanda data eskalasi. Nilai
   `Sla Aho` dalam menit ditampilkan sebagai
   `X Jam Y Menit`. Tanggal aktivitas dan Problem time memakai format
   `DD-Mmm-YYYY` title-case (mis. `05-Nov-2026`). Teks `Information` tampil
