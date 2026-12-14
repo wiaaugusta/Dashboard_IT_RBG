@@ -607,9 +607,11 @@ function renderActivityTable(summary, state) {
             </tbody>
           </table>
         </div>
-        <footer class="aho-office-activity__footer">
-          <span class="aho-office-activity__range">${rangeLabel}</span>
-          ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
+        <footer class="mpc-table__footer">
+          <div class="mpc-table__count" aria-live="polite">${rangeLabel}</div>
+          <div class="mpc-table__footer-right">
+            ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
+          </div>
         </footer>
       ` : `
         <div class="aho-office-empty">
@@ -631,12 +633,12 @@ function renderPagination(currentPage, pageCount) {
   let previousPage = 0;
   const pageButtons = sortedPages.map((page) => {
     const gap = previousPage && page - previousPage > 1
-      ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>'
+      ? '<span class="mpc-table__page-ellipsis" aria-hidden="true">…</span>'
       : "";
     previousPage = page;
     return `${gap}
       <button
-        class="aho-sla-pagination__button${page === currentPage ? " is-active" : ""}"
+        class="mpc-table__page-button${page === currentPage ? " is-active" : ""}"
         type="button"
         data-aho-page="${page}"
         aria-label="Halaman ${page}"
@@ -646,23 +648,23 @@ function renderPagination(currentPage, pageCount) {
   }).join("");
 
   return `
-    <nav class="aho-sla-pagination" aria-label="Navigasi halaman aktivitas">
+    <div class="mpc-table__page-actions" role="navigation" aria-label="Navigasi halaman aktivitas">
       <button
-        class="aho-sla-pagination__button"
+        class="mpc-table__page-button"
         type="button"
         data-aho-page="${Math.max(1, currentPage - 1)}"
         aria-label="Halaman sebelumnya"
         ${currentPage === 1 ? "disabled" : ""}
-      >${icon("chevron-right", { size: 15, className: "aho-sla-pagination__previous" })}</button>
+      >‹</button>
       ${pageButtons}
       <button
-        class="aho-sla-pagination__button"
+        class="mpc-table__page-button"
         type="button"
         data-aho-page="${Math.min(pageCount, currentPage + 1)}"
         aria-label="Halaman berikutnya"
         ${currentPage === pageCount ? "disabled" : ""}
-      >${icon("chevron-right", { size: 15 })}</button>
-    </nav>
+      >›</button>
+    </div>
   `;
 }
 
