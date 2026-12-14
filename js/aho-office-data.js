@@ -189,7 +189,7 @@ function normalizeDepartment(value) {
   return "";
 }
 
-function isCallCenterEscalation(value) {
+export function isCallCenterEscalation(value) {
   return String(value ?? "")
     .trim()
     .toLocaleUpperCase("id-ID")
