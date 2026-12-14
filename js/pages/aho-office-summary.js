@@ -283,7 +283,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       return;
     }
 
-    state.month = Number(monthButton.getAttribute("data-aho-office-month"));
+    if (monthButton && !monthButton.disabled) {
+      state.month = Number(monthButton.getAttribute("data-aho-office-month"));
       state.page = 1;
       resetActivityScroll = true;
       clearExpandedDate();
