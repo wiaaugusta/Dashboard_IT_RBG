@@ -6124,7 +6124,7 @@
   border-top: 1px solid #dfe6f0;
 }
 .aho-office-row--escalation {
-  background-color: #f5f3ff !important;
+  background-color: #ddd6fe !important;
 }
 
 .aho-sla-date-toggle svg {
@@ -7499,11 +7499,20 @@
 }
 
 .aho-office-details .aho-sla-details__header {
+  width: 95%;
+  margin-inline: auto;
   margin-bottom: 10px;
 }
 
+.aho-office-details .aho-sla-details__warning {
+  width: 95%;
+  margin-inline: auto;
+}
+
 .aho-office-details__table-wrap {
+  width: 95%;
   max-width: 100%;
+  margin-inline: auto;
   max-height: 388px;
   overflow-x: auto;
   overflow-y: auto;
@@ -7516,8 +7525,7 @@
 }
 
 .aho-office-details__table {
-  width: 90%;
-  margin-inline: auto;
+  width: 100%;
   min-width: 680px;
   font-size: 10px;
 }
@@ -7530,7 +7538,7 @@
 }
 
 .aho-office-row--escalation td {
-  background-color: #f5f3ff !important;
+  background-color: #ddd6fe !important;
 }
 
 .aho-office-details__table tbody tr:nth-child(even) {
@@ -7546,7 +7554,8 @@
 }
 
 .aho-office-details__empty {
-  margin: 0;
+  width: 95%;
+  margin: 0 auto;
   padding: 12px 14px;
   border: 1px dashed #d9e3f1;
   border-radius: 10px;
@@ -7994,9 +8003,16 @@
     padding: 12px 12px 14px;
   }
 
-  .aho-office-details__table {
+  .aho-office-details__table-wrap,
+  .aho-office-details .aho-sla-details__header,
+  .aho-office-details .aho-sla-details__warning,
+  .aho-office-details__empty {
     width: 100%;
     margin-inline: 0;
+  }
+
+  .aho-office-details__table {
+    width: 100%;
     min-width: 0;
   }
 
