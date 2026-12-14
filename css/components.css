@@ -6123,6 +6123,9 @@
   padding-bottom: 18px;
   border-top: 1px solid #dfe6f0;
 }
+.aho-office-row--escalation {
+  background-color: #f5f3ff !important;
+}
 
 .aho-sla-date-toggle svg {
   transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);

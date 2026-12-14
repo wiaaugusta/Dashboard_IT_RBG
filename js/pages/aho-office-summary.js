@@ -10,11 +10,13 @@ import { renderShell } from "../shell.js";
 import {
   formatAhoOfficeDateLabel,
   formatAhoOfficeMonth,
-  formatAhoOfficeProblemTime
+  formatAhoOfficeProblemTime,
+  isCallCenterEscalation
 } from "../aho-office-data.js";
 import { formatAhoSlaDuration } from "../aho-sla-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
+const PAGE_SIZE = 15;
 const VISIBLE_TABLE_ROWS = 10;
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,
@@ -51,6 +53,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   const state = {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
+    page: 1,
     expandedDate: "",
     summaryData: null,
     periods: [],
@@ -251,6 +254,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (!target || !target.matches("[data-aho-office-year]")) return;
 
     state.year = Number(target.value);
+    state.page = 1;
     const monthsForYear = state.periods
       .filter((period) => period.year === state.year)
       .map((period) => period.month);
@@ -279,13 +283,19 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       return;
     }
 
-    if (monthButton && !monthButton.disabled) {
-      state.month = Number(monthButton.getAttribute("data-aho-office-month"));
+    state.month = Number(monthButton.getAttribute("data-aho-office-month"));
+      state.page = 1;
       resetActivityScroll = true;
       clearExpandedDate();
       closePeriod();
       render();
       page.querySelector("[data-aho-office-period-toggle]")?.focus();
+      return;
+    }
+
+    if (target?.closest("[data-aho-page]")) {
+      state.page = Number(target.closest("[data-aho-page]").getAttribute("data-aho-page")) || 1;
+      render();
       return;
     }
 
@@ -558,7 +568,15 @@ function renderActivitySkeleton(state) {
 }
 
 function renderActivityTable(summary, state) {
-  const rows = summary?.rows || [];
+  const allRows = summary?.rows || [];
+  const pageCount = Math.ceil(allRows.length / PAGE_SIZE);
+  const page = Math.min(Math.max(state.page, 1), Math.max(pageCount, 1));
+  const start = (page - 1) * PAGE_SIZE;
+  const rows = allRows.slice(start, start + PAGE_SIZE);
+  const rangeLabel = allRows.length
+    ? `Menampilkan ${start + 1}–${Math.min(start + PAGE_SIZE, allRows.length)} dari ${allRows.length} tanggal`
+    : "";
+
   return `
     <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
       <header class="aho-office-panel__header">
@@ -569,7 +587,7 @@ function renderActivityTable(summary, state) {
         </div>
       </header>
 
-      ${rows.length ? `
+      ${allRows.length ? `
         <div class="aho-office-table-scroll">
           <table class="aho-office-table aho-office-activity-table aho-sla-table">
             <thead>
@@ -582,12 +600,16 @@ function renderActivityTable(summary, state) {
             </thead>
             <tbody>
               ${rows.map((row, index) => `
-                ${renderActivityRow(row, state, index + 1)}
+                ${renderActivityRow(row, state, start + index + 1)}
                 ${renderOfficeDetailsRow(row, state)}
               `).join("")}
             </tbody>
           </table>
         </div>
+        <footer class="aho-office-activity__footer">
+          <span class="aho-office-activity__range">${rangeLabel}</span>
+          ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
+        </footer>
       ` : `
         <div class="aho-office-empty">
           <span aria-hidden="true">${icon("inbox", { size: 22 })}</span>
@@ -599,9 +621,52 @@ function renderActivityTable(summary, state) {
   `;
 }
 
+function renderPagination(currentPage, pageCount) {
+  const pages = new Set([1, pageCount]);
+  for (let page = Math.max(1, currentPage - 1); page <= Math.min(pageCount, currentPage + 1); page++) {
+    pages.add(page);
+  }
+  const sortedPages = Array.from(pages).sort((a, b) => a - b);
+  let previousPage = 0;
+  const pageButtons = sortedPages.map((page) => {
+    const gap = previousPage && page - previousPage > 1
+      ? '<span class="aho-sla-pagination__gap" aria-hidden="true">…</span>'
+      : "";
+    previousPage = page;
+    return `${gap}
+      <button
+        class="aho-sla-pagination__button${page === currentPage ? " is-active" : ""}"
+        type="button"
+        data-aho-page="${page}"
+        aria-label="Halaman ${page}"
+        aria-current="${page === currentPage ? "page" : "false"}"
+      >${page}</button>
+    `;
+  }).join("");
+
+  return `
+    <nav class="aho-sla-pagination" aria-label="Navigasi halaman aktivitas">
+      <button
+        class="aho-sla-pagination__button"
+        type="button"
+        data-aho-page="${Math.max(1, currentPage - 1)}"
+        aria-label="Halaman sebelumnya"
+        ${currentPage === 1 ? "disabled" : ""}
+      >${icon("chevron-right", { size: 15, className: "aho-sla-pagination__previous" })}</button>
+      ${pageButtons}
+      <button
+        class="aho-sla-pagination__button"
+        type="button"
+        data-aho-page="${Math.min(pageCount, currentPage + 1)}"
+        aria-label="Halaman berikutnya"
+        ${currentPage === pageCount ? "disabled" : ""}
+      >${icon("chevron-right", { size: 15 })}</button>
+    </nav>
+  `;
+}
+
 function renderActivityRow(row, state, number) {
   const expanded = state.expandedDate === row.dateKey;
-  const singleProblem = row.totalProblems === 1;
   const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
 
   return `
@@ -609,15 +674,15 @@ function renderActivityRow(row, state, number) {
       <td data-label="No" class="aho-office-activity-table__number">${number}</td>
       <td data-label="Tanggal">
         <button
-          class="aho-sla-date-toggle ${singleProblem ? "is-plain" : ""}"
+          class="aho-sla-date-toggle"
           type="button"
           data-aho-office-details="${escapeHtml(row.dateKey)}"
           aria-expanded="${expanded}"
           aria-controls="ahoOfficeDetails-${escapeHtml(row.dateKey)}"
-          aria-label="${expanded ? "Sembunyikan" : "Tampilkan"} detail ${NUMBER_FORMAT.format(row.totalProblems)} problem pada ${escapeHtml(dateLabel)}"
+          aria-label="Tampilkan detail ${NUMBER_FORMAT.format(row.totalProblems)} problem pada ${escapeHtml(dateLabel)}"
         >
           <span>${escapeHtml(dateLabel)}</span>
-          ${!singleProblem ? icon(expanded ? "chevron-up" : "chevron-down", { size: 15 }) : ""}
+          ${row.totalEscalations > 0 ? icon("trending-up", { size: 15, className: "aho-office-escalation-icon" }) : ""}
         </button>
       </td>
       <td data-label="Total problem"><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
@@ -680,8 +745,10 @@ function renderOfficeDetailsRow(row, state) {
                     </tr>
                   </thead>
                   <tbody>
-                    ${loadingRows ? renderOfficeDetailSkeletonRows() : details.length ? details.map((item, index) => `
-                      <tr>
+                    ${loadingRows ? renderOfficeDetailSkeletonRows() : details.length ? details.map((item, index) => {
+                      const isEsc = isCallCenterEscalation(item?.securityLevel);
+                      return `
+                      <tr class="${isEsc ? "aho-office-row--escalation" : ""}">
                         <td data-label="No">${index + 1}</td>
                         <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
                         <td data-label="Sub module" class="aho-office-details__submodule" title="${escapeHtml(item?.information || "")}">${escapeHtml(item?.subModule || "—")}</td>
@@ -691,7 +758,7 @@ function renderOfficeDetailsRow(row, state) {
                         <td data-label="PIC Problem">${escapeHtml(item?.picProblem || "—")}</td>
                         <td data-label="Solving time">${escapeHtml(item?.slaAho ? formatAhoSlaDuration(item.slaAho) : "—")}</td>
                       </tr>
-                    `).join("") : `
+                    `;}).join("") : `
                       <tr>
                         <td colspan="8" class="aho-office-details__empty">Tidak ada problem pada tanggal ini.</td>
                       </tr>
