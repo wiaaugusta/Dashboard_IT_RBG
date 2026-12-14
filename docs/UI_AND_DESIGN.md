@@ -238,13 +238,17 @@ berlatar ungu `#ede9fe`. Tabel detail memakai lebar 98% panel dan rata tengah
 termasuk latarnya (wrap dan header "Detail problem" ikut 98%; lantai
 `min-width` 680px; 100% pada layar kecil) dengan font data 11px. Latar sel
 memakai `#eef1f4` yang sama dengan panel detail Inventory Device di Manage PC.
+Teks data tabel detail memakai `#1f2937` agar tidak terlalu gelap, baris data
+dibuat lebih pendek dari header (padding sel `4px 10px`), dan garis pemisah
+baris dipertegas (`#cfd9e6`; border wrap `#c9d4e2`; garis bawah header
+`#6f7886`). Saat kursor berada di atas baris, sel menampilkan warna hover
+(`#e4e9f0`, baris eskalasi `#e2dcfd`) yang mengikuti posisi mouse; aturan ini
+hanya berlaku pada tampilan tabel (`min-width: 561px`), bukan mode kartu.
 Header kolom tabel aktivitas memakai huruf kapital semua, ukuran teks tabel
 aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
-Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Latar sel
-memakai `#eef1f4` yang sama dengan panel detail Inventory Device di Manage PC,
-dan sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga
-warna tetap stabil saat hover maupun saat baris tanggal berstatus
-`is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
+Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Sel eskalasi
+diwarnai ungu di level sel (`td`, `!important`), sehingga warna tetap stabil
+saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
 KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
 detail yang dapat digulir secara horizontal tanpa membuat halaman ikut melebar.
 
