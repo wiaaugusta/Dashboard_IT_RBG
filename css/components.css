@@ -7507,6 +7507,7 @@
   overflow-x: auto;
   overflow-y: auto;
   overscroll-behavior: contain;
+  background: var(--color-background-offwhite);
 }
 
 .aho-office-activity-table .aho-office-details__table thead th {
@@ -7514,17 +7515,27 @@
 }
 
 .aho-office-details__table {
-  min-width: 820px;
+  min-width: 680px;
   font-size: 10px;
 }
 
 .aho-office-details__table td {
   white-space: nowrap;
   max-width: none;
+  background: transparent;
+  font-size: 12px;
 }
 
 .aho-office-details__table tbody tr:nth-child(even) {
-  background: #fbfcfe;
+  background: transparent;
+}
+
+.aho-office-details__table tbody tr:hover {
+  background: transparent;
+}
+
+.aho-office-details__table tbody tr:hover td {
+  background: transparent;
 }
 
 .aho-office-details__submodule {
@@ -7982,6 +7993,14 @@
 
   .aho-office-details__table {
     min-width: 0;
+  }
+
+  .aho-office-details__table tbody tr {
+    background: var(--color-background-offwhite);
+  }
+
+  .aho-office-details__table tbody tr:hover {
+    background: var(--color-background-offwhite);
   }
 
   .aho-office-details__table td {
