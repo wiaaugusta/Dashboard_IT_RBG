@@ -83,17 +83,33 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (!container.contains(page)) return;
     const previousScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
     const activityScrollTop = resetActivityScroll ? 0 : previousScroll?.scrollTop || 0;
+    const shouldRevealDetail = revealExpandedDetail && !resetActivityScroll;
     resetActivityScroll = false;
+    revealExpandedDetail = false;
     page.innerHTML = renderDashboard(state);
-    const activityScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
-    fitTableScroll(activityScroll, ".aho-office-activity-table tbody > tr:not(.aho-sla-details-row)");
     const detailScroll = page.querySelector(".aho-office-details__table-wrap");
     fitTableScroll(detailScroll, "tbody > tr");
+    const expandedDetailRow = page.querySelector(
+      ".aho-office-activity-table tbody > tr.aho-sla-details-row.is-expanded"
+    );
+    const expandedDetailHeight = expandedDetailRow
+      ? expandedDetailRow.getBoundingClientRect().height
+      : 0;
+    const activityScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
+    fitTableScroll(
+      activityScroll,
+      ".aho-office-activity-table tbody > tr:not(.aho-sla-details-row)",
+      expandedDetailHeight
+    );
     if (activityScroll) activityScroll.scrollTop = activityScrollTop;
+    if (shouldRevealDetail && expandedDetailRow) {
+      expandedDetailRow.scrollIntoView({ block: "nearest" });
+    }
   };
 
   let outsidePeriodClick = null;
   let resetActivityScroll = false;
+  let revealExpandedDetail = false;
 
   const closePeriod = () => {
     state.periodOpen = false;
@@ -174,6 +190,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       ) {
         state.detailLoading = false;
         state.detailRefreshing = false;
+        revealExpandedDetail = true;
         render();
       }
     }
@@ -194,6 +211,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.detailRefreshing = Boolean(state.detailData);
     state.detailError = "";
     state.detailRefreshError = "";
+    revealExpandedDetail = true;
     render();
     loadDetails(Boolean(state.detailData));
     page.querySelector(`[data-aho-office-details="${dateKey}"]`)?.focus();
@@ -788,7 +806,7 @@ function renderOfficeDetailSkeletonRows() {
   `).join("");
 }
 
-function fitTableScroll(scroll, rowSelector) {
+function fitTableScroll(scroll, rowSelector, extraHeight = 0) {
   if (!scroll) return;
   const table = scroll.querySelector("table");
   const head = table?.querySelector("thead");
@@ -799,7 +817,7 @@ function fitTableScroll(scroll, rowSelector) {
     .slice(0, VISIBLE_TABLE_ROWS)
     .reduce((total, row) => total + row.getBoundingClientRect().height, 0);
   if (headerHeight && bodyHeight) {
-    scroll.style.maxHeight = `${Math.ceil(headerHeight + bodyHeight) + 1}px`;
+    scroll.style.maxHeight = `${Math.ceil(headerHeight + bodyHeight + extraHeight) + 1}px`;
   }
 }
 

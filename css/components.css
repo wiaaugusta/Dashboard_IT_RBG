@@ -7499,6 +7499,12 @@
 .aho-office-details__table-wrap {
   max-height: 388px;
   overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.aho-office-activity-table .aho-office-details__table thead th {
+  z-index: 2;
 }
 
 .aho-office-details__table {

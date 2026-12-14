@@ -227,10 +227,14 @@ halaman pertama. Tabel tidak menumpuk semua hari dalam satu daftar panjang.
 Tidak ada tab filter Total/Warehouse/Office; hitungan Warehouse dan Office ditampilkan
 di ringkasan PIC setelah tanggal dipilih. Ringkasan PIC serta detail problem
 per tanggal hanya ditampilkan setelah pengguna memilih tanggal; sebelum itu,
-tabel aktivitas menggunakan lebar konten yang tersedia. Gunakan ikon Lucide
-lokal dan skeleton yang mengikuti struktur KPI/tabel saat data dimuat. Layout
-harus tetap terbaca pada layar kecil, termasuk tabel detail yang dapat digulir
-secara horizontal tanpa membuat halaman ikut melebar.
+tabel aktivitas menggunakan lebar konten yang tersedia. Detail problem dibuka
+sebagai accordion inline; viewport tabel utama ikut memanjang sebesar tinggi
+detail sehingga footer bergeser turun dan 10 baris detail terlihat tanpa scroll
+internal, sementara detail lebih dari 10 baris digulir di dalam wrap detail.
+Header tabel detail sticky hanya di dalam wrap dan tidak menutupi header tabel
+utama. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur KPI/tabel
+saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
+detail yang dapat digulir secara horizontal tanpa membuat halaman ikut melebar.
 
 # 10. TABLE DAN DATA-DENSE INTERFACE
 

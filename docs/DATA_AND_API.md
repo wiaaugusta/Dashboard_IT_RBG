@@ -1666,17 +1666,21 @@ cache server dan membaca ulang sheet.
   `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
 - Tabel aktivitas menampilkan nomor urut dan merangkum problem serta PIC aktif
-  per tanggal `Problem Time`; seluruh tanggal dirender tanpa pagination, dengan
-  viewport 10 baris yang dapat discroll. Baris tanggal dapat diklik untuk
-  membuka accordion inline (hanya satu yang terbuka). Isi accordion hanya tabel
-  detail 8 kolom (No, No. Problem, Sub module, Problem time, User Name, Dept,
-  PIC Problem, Solving time); ringkasan PIC tidak ditampilkan. Nilai `Sla Aho`
-  dalam menit ditampilkan sebagai `X Jam Y Menit`. Tanggal aktivitas dan Problem
-  time memakai format `DD-Mmm-YYYY` title-case (mis. `05-Nov-2026`). Teks
-  `Information` tampil sebagai tooltip native pada sel Sub module. Tabel detail
-  menampilkan seluruh problem tanggal tersebut tanpa pagination, dengan viewport
-  10 baris yang dapat discroll; tanggal dengan satu problem memakai tombol polos
-  tanpa chevron.
+  per tanggal `Problem Time`; 15 baris per halaman dengan pagination dan
+  informasi rentang baris, serta viewport 10 baris yang dapat discroll. Baris
+  tanggal dapat diklik untuk membuka accordion inline (hanya satu yang
+  terbuka). Isi accordion hanya tabel detail 8 kolom (No, No. Problem, Sub
+  module, Problem time, User Name, Dept, PIC Problem, Solving time); ringkasan
+  PIC tidak ditampilkan. Nilai `Sla Aho` dalam menit ditampilkan sebagai
+  `X Jam Y Menit`. Tanggal aktivitas dan Problem time memakai format
+  `DD-Mmm-YYYY` title-case (mis. `05-Nov-2026`). Teks `Information` tampil
+  sebagai tooltip native pada sel Sub module. Tabel detail menampilkan seluruh
+  problem tanggal tersebut tanpa pagination; membuka detail memperpanjang
+  viewport tabel utama sebesar tinggi detail sehingga footer bergeser turun dan
+  10 baris detail terlihat tanpa scroll internal, sedangkan detail lebih dari 10
+  baris digulir di dalam wrap detail. Header tabel detail sticky hanya di dalam
+  wrap dan tidak menutupi header tabel utama. Tanggal dengan satu problem
+  memakai tombol polos tanpa chevron.
 - Cache ringkasan dan detail disimpan di memori modul saja (model sama seperti
   Manage PC), dibatasi owner `role|NIK`. Karena tidak memakai `sessionStorage`,
   hard refresh browser memuat ulang modul dan mengambil data terbaru dari API;
