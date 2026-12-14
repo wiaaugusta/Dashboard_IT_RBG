@@ -7,6 +7,7 @@ import {
 } from "../aho-office-cache.js";
 import { icon } from "../icons.js";
 import { renderShell } from "../shell.js";
+import { initTooltips } from "../ui.js";
 import {
   formatAhoOfficeDateLabel,
   formatAhoOfficeMonth,
@@ -78,6 +79,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   const page = container.querySelector("[data-aho-office-page]");
   if (!page) return;
+
+  initTooltips(document);
 
   const render = () => {
     if (!container.contains(page)) return;
@@ -776,7 +779,7 @@ function renderOfficeDetailsRow(row, state) {
                       <tr class="${isEsc ? "aho-office-row--escalation" : ""}">
                         <td data-label="No">${index + 1}</td>
                         <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
-                        <td data-label="Sub module" class="aho-office-details__submodule" title="${escapeHtml(item?.information || "")}">${escapeHtml(item?.subModule || "—")}</td>
+                        <td data-label="Sub module" class="aho-office-details__submodule" data-tooltip="${escapeHtml(item?.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item?.subModule, item?.information].filter(Boolean).join(": "))}">${escapeHtml(item?.subModule || "—")}</td>
                         <td data-label="Problem time">${escapeHtml(formatAhoOfficeProblemTime(item?.problemTime))}</td>
                         <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
                         <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>

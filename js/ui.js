@@ -217,6 +217,9 @@ export function showTooltip(target) {
   if (!text) return;
   const element = getTooltipElement();
   element.textContent = text;
+  const variant = target.getAttribute("data-tooltip-variant");
+  if (variant) element.dataset.variant = variant;
+  else delete element.dataset.variant;
   element.hidden = false;
   element.classList.remove("is-visible");
   /* Hitung posisi setelah konten terisi agar lebar tooltip diketahui. */

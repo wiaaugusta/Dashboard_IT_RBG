@@ -554,6 +554,15 @@
   opacity: 1;
 }
 
+.app-tooltip[data-variant="gray"] {
+  max-width: 280px;
+  border-color: #d8e0e9;
+  background: #eef1f4;
+  color: #1f2937;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* ---------- MANAGE PC DEVICE GRID ---------- */
 /* overflow TIDAK hidden di card supaya popover dropdown urutan (sort)
    tidak terpotong;instead sudut membulat diberikan pada wrapper tabel. */
@@ -7568,6 +7577,11 @@
     line-height: 15px;
     border-top: 0;
     border-bottom: 1px solid #dde4ec;
+  }
+
+  .aho-office-activity-table .aho-office-details__table td:first-child {
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   .aho-office-details__table-wrap {

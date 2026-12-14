@@ -1688,7 +1688,9 @@ cache server dan membaca ulang sheet.
   `Sla Aho` dalam menit ditampilkan sebagai
   `X Jam Y Menit`. Tanggal aktivitas dan Problem time memakai format
   `DD-Mmm-YYYY` title-case (mis. `05-Nov-2026`). Teks `Information` tampil
-  sebagai tooltip native pada sel Sub module. Tabel detail menampilkan seluruh
+  sebagai tooltip kustom abu pada sel Sub module (`data-tooltip` dengan
+  `data-tooltip-variant="gray"` melalui `initTooltips()` di `ui.js`; latar
+  `#eef1f4`, teks `#1f2937`), bukan `title` bawaan browser. Tabel detail menampilkan seluruh
   problem tanggal tersebut tanpa pagination; membuka detail memperpanjang
   viewport tabel utama sebesar tinggi detail sehingga footer bergeser turun dan
   10 baris detail terlihat tanpa scroll internal, sedangkan detail lebih dari 10
