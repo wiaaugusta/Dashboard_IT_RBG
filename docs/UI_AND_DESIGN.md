@@ -234,11 +234,13 @@ internal, sementara detail lebih dari 10 baris digulir di dalam wrap detail.
 Header tabel detail sticky hanya di dalam wrap dan tidak menutupi header tabel
 utama. Tanggal yang memiliki problem `IT Call Center` menampilkan ikon
 `trending-up` ungu `#635bdf` di samping tanggal, dan baris detail eskalasi
-berlatar ungu tipis `#f5f3ff`. Tabel detail memakai lebar ringkas
-(`min-width` 680px) dengan font data 12px, berlatar warna halaman
-(`--color-background-offwhite`) dan tanpa efek hover, sehingga warna baris
-eskalasi tidak hilang saat kursor melewatinya. Gunakan ikon Lucide lokal dan
-skeleton yang mengikuti struktur KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
+berlatar ungu tipis `#f5f3ff`. Tabel detail memakai lebar mengikuti konten
+(`width: auto`, lantai `min-width` 680px; wrap memakai `fit-content` agar latar
+abu tidak melebar) dengan font data 12px. Latar sel memakai warna halaman
+(`--color-background-offwhite`) dan sel eskalasi diwarnai ungu di level sel
+(`td`, `!important`), sehingga warna tetap stabil saat hover maupun saat baris
+tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang
+mengikuti struktur KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
 detail yang dapat digulir secara horizontal tanpa membuat halaman ikut melebar.
 
 # 10. TABLE DAN DATA-DENSE INTERFACE

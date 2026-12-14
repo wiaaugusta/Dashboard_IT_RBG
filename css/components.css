@@ -7503,6 +7503,8 @@
 }
 
 .aho-office-details__table-wrap {
+  width: fit-content;
+  max-width: 100%;
   max-height: 388px;
   overflow-x: auto;
   overflow-y: auto;
@@ -7515,6 +7517,7 @@
 }
 
 .aho-office-details__table {
+  width: auto;
   min-width: 680px;
   font-size: 10px;
 }
@@ -7522,8 +7525,12 @@
 .aho-office-details__table td {
   white-space: nowrap;
   max-width: none;
-  background: transparent;
+  background-color: var(--color-background-offwhite) !important;
   font-size: 12px;
+}
+
+.aho-office-row--escalation td {
+  background-color: #f5f3ff !important;
 }
 
 .aho-office-details__table tbody tr:nth-child(even) {
@@ -7531,10 +7538,6 @@
 }
 
 .aho-office-details__table tbody tr:hover {
-  background: transparent;
-}
-
-.aho-office-details__table tbody tr:hover td {
   background: transparent;
 }
 
@@ -7989,6 +7992,10 @@
 
   .aho-office-details {
     padding: 12px 12px 14px;
+  }
+
+  .aho-office-details__table-wrap {
+    width: auto;
   }
 
   .aho-office-details__table {
