@@ -7469,6 +7469,10 @@
   text-align: right;
 }
 
+.aho-office-activity-table > thead > tr > th:first-child {
+  text-align: left;
+}
+
 .aho-office-activity-table tbody tr.is-selected td {
   background: #eaf3ff;
 }
@@ -7528,7 +7532,8 @@
 
 .aho-office-activity-table .aho-office-details__table thead th {
   z-index: 2;
-  border-bottom: 1px solid #6f7886;
+  border-bottom: 1px solid #a6aeb9;
+  line-height: 14px;
 }
 
 .aho-office-details__table {
@@ -7559,14 +7564,14 @@
 
 @media (min-width: 561px) {
   .aho-office-activity-table .aho-office-details__table td {
-    padding: 4px 10px;
-    line-height: 1.4;
+    padding: 8px 10px;
+    line-height: 15px;
     border-top: 0;
-    border-bottom: 1px solid #cfd9e6;
+    border-bottom: 1px solid #dde4ec;
   }
 
   .aho-office-details__table-wrap {
-    border-color: #c9d4e2;
+    border-color: #d8e0e9;
   }
 
   .aho-office-details__table tbody tr:not(.aho-office-row--escalation):hover td {
