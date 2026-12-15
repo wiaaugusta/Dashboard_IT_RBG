@@ -253,11 +253,13 @@ hitam bawaan browser.
 Header kolom tabel aktivitas memakai huruf kapital semua, ukuran teks tabel
 aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
 Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Header kartu
-aktivitas memuat tombol ribbon biru "Detail" pendek (SVG lipatan mirror: panah
-ke kiri, lipatan kanan melengkung yang menonjol melewati tepi kanan kartu,
-bayangan 3D, teks putih tidak terbalik). Ribbon berada di luar area scroll
-horizontal sehingga tidak ikut bergeser, tidak terpotong, dan tidak menimpa
-kolom: label ACH SOLVING TIME tetap utuh dan kolom lain tidak digeser.
+aktivitas memuat tombol ribbon biru pendek di tengah tinggi header, berisi ikon
+`users` putih diikuti teks "Detail". SVG lipatan mirror memakai panah kiri,
+ujung kanan melengkung dengan punggung terang, sisi bawah gelap, dan
+`feDropShadow` khusus lipatan sehingga efek over melewati tepi kanan kartu
+terlihat natural. Ribbon berada di luar area scroll horizontal sehingga tidak
+ikut bergeser, tidak terpotong, dan tidak menimpa kolom: label ACH SOLVING TIME
+tetap utuh dan kolom lain tidak digeser.
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:

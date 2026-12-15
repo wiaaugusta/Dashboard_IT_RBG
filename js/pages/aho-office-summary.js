@@ -638,24 +638,37 @@ function renderRibbonButton(state) {
       aria-label="${open ? "Tutup analisis data AHO" : "Buka analisis data AHO"}"
     >
       <span class="aho-office-ribbon__shape" aria-hidden="true">
-        <svg class="aho-office-ribbon__svg" viewBox="0 0 112 38" preserveAspectRatio="none" focusable="false">
+        <svg class="aho-office-ribbon__svg" viewBox="0 0 124 40" preserveAspectRatio="none" focusable="false">
           <defs>
             <linearGradient id="ahoRibbonBody" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#60A5FA" />
-              <stop offset="55%" stop-color="#2563EB" />
+              <stop offset="52%" stop-color="#2563EB" />
               <stop offset="100%" stop-color="#173EA8" />
             </linearGradient>
             <linearGradient id="ahoRibbonFold" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#173EA8" />
-              <stop offset="100%" stop-color="#0F2D78" />
+              <stop offset="0%" stop-color="#93C5FD" />
+              <stop offset="55%" stop-color="#60A5FA" />
+              <stop offset="100%" stop-color="#3B82F6" />
             </linearGradient>
+            <linearGradient id="ahoRibbonUnder" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0F2D78" />
+              <stop offset="100%" stop-color="#081B4D" />
+            </linearGradient>
+            <filter id="ahoRibbonFoldShadow" x="-40%" y="-40%" width="190%" height="190%">
+              <feDropShadow dx="-3" dy="4" stdDeviation="2" flood-color="#0F2D78" flood-opacity="0.3" />
+            </filter>
           </defs>
-          <path d="M14 0 L96 0 Q112 0 112 9 L112 29 Q112 38 96 38 L14 38 L0 19 Z" fill="url(#ahoRibbonBody)" />
-          <path d="M96 0 Q104 8 96 38 Q105 35 112 38 L112 0 Z" fill="url(#ahoRibbonFold)" />
-          <path d="M96 0 Q104 8 96 38" fill="none" stroke="#BFD4FF" stroke-width="1.2" opacity="0.8" />
+          <path class="aho-office-ribbon__fold-shadow" d="M99 36 C113 33 120 27 122 20 C122 29 114 37 99 38 Z" fill="#0F2D78" opacity="0.42" filter="url(#ahoRibbonFoldShadow)" />
+          <path d="M14 3 L98 3 C114 3 122 10 122 20 C122 30 114 37 98 37 L14 37 L0 20 Z" fill="url(#ahoRibbonBody)" />
+          <path class="aho-office-ribbon__fold" d="M98 3 C114 3 122 10 122 20 C122 30 114 37 98 37 C108 31 113 26 113 20 C113 14 108 9 98 3 Z" fill="url(#ahoRibbonFold)" />
+          <path d="M99 5 C110 10 116 14 116 20 C116 26 110 31 99 35" fill="none" stroke="#DCE9FF" stroke-width="1.5" opacity="0.95" />
+          <path d="M101 34 C112 32 119 27 122 21 C124 29 117 37 101 38 Z" fill="url(#ahoRibbonUnder)" opacity="0.78" />
         </svg>
       </span>
-      <span class="aho-office-ribbon__text">Detail</span>
+      <span class="aho-office-ribbon__content">
+        ${icon("users", { size: 13, color: "#ffffff", strokeWidth: 2.2 })}
+        <span class="aho-office-ribbon__text">Detail</span>
+      </span>
     </button>
   `;
 }
