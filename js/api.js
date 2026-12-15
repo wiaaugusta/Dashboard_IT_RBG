@@ -329,6 +329,14 @@ export async function loadSlaAhoOfficeDetails(options = {}) {
   }, options);
 }
 
+export async function loadSlaAhoOfficeAnalysis(options = {}) {
+  return apiRequest("getSlaAhoOfficeAnalysis", {
+    year: options.year,
+    month: options.month,
+    refresh: options.refresh ? true : undefined
+  }, options);
+}
+
 export async function loadSlaAhoStoreSummary(options = {}) {
   return apiRequest("getSlaAhoStoreSummary", {
     year: options.year,

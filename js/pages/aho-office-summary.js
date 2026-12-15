@@ -1,7 +1,9 @@
 import { getSession } from "../auth.js";
 import {
+  getAhoOfficeAnalysisCache,
   getAhoOfficeDetailsCache,
   getAhoOfficeSummaryCache,
+  loadAhoOfficeAnalysisCached,
   loadAhoOfficeDetailsCached,
   loadAhoOfficeSummaryCached
 } from "../aho-office-cache.js";
@@ -63,6 +65,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     detailRefreshing: false,
     detailError: "",
     detailRefreshError: "",
+    analysisOpen: false,
+    analysisData: null,
+    analysisLoading: false,
+    analysisError: "",
     hasLoaded: false,
     loading: true,
     refreshing: false,
@@ -199,6 +205,58 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
   };
 
+  const getAnalysisQuery = () => ({ year: state.year, month: state.month });
+
+  const loadAnalysis = async (forceRefresh = false) => {
+    if (!state.analysisOpen) return;
+    const query = getAnalysisQuery();
+    const requestKey = `${query.year}|${query.month}`;
+    state.analysisLoading = true;
+    state.analysisError = "";
+    render();
+
+    try {
+      const result = await loadAhoOfficeAnalysisCached(session, query, { forceRefresh });
+      if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+      if (`${state.year}|${state.month}` !== requestKey) return;
+      if (!result?.success) throw new Error(result?.message || "Analisis AHO Office gagal dimuat.");
+      state.analysisData = result.data;
+    } catch (error) {
+      if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+      if (`${state.year}|${state.month}` !== requestKey) return;
+      state.analysisError = error.message || "Analisis AHO Office gagal dimuat.";
+      console.error("[aho-office-summary.js] Analisis AHO Office gagal dimuat:", error);
+    } finally {
+      if (
+        getSession()?.sessionToken === session.sessionToken &&
+        container.contains(page) &&
+        `${state.year}|${state.month}` === requestKey
+      ) {
+        state.analysisLoading = false;
+        render();
+      }
+    }
+  };
+
+  const toggleAnalysis = () => {
+    state.analysisOpen = !state.analysisOpen;
+    if (state.analysisOpen) {
+      const cached = getAhoOfficeAnalysisCache(session, getAnalysisQuery());
+      const matches = cached && cached.year === state.year && cached.month === state.month;
+      state.analysisData = matches ? cached : null;
+      state.analysisLoading = !matches;
+      state.analysisError = "";
+      render();
+      loadAnalysis();
+      page.querySelector("[data-aho-office-analysis-close]")?.focus();
+    } else {
+      state.analysisLoading = false;
+      state.analysisError = "";
+      render();
+      page.querySelector("[data-aho-office-analysis-toggle]")?.focus();
+    }
+  };
+
   const toggleDateDetails = (dateKey) => {
     const willExpand = state.expandedDate !== dateKey;
     if (!willExpand) {
@@ -284,7 +342,9 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
     resetActivityScroll = true;
     clearExpandedDate();
+    state.analysisData = null;
     render();
+    if (state.analysisOpen) loadAnalysis();
     page.querySelector("[data-aho-office-year]")?.focus();
   });
 
@@ -293,6 +353,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const periodToggle = target?.closest("[data-aho-office-period-toggle]");
     const monthButton = target?.closest("[data-aho-office-month]");
     const detailToggle = target?.closest("[data-aho-office-details]");
+    const analysisToggle = target?.closest("[data-aho-office-analysis-toggle], [data-aho-office-analysis-close]");
+    const analysisRetry = target?.closest("[data-aho-office-analysis-retry]");
     const refreshButton = target?.closest("[data-aho-office-refresh]");
     const retryDetailsButton = target?.closest("[data-aho-office-retry-details]");
 
@@ -307,17 +369,29 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (monthButton && !monthButton.disabled) {
       state.month = Number(monthButton.getAttribute("data-aho-office-month"));
       state.page = 1;
-      resetActivityScroll = true;
-      clearExpandedDate();
-      closePeriod();
-      render();
-      page.querySelector("[data-aho-office-period-toggle]")?.focus();
+    resetActivityScroll = true;
+    clearExpandedDate();
+    state.analysisData = null;
+    closePeriod();
+    render();
+    if (state.analysisOpen) loadAnalysis();
+    page.querySelector("[data-aho-office-period-toggle]")?.focus();
       return;
     }
 
     if (target?.closest("[data-aho-page]")) {
       state.page = Number(target.closest("[data-aho-page]").getAttribute("data-aho-page")) || 1;
       render();
+      return;
+    }
+
+    if (analysisToggle) {
+      toggleAnalysis();
+      return;
+    }
+
+    if (analysisRetry) {
+      loadAnalysis(true);
       return;
     }
 
@@ -352,6 +426,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   async function refreshData() {
     await loadSummary(true);
     if (state.expandedDate) await loadDetails(true);
+    if (state.analysisOpen) await loadAnalysis(true);
   }
 }
 
@@ -551,6 +626,53 @@ function renderRefreshWarning(message) {
   `;
 }
 
+function renderRibbonButton(state) {
+  const open = Boolean(state.analysisOpen);
+  return `
+    <button
+      class="aho-office-ribbon"
+      type="button"
+      data-aho-office-analysis-toggle
+      aria-expanded="${open}"
+      aria-controls="ahoOfficeAnalysis"
+      aria-label="${open ? "Tutup analisis data AHO" : "Buka analisis data AHO"}"
+    >
+      <span class="aho-office-ribbon__shape" aria-hidden="true">
+        <svg class="aho-office-ribbon__svg" viewBox="0 0 230 38" preserveAspectRatio="none" focusable="false">
+          <defs>
+            <linearGradient id="ahoRibbonBody" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#60A5FA" />
+              <stop offset="55%" stop-color="#2563EB" />
+              <stop offset="100%" stop-color="#173EA8" />
+            </linearGradient>
+            <linearGradient id="ahoRibbonFold" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#173EA8" />
+              <stop offset="100%" stop-color="#0F2D78" />
+            </linearGradient>
+          </defs>
+          <path d="M20 0 L218 0 Q230 0 230 12 L230 26 Q230 38 218 38 L20 38 L0 19 Z" fill="url(#ahoRibbonBody)" />
+          <path d="M205 0 Q216 7 205 38 Q220 34 230 38 L230 0 Z" fill="url(#ahoRibbonFold)" />
+          <path d="M205 0 Q216 7 205 38" fill="none" stroke="#BFD4FF" stroke-width="1.2" opacity="0.75" />
+        </svg>
+      </span>
+      <span class="aho-office-ribbon__text">Detail</span>
+    </button>
+  `;
+}
+
+function renderAnalysisMobileButton(state) {
+  const open = Boolean(state.analysisOpen);
+  return `
+    <button
+      class="aho-office-analysis-mobile"
+      type="button"
+      data-aho-office-analysis-toggle
+      aria-expanded="${open}"
+      aria-controls="ahoOfficeAnalysis"
+    >${icon("bar-chart-2", { size: 16 })}<span>${open ? "Tutup Detail" : "Detail"}</span></button>
+  `;
+}
+
 function renderActivitySkeleton(state) {
   const skeletonRows = Array.from({ length: 7 }, (_, index) => `
     <tr class="aho-office-table__skeleton-row">
@@ -571,6 +693,7 @@ function renderActivitySkeleton(state) {
           <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
           <p>Memuat ${formatAhoOfficeMonth(state.month)} ${state.year} dari Master AHO Office...</p>
         </div>
+        ${renderAnalysisMobileButton(state)}
       </header>
       <div class="aho-office-table-scroll">
         <table class="aho-office-table aho-office-activity-table">
@@ -580,7 +703,7 @@ function renderActivitySkeleton(state) {
               <th scope="col">Tanggal</th>
               <th scope="col">Total problem</th>
               <th scope="col">PIC Problem</th>
-              <th scope="col">Ach solving time</th>
+              <th scope="col" class="aho-office-activity__ribbon-head">Ach solving time ${renderRibbonButton(state)}</th>
             </tr>
           </thead>
           <tbody>${skeletonRows}</tbody>
@@ -609,8 +732,11 @@ function renderActivityTable(summary, state) {
           <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
           <p>${formatAhoOfficeMonth(state.month)} ${state.year} · ${NUMBER_FORMAT.format(summary?.totalProblems || 0)} problem</p>
         </div>
+        ${renderAnalysisMobileButton(state)}
       </header>
 
+      <div class="aho-office-activity__body${state.analysisOpen ? " is-analysis-open" : ""}">
+      <div class="aho-office-activity__table-col">
       ${allRows.length ? `
         <div class="aho-office-table-scroll">
           <table class="aho-office-table aho-office-activity-table aho-sla-table">
@@ -620,7 +746,7 @@ function renderActivityTable(summary, state) {
                 <th scope="col">Tanggal</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">PIC Problem</th>
-                <th scope="col">Ach solving time</th>
+                <th scope="col" class="aho-office-activity__ribbon-head">Ach solving time ${renderRibbonButton(state)}</th>
               </tr>
             </thead>
             <tbody>
@@ -644,7 +770,102 @@ function renderActivityTable(summary, state) {
           <p>Pilih bulan atau tahun lain yang tersedia untuk melihat data.</p>
         </div>
       `}
+      </div>
+      ${renderAnalysisPanel(state)}
+      </div>
     </section>
+  `;
+}
+
+function renderAnalysisBars(items, tone) {
+  if (!items?.length) {
+    return `<p class="aho-office-analysis__empty">Tidak ada data pada periode ini.</p>`;
+  }
+  const max = Math.max(...items.map((item) => Number(item.count) || 0), 1);
+  return `
+    <ul class="aho-office-analysis__bars aho-office-analysis__bars--${tone}">
+      ${items.map((item) => `
+        <li>
+          <span class="aho-office-analysis__bar-label" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+          <span class="aho-office-analysis__bar-track"><span class="aho-office-analysis__bar-fill" style="width:${Math.max(4, Math.round((Number(item.count) || 0) / max * 100))}%"></span></span>
+          <strong>${NUMBER_FORMAT.format(Number(item.count) || 0)}</strong>
+        </li>
+      `).join("")}
+    </ul>
+  `;
+}
+
+function renderAnalysisPanel(state) {
+  if (!state.analysisOpen) return "";
+  const period = `${formatAhoOfficeMonth(state.month)} ${state.year}`;
+  let content;
+  if (state.analysisLoading) {
+    content = `
+      <div class="aho-office-analysis__skeleton" aria-hidden="true">
+        ${Array.from({ length: 5 }, () => '<span class="skeleton aho-office-analysis__skeleton-row"></span>').join("")}
+      </div>`;
+  } else if (state.analysisError) {
+    content = `
+      <div class="aho-office-analysis__error" role="alert">
+        <span>${icon("alert-circle", { size: 16 })}</span>
+        <span>${escapeHtml(state.analysisError)}</span>
+        <button class="aho-office-button" type="button" data-aho-office-analysis-retry>Muat ulang</button>
+      </div>`;
+  } else {
+    const data = state.analysisData;
+    if (!data || data.year !== state.year || data.month !== state.month) {
+      content = `<div class="aho-office-analysis__empty">Data analisis belum tersedia.</div>`;
+    } else {
+      content = `
+        <h3 class="aho-office-analysis__title">Ringkasan PIC</h3>
+        <table class="aho-office-analysis__table">
+          <thead>
+            <tr>
+              <th scope="col">PIC Problem</th>
+              <th scope="col">WH</th>
+              <th scope="col">Office</th>
+              <th scope="col">Total Problem</th>
+              <th scope="col">SLA AHO</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.pics.length ? data.pics.map((pic) => `
+              <tr>
+                <td data-label="PIC Problem">${escapeHtml(pic.name)}</td>
+                <td data-label="WH">${NUMBER_FORMAT.format(pic.warehouse)}</td>
+                <td data-label="Office">${NUMBER_FORMAT.format(pic.office)}</td>
+                <td data-label="Total Problem"><strong>${NUMBER_FORMAT.format(pic.total)}</strong></td>
+                <td data-label="SLA AHO">${pic.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(pic.achSolvingTime))}</td>
+              </tr>
+            `).join("") : `
+              <tr><td colspan="5" class="aho-office-analysis__empty">Tidak ada PIC pada periode ini.</td></tr>
+            `}
+          </tbody>
+        </table>
+        <section class="aho-office-analysis__section">
+          <h3 class="aho-office-analysis__title">${icon("bar-chart-2", { size: 15 })} Top Unit</h3>
+          ${renderAnalysisBars(data.topSubModules, "blue")}
+        </section>
+        <section class="aho-office-analysis__section">
+          <h3 class="aho-office-analysis__title">${icon("alert", { size: 15 })} Faktor Problem</h3>
+          ${renderAnalysisBars(data.faktorProblems, "orange")}
+        </section>
+      `;
+    }
+  }
+
+  return `
+    <aside class="aho-office-analysis" id="ahoOfficeAnalysis" aria-label="Analisis data AHO Office ${escapeHtml(period)}">
+      <header class="aho-office-analysis__header">
+        <span class="aho-office-analysis__icon" aria-hidden="true">${icon("bar-chart-2", { size: 18 })}</span>
+        <div>
+          <h2>Analisis data AHO</h2>
+          <p>${escapeHtml(period)}</p>
+        </div>
+        <button class="aho-office-analysis__close" type="button" data-aho-office-analysis-close aria-label="Tutup analisis data AHO">${icon("close", { size: 18 })}</button>
+      </header>
+      <div class="aho-office-analysis__body">${content}</div>
+    </aside>
   `;
 }
 

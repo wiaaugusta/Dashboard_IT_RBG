@@ -1674,6 +1674,12 @@ cache server dan membaca ulang sheet.
   Inputan. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
   `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
+- `getSlaAhoOfficeAnalysis` menerima `year` dan `month` serta mengembalikan
+  `sla-aho-office-analysis-v1`: `pics` (5 PIC teratas dengan `warehouse`,
+  `office`, `total`, `achSolvingTime` dari baris `Security Level` IT Helpdesk
+  Branch), `topSubModules` dan `faktorProblems` (masing-masing 5 teratas,
+  dihitung dari seluruh baris bulan terpilih). Role `ADMIN`/`IT_OFFICE`.
+  Frontend menyimpan respons di cache memori per `role|NIK` + tahun/bulan.
 - Tabel aktivitas menampilkan nomor urut dan merangkum problem, PIC Problem,
   serta Ach solving time (rata-rata `Sla Aho` per tanggal) per tanggal
   `Problem Time`; header kolom memakai huruf kapital semua dan ukuran teks tabel

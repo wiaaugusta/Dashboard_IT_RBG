@@ -252,9 +252,18 @@ Teks Information pada sel Sub module tampil lewat tooltip kustom abu
 hitam bawaan browser.
 Header kolom tabel aktivitas memakai huruf kapital semua, ukuran teks tabel
 aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
-Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Sel eskalasi
-diwarnai ungu di level sel (`td`, `!important`), sehingga warna tetap stabil
-saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
+Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Di dalam header
+kolom terakhir terdapat tombol ribbon biru "Detail" (SVG lipatan mirror: panah
+ke kiri, lipatan melengkung di tepi kanan tabel, bayangan 3D, teks putih tidak
+terbalik) yang selalu tampil dan ikut bergeser bersama tabel. Tombol ini
+membuka panel analisis bulanan di samping tabel (grid 3fr/2fr) tanpa mengubah
+tabel maupun accordion tanggal: tabel PIC 5 teratas (WH, Office, Total Problem,
+SLA AHO) dari data IT Helpdesk Branch, bar Top Unit dan Faktor Problem 5
+teratas dari seluruh baris bulan terpilih, semuanya dihitung backend. Di
+≤900px panel ditumpuk di bawah tabel; di ≤640px tersedia tombol "Detail"
+ringkas di header kartu dan tabel PIC dirapatkan agar mudah dibaca.
+Sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga warna
+tetap stabil saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
 KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel
 detail yang dapat digulir secara horizontal tanpa membuat halaman ikut melebar.
 

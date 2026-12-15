@@ -9,12 +9,18 @@
  * otomatis saat owner (role|NIK) berganti.
  */
 
-import { loadSlaAhoOfficeDetails, loadSlaAhoOfficeSummary } from "./api.js";
+import {
+  loadSlaAhoOfficeAnalysis,
+  loadSlaAhoOfficeDetails,
+  loadSlaAhoOfficeSummary
+} from "./api.js";
 
 const OFFICE_CACHE = new Map();
 const OFFICE_REQUESTS = new Map();
 const DETAIL_CACHE = new Map();
 const DETAIL_REQUESTS = new Map();
+const ANALYSIS_CACHE = new Map();
+const ANALYSIS_REQUESTS = new Map();
 let activeOwner = "";
 
 function ownerKey(session) {
@@ -26,6 +32,8 @@ function clearMemoryCache() {
   OFFICE_REQUESTS.clear();
   DETAIL_CACHE.clear();
   DETAIL_REQUESTS.clear();
+  ANALYSIS_CACHE.clear();
+  ANALYSIS_REQUESTS.clear();
 }
 
 function activateOwner(session) {
@@ -62,6 +70,22 @@ function isValidDetails(data) {
     Number.isInteger(data.page) &&
     Number.isInteger(data.totalPages)
   );
+}
+
+function isValidAnalysis(data) {
+  return Boolean(
+    data &&
+    data.api === "sla-aho-office-analysis-v1" &&
+    Number.isInteger(data.year) &&
+    Number.isInteger(data.month) &&
+    Array.isArray(data.pics) &&
+    Array.isArray(data.topSubModules) &&
+    Array.isArray(data.faktorProblems)
+  );
+}
+
+function analysisSuffix(query) {
+  return ["analysis", Number(query.year), Number(query.month)].join(":");
 }
 
 function detailSuffix(query) {
@@ -160,6 +184,50 @@ export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
     });
 
   DETAIL_REQUESTS.set(key, request);
+  return request;
+}
+
+export function getAhoOfficeAnalysisCache(session, query) {
+  if (!session?.sessionToken) return null;
+  const owner = activateOwner(session);
+  return ANALYSIS_CACHE.get(owner + "|" + analysisSuffix(query)) || null;
+}
+
+export async function loadAhoOfficeAnalysisCached(session, query, options = {}) {
+  if (!session?.sessionToken) {
+    throw new Error("Sesi login tidak tersedia untuk memuat analisis AHO Office.");
+  }
+
+  const owner = activateOwner(session);
+  const suffix = analysisSuffix(query);
+  const key = owner + "|" + suffix;
+  if (!options.forceRefresh) {
+    const cached = ANALYSIS_CACHE.get(key);
+    if (cached) return { success: true, data: cached };
+  }
+  if (!options.forceRefresh && ANALYSIS_REQUESTS.has(key)) return ANALYSIS_REQUESTS.get(key);
+
+  const request = loadSlaAhoOfficeAnalysis({
+    year: query.year,
+    month: query.month,
+    refresh: options.forceRefresh ? true : undefined,
+    sessionToken: session.sessionToken
+  })
+    .then((result) => {
+      if (ANALYSIS_REQUESTS.get(key) === request) ANALYSIS_REQUESTS.delete(key);
+      if (!result?.success) return result;
+      if (!isValidAnalysis(result.data)) {
+        throw new Error("Respons analisis AHO Office tidak valid.");
+      }
+      if (activeOwner === owner) ANALYSIS_CACHE.set(key, result.data);
+      return result;
+    })
+    .catch((error) => {
+      if (ANALYSIS_REQUESTS.get(key) === request) ANALYSIS_REQUESTS.delete(key);
+      throw error;
+    });
+
+  ANALYSIS_REQUESTS.set(key, request);
   return request;
 }
 
