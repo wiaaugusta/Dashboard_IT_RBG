@@ -7467,21 +7467,33 @@
   text-transform: uppercase;
 }
 
-.aho-office-activity-table > thead > tr > th.aho-office-activity__ribbon-head {
-  position: sticky;
-  min-width: 300px;
-  padding-right: 185px !important;
-  font-size: 8px;
-  letter-spacing: -.01em;
-  overflow: visible;
+.aho-office-activity > .aho-office-panel__header {
+  position: relative;
+}
+
+.aho-office-activity__table-area {
+  position: relative;
+  min-width: 0;
+}
+
+.aho-office-activity .aho-office-table-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.aho-office-activity .aho-office-table-scroll::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
 }
 
 .aho-office-ribbon {
   position: absolute;
-  top: 0;
-  right: 0;
-  width: 220px;
-  height: 100%;
+  top: -1px;
+  right: -7px;
+  z-index: 20;
+  width: 112px;
+  height: 36px;
   padding: 0;
   border: 0;
   background: none;
@@ -7489,14 +7501,14 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  filter: drop-shadow(0 3px 3px rgba(15, 40, 90, .22));
+  filter: drop-shadow(0 4px 4px rgba(15, 40, 90, .25));
   transition: transform .16s ease, filter .16s ease;
 }
 
 .aho-office-ribbon:hover,
 .aho-office-ribbon:focus-visible {
   transform: translateY(-1px);
-  filter: drop-shadow(0 5px 6px rgba(15, 40, 90, .3));
+  filter: drop-shadow(0 6px 6px rgba(15, 40, 90, .32));
 }
 
 .aho-office-ribbon__shape {
@@ -7514,23 +7526,23 @@
   position: relative;
   color: #ffffff;
   font-family: var(--font-family-metric);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: none;
-  transform: translateX(-28px);
+  transform: translateX(-4px);
 }
 
-.aho-office-activity__body {
+.aho-office-activity-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
   min-width: 0;
 }
 
-.aho-office-activity__body.is-analysis-open {
+.aho-office-activity-layout.is-analysis-open {
   grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
-  gap: 14px;
-  padding: 0 14px 14px;
 }
 
 .aho-office-analysis {
@@ -7736,10 +7748,6 @@
 .aho-office-analysis__skeleton-row {
   height: 22px;
   border-radius: 6px;
-}
-
-.aho-office-analysis-mobile {
-  display: none;
 }
 
 .aho-office-activity-table__number {
@@ -8353,27 +8361,25 @@
 }
 
 @media (max-width: 900px) {
-.aho-office-activity__table-col {
-  min-width: 0;
-}
-
-.aho-office-activity__body.is-analysis-open {
+  .aho-office-activity-layout.is-analysis-open {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aho-office-activity__table-area {
+    min-width: 0;
   }
 }
 
 @media (max-width: 640px) {
-  .aho-office-analysis-mobile {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
-    border: 1px solid #bfdbfe;
-    border-radius: 8px;
-    background: #eff6ff;
-    color: #1d4ed8;
-    font-size: 11px;
-    font-weight: 750;
+  .aho-office-ribbon {
+    width: 96px;
+    height: 34px;
+    right: -6px;
+  }
+
+  .aho-office-ribbon__text {
+    font-size: 10px;
+    transform: translateX(-3px);
   }
 
   .aho-office-analysis__body {
@@ -8392,14 +8398,6 @@
   .aho-office-analysis__bars li {
     grid-template-columns: minmax(0, 78px) 1fr 34px;
     gap: 6px;
-  }
-
-  .aho-office-activity__ribbon-head {
-    min-width: 250px;
-  }
-
-  .aho-office-ribbon {
-    width: 200px;
   }
 }
 

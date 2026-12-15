@@ -638,7 +638,7 @@ function renderRibbonButton(state) {
       aria-label="${open ? "Tutup analisis data AHO" : "Buka analisis data AHO"}"
     >
       <span class="aho-office-ribbon__shape" aria-hidden="true">
-        <svg class="aho-office-ribbon__svg" viewBox="0 0 230 38" preserveAspectRatio="none" focusable="false">
+        <svg class="aho-office-ribbon__svg" viewBox="0 0 112 38" preserveAspectRatio="none" focusable="false">
           <defs>
             <linearGradient id="ahoRibbonBody" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0%" stop-color="#60A5FA" />
@@ -650,26 +650,13 @@ function renderRibbonButton(state) {
               <stop offset="100%" stop-color="#0F2D78" />
             </linearGradient>
           </defs>
-          <path d="M20 0 L218 0 Q230 0 230 12 L230 26 Q230 38 218 38 L20 38 L0 19 Z" fill="url(#ahoRibbonBody)" />
-          <path d="M205 0 Q216 7 205 38 Q220 34 230 38 L230 0 Z" fill="url(#ahoRibbonFold)" />
-          <path d="M205 0 Q216 7 205 38" fill="none" stroke="#BFD4FF" stroke-width="1.2" opacity="0.75" />
+          <path d="M14 0 L96 0 Q112 0 112 9 L112 29 Q112 38 96 38 L14 38 L0 19 Z" fill="url(#ahoRibbonBody)" />
+          <path d="M96 0 Q104 8 96 38 Q105 35 112 38 L112 0 Z" fill="url(#ahoRibbonFold)" />
+          <path d="M96 0 Q104 8 96 38" fill="none" stroke="#BFD4FF" stroke-width="1.2" opacity="0.8" />
         </svg>
       </span>
       <span class="aho-office-ribbon__text">Detail</span>
     </button>
-  `;
-}
-
-function renderAnalysisMobileButton(state) {
-  const open = Boolean(state.analysisOpen);
-  return `
-    <button
-      class="aho-office-analysis-mobile"
-      type="button"
-      data-aho-office-analysis-toggle
-      aria-expanded="${open}"
-      aria-controls="ahoOfficeAnalysis"
-    >${icon("bar-chart-2", { size: 16 })}<span>${open ? "Tutup Detail" : "Detail"}</span></button>
   `;
 }
 
@@ -693,21 +680,23 @@ function renderActivitySkeleton(state) {
           <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
           <p>Memuat ${formatAhoOfficeMonth(state.month)} ${state.year} dari Master AHO Office...</p>
         </div>
-        ${renderAnalysisMobileButton(state)}
+        ${renderRibbonButton(state)}
       </header>
-      <div class="aho-office-table-scroll">
-        <table class="aho-office-table aho-office-activity-table">
-          <thead>
-            <tr>
-              <th scope="col">No</th>
-              <th scope="col">Tanggal</th>
-              <th scope="col">Total problem</th>
-              <th scope="col">PIC Problem</th>
-              <th scope="col" class="aho-office-activity__ribbon-head">Ach solving time ${renderRibbonButton(state)}</th>
-            </tr>
-          </thead>
-          <tbody>${skeletonRows}</tbody>
-        </table>
+      <div class="aho-office-activity__table-area">
+        <div class="aho-office-table-scroll">
+          <table class="aho-office-table aho-office-activity-table">
+            <thead>
+              <tr>
+                <th scope="col">No</th>
+                <th scope="col">Tanggal</th>
+                <th scope="col">Total problem</th>
+                <th scope="col">PIC Problem</th>
+                <th scope="col">Ach solving time</th>
+              </tr>
+            </thead>
+            <tbody>${skeletonRows}</tbody>
+          </table>
+        </div>
       </div>
       <span class="aho-office-sr-only">Memuat data SLA AHO Office.</span>
     </section>
@@ -725,55 +714,55 @@ function renderActivityTable(summary, state) {
     : "";
 
   return `
-    <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
-      <header class="aho-office-panel__header">
-        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
-        <div>
-          <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
-          <p>${formatAhoOfficeMonth(state.month)} ${state.year} · ${NUMBER_FORMAT.format(summary?.totalProblems || 0)} problem</p>
-        </div>
-        ${renderAnalysisMobileButton(state)}
-      </header>
-
-      <div class="aho-office-activity__body${state.analysisOpen ? " is-analysis-open" : ""}">
-      <div class="aho-office-activity__table-col">
-      ${allRows.length ? `
-        <div class="aho-office-table-scroll">
-          <table class="aho-office-table aho-office-activity-table aho-sla-table">
-            <thead>
-              <tr>
-                <th scope="col">No</th>
-                <th scope="col">Tanggal</th>
-                <th scope="col">Total problem</th>
-                <th scope="col">PIC Problem</th>
-                <th scope="col" class="aho-office-activity__ribbon-head">Ach solving time ${renderRibbonButton(state)}</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${rows.map((row, index) => `
-                ${renderActivityRow(row, state, start + index + 1)}
-                ${renderOfficeDetailsRow(row, state)}
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-        <footer class="mpc-table__footer">
-          <div class="mpc-table__count" aria-live="polite">${rangeLabel}</div>
-          <div class="mpc-table__footer-right">
-            ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
+    <div class="aho-office-activity-layout${state.analysisOpen ? " is-analysis-open" : ""}">
+      <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
+        <header class="aho-office-panel__header">
+          <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
+          <div>
+            <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
+            <p>${formatAhoOfficeMonth(state.month)} ${state.year} · ${NUMBER_FORMAT.format(summary?.totalProblems || 0)} problem</p>
           </div>
-        </footer>
-      ` : `
-        <div class="aho-office-empty">
-          <span aria-hidden="true">${icon("inbox", { size: 22 })}</span>
-          <strong>Belum ada problem pada periode ini</strong>
-          <p>Pilih bulan atau tahun lain yang tersedia untuk melihat data.</p>
-        </div>
-      `}
-      </div>
+          ${renderRibbonButton(state)}
+        </header>
+
+        ${allRows.length ? `
+          <div class="aho-office-activity__table-area">
+            <div class="aho-office-table-scroll">
+              <table class="aho-office-table aho-office-activity-table aho-sla-table">
+                <thead>
+                  <tr>
+                    <th scope="col">No</th>
+                    <th scope="col">Tanggal</th>
+                    <th scope="col">Total problem</th>
+                    <th scope="col">PIC Problem</th>
+                    <th scope="col">Ach solving time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rows.map((row, index) => `
+                    ${renderActivityRow(row, state, start + index + 1)}
+                    ${renderOfficeDetailsRow(row, state)}
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <footer class="mpc-table__footer">
+            <div class="mpc-table__count" aria-live="polite">${rangeLabel}</div>
+            <div class="mpc-table__footer-right">
+              ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
+            </div>
+          </footer>
+        ` : `
+          <div class="aho-office-empty">
+            <span aria-hidden="true">${icon("inbox", { size: 22 })}</span>
+            <strong>Belum ada problem pada periode ini</strong>
+            <p>Pilih bulan atau tahun lain yang tersedia untuk melihat data.</p>
+          </div>
+        `}
+      </section>
       ${renderAnalysisPanel(state)}
-      </div>
-    </section>
+    </div>
   `;
 }
 
