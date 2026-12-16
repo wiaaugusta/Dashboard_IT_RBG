@@ -7485,6 +7485,11 @@
 
 .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach {
   padding-right: 112px;
+  background: linear-gradient(to right,
+    #edf4ff 0,
+    #edf4ff calc(100% - 104px),
+    #173EA8 calc(100% - 104px),
+    #173EA8 100%);
   white-space: nowrap;
 }
 
@@ -7517,10 +7522,6 @@
   filter: drop-shadow(0 2px 4px rgba(15, 40, 90, .32));
 }
 
-.aho-office-ribbon.is-compact {
-  width: 40px;
-}
-
 .aho-office-ribbon__shape {
   position: absolute;
   inset: 0;
@@ -7543,10 +7544,6 @@
   padding-left: 9px;
 }
 
-.aho-office-ribbon.is-compact .aho-office-ribbon__content {
-  padding-left: 0;
-}
-
 .aho-office-ribbon__icon {
   flex: none;
 }
@@ -7558,10 +7555,6 @@
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: none;
-}
-
-.aho-office-ribbon.is-compact .aho-office-ribbon__text {
-  display: none;
 }
 
 .aho-office-activity-layout {
@@ -8404,15 +8397,16 @@
 @media (max-width: 640px) {
   .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach {
     padding-right: 96px;
+    background: linear-gradient(to right,
+      #edf4ff 0,
+      #edf4ff calc(100% - 90px),
+      #173EA8 calc(100% - 90px),
+      #173EA8 100%);
   }
 
   .aho-office-ribbon {
     right: 6px;
     width: 84px;
-  }
-
-  .aho-office-ribbon.is-compact {
-    width: 36px;
   }
 
   .aho-office-ribbon__content {
@@ -8467,6 +8461,7 @@
     width: 108px;
     padding: 0;
     border: 0;
+    background: #173EA8;
   }
 
   .aho-office-activity-table thead th.aho-office-activity-table__ach > span {

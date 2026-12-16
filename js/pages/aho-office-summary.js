@@ -628,10 +628,9 @@ function renderRefreshWarning(message) {
 
 function renderRibbonButton(state) {
   const open = Boolean(state.analysisOpen);
-  const compact = Boolean(state.expandedDate);
   return `
     <button
-      class="aho-office-ribbon${compact ? " is-compact" : ""}"
+      class="aho-office-ribbon"
       type="button"
       data-aho-office-analysis-toggle
       aria-expanded="${open}"
@@ -659,7 +658,7 @@ function renderRibbonButton(state) {
 }
 
 function renderAchHeader(state) {
-  return `<th scope="col" class="aho-office-activity-table__ach${state.expandedDate ? " is-compact" : ""}">
+  return `<th scope="col" class="aho-office-activity-table__ach">
     <span>Ach solving time</span>
     ${renderRibbonButton(state)}
   </th>`;

@@ -258,12 +258,14 @@ paling kanan, tingginya sama dengan tinggi header dan menempel di tepi kanan.
 Ribbon memakai banner datar berujung runcing di kiri, tepi kanan rata tanpa
 lengkungan/lipatan, berisi ikon `users` putih diikuti teks "Detail". Ruang
 ribbon disediakan lewat `padding-right` tetap pada `th`, sehingga kolom tidak
-bergeser. Saat accordion detail dibuka ribbon otomatis mengecil menjadi ikon
-saja (`is-compact`) agar label ACH SOLVING TIME tetap utuh dan lebar kolom tidak
-berubah. Ribbon tetap berada di dalam `thead` yang sticky, termasuk saat tabel
-dalam kondisi kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header
-tabel tetap dirender dan kolom terakhir dikunci 108px dengan label disembunyikan
-agar ribbon ikut terlihat di kanan atas area tabel.
+bergeser. Area di belakang ribbon sampai tepi kanan sel memakai warna ujung kanan
+ribbon (`#173EA8`) supaya ribbon tampak menyambung dengan header, bukan berdiri
+sendiri di atas latar terang. Saat accordion detail dibuka ribbon tetap memakai
+ukuran penuh berisi ikon dan teks "Detail"; lebar kolom tidak berubah. Ribbon
+tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
+kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap
+dirender dan kolom terakhir dikunci 108px dengan label disembunyikan agar ribbon
+ikut terlihat di kanan atas area tabel.
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:
