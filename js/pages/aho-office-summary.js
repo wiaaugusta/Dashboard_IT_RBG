@@ -120,6 +120,23 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   let resetActivityScroll = false;
   let revealExpandedDetail = false;
 
+  const detailColumnsQuery = typeof window.matchMedia === "function"
+    ? window.matchMedia("(min-width: 901px)")
+    : null;
+  let desktopDetailColumns = detailColumnsQuery?.matches ?? true;
+  if (detailColumnsQuery) {
+    const onDetailColumnsChange = (event) => {
+      if (event.matches === desktopDetailColumns) return;
+      desktopDetailColumns = event.matches;
+      if (state.analysisOpen && container.contains(page)) render();
+    };
+    if (typeof detailColumnsQuery.addEventListener === "function") {
+      detailColumnsQuery.addEventListener("change", onDetailColumnsChange);
+    } else if (typeof detailColumnsQuery.addListener === "function") {
+      detailColumnsQuery.addListener(onDetailColumnsChange);
+    }
+  }
+
   const closePeriod = () => {
     state.periodOpen = false;
     if (outsidePeriodClick) {
@@ -934,12 +951,19 @@ function renderActivityRow(row, state, number) {
   `;
 }
 
+function hasDesktopDetailColumns() {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return true;
+  return window.matchMedia("(min-width: 901px)").matches;
+}
+
 function renderOfficeDetailsRow(row, state) {
   const expanded = state.expandedDate === row.dateKey;
   if (!expanded) {
     return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="5"></td></tr>`;
   }
 
+  const compactDetail = Boolean(state.analysisOpen && hasDesktopDetailColumns());
+  const detailColspan = compactDetail ? 7 : 8;
   const detailData = state.detailData;
   const hasDetail = detailData?.dateKey === row.dateKey;
   const details = hasDetail ? (detailData.items || []) : [];
@@ -974,12 +998,12 @@ function renderOfficeDetailsRow(row, state) {
               ${state.detailRefreshError ? renderRefreshWarning(state.detailRefreshError) : ""}
 
               <div class="aho-sla-details__table-wrap aho-office-details__table-wrap" aria-busy="${state.detailLoading || state.detailRefreshing}">
-                <table class="aho-sla-details__table aho-office-details__table">
+                <table class="aho-sla-details__table aho-office-details__table${compactDetail ? " is-analysis-compact" : ""}">
                   <thead>
                     <tr>
                       <th scope="col">No</th>
                       <th scope="col">No. Problem</th>
-                      <th scope="col">Sub module</th>
+                      ${compactDetail ? "" : `<th scope="col">Sub module</th>`}
                       <th scope="col">Problem time</th>
                       <th scope="col">User Name</th>
                       <th scope="col">Dept</th>
@@ -988,13 +1012,13 @@ function renderOfficeDetailsRow(row, state) {
                     </tr>
                   </thead>
                   <tbody>
-                    ${loadingRows ? renderOfficeDetailSkeletonRows() : details.length ? details.map((item, index) => {
+                    ${loadingRows ? renderOfficeDetailSkeletonRows(detailColspan) : details.length ? details.map((item, index) => {
                       const isEsc = isCallCenterEscalation(item?.securityLevel);
                       return `
                       <tr class="${isEsc ? "aho-office-row--escalation" : ""}">
                         <td data-label="No">${index + 1}</td>
                         <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
-                        <td data-label="Sub module" class="aho-office-details__submodule" data-tooltip="${escapeHtml(item?.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item?.subModule, item?.information].filter(Boolean).join(": "))}">${escapeHtml(item?.subModule || "—")}</td>
+                        ${compactDetail ? "" : `<td data-label="Sub module" class="aho-office-details__submodule" data-tooltip="${escapeHtml(item?.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item?.subModule, item?.information].filter(Boolean).join(": "))}">${escapeHtml(item?.subModule || "—")}</td>`}
                         <td data-label="Problem time">${escapeHtml(formatAhoOfficeProblemTime(item?.problemTime))}</td>
                         <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
                         <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>
@@ -1003,7 +1027,7 @@ function renderOfficeDetailsRow(row, state) {
                       </tr>
                     `;}).join("") : `
                       <tr>
-                        <td colspan="8" class="aho-office-details__empty">Tidak ada problem pada tanggal ini.</td>
+                        <td colspan="${detailColspan}" class="aho-office-details__empty">Tidak ada problem pada tanggal ini.</td>
                       </tr>
                     `}
                   </tbody>
@@ -1018,10 +1042,10 @@ function renderOfficeDetailsRow(row, state) {
   `;
 }
 
-function renderOfficeDetailSkeletonRows() {
+function renderOfficeDetailSkeletonRows(cellCount = 8) {
   return Array.from({ length: 5 }, (_, index) => `
     <tr class="aho-office-table__skeleton-row">
-      ${Array.from({ length: 8 }, (_, cellIndex) => `
+      ${Array.from({ length: cellCount }, (_, cellIndex) => `
         <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${40 + ((index + cellIndex) % 4) * 12}%"></span></td>
       `).join("")}
     </tr>

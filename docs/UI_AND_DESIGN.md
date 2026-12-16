@@ -262,10 +262,12 @@ runcing tersebut lewat `clip-path`. Ruang ribbon disediakan lewat `padding-right
 tetap pada `th`, sehingga kolom tidak bergeser. Area di belakang ribbon sampai
 tepi kanan sel memakai warna ujung kanan ribbon (`#173EA8`) supaya ribbon tampak
 menyambung dengan header, bukan berdiri sendiri di atas latar terang. Kolom
-aktivitas memakai lebar tetap persentase (`table-layout: fixed`) 10%/24%/24%/22%/20%
-sehingga Tanggal, Total problem, dan PIC Problem bergeser lebih ke kanan; nilai
-Ach solving time tetap memakai align data default, dengan jarak ke ribbon yang
-lebih rapat. Saat accordion detail dibuka ribbon tetap memakai
+aktivitas memakai lebar tetap persentase (`table-layout: fixed`) 8%/22%/22%/20%/28%;
+nomor urut tetap rata kiri, kolom lain bergeser sedikit ke kiri, dan sisa porsi
+diberikan ke kolom Ach solving time agar ribbon tidak menimpa label. Area tabel
+adalah container inline-size: saat menyempit (mis. saat ribbon membuka kartu
+analisis), kolom Ach naik ke 32% lalu 38% dan label dipotong dengan ellipsis
+sebelum mencapai ribbon. Saat accordion detail dibuka ribbon tetap memakai
 ukuran penuh berisi ikon dan teks "Detail"; lebar kolom tidak berubah. Ribbon
 tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
 kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap
@@ -278,6 +280,10 @@ tabel PIC 5 teratas (WH, Office, Total Problem, SLA AHO) dari data IT Helpdesk
 Branch, bar Top Unit dan Faktor Problem 5 teratas dari seluruh baris bulan
 terpilih, semuanya dihitung backend. Di ≤900px kartu analisis ditumpuk di
 bawah kartu aktivitas; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
+Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
+Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
+tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
+kembali.
 Sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga warna
 tetap stabil saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
 KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel

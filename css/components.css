@@ -7464,23 +7464,59 @@
 }
 
 .aho-office-activity-table > thead > tr > th:nth-child(1) {
-  width: 10%;
+  width: 8%;
 }
 
 .aho-office-activity-table > thead > tr > th:nth-child(2) {
-  width: 24%;
-}
-
-.aho-office-activity-table > thead > tr > th:nth-child(3) {
-  width: 24%;
-}
-
-.aho-office-activity-table > thead > tr > th:nth-child(4) {
   width: 22%;
 }
 
-.aho-office-activity-table > thead > tr > th:nth-child(5) {
+.aho-office-activity-table > thead > tr > th:nth-child(3) {
+  width: 22%;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(4) {
   width: 20%;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(5) {
+  width: 28%;
+}
+
+@container (max-width: 900px) {
+  .aho-office-activity-table > thead > tr > th:nth-child(2) {
+    width: 21%;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(3) {
+    width: 21%;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(4) {
+    width: 18%;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(5) {
+    width: 32%;
+  }
+}
+
+@container (max-width: 740px) {
+  .aho-office-activity-table > thead > tr > th:nth-child(2) {
+    width: 19%;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(3) {
+    width: 19%;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(4) {
+    width: 16%;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(5) {
+    width: 38%;
+  }
 }
 
 .aho-office-activity-table > thead > tr > th {
@@ -7491,6 +7527,7 @@
 .aho-office-activity__table-area {
   position: relative;
   min-width: 0;
+  container-type: inline-size;
 }
 
 .aho-office-activity .aho-office-table-scroll {
@@ -7523,6 +7560,10 @@
 
 .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach > span {
   display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   vertical-align: middle;
   line-height: 18px;
 }
@@ -7805,12 +7846,12 @@
 .aho-office-activity-table__number {
   width: 1%;
   color: #6b7e98;
-  text-align: right;
+  text-align: left;
   font-variant-numeric: tabular-nums;
 }
 
 .aho-office-activity-table th:first-child {
-  text-align: right;
+  text-align: left;
 }
 
 .aho-office-activity-table tbody tr.is-selected td {
@@ -7884,6 +7925,10 @@
   width: 100%;
   min-width: 680px;
   font-size: 10px;
+}
+
+.aho-office-details__table.is-analysis-compact {
+  min-width: 560px;
 }
 
 .aho-office-details__table td {
