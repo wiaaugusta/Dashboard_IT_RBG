@@ -286,13 +286,17 @@ Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
 kembali. Judul Ringkasan PIC memakai chip ikon tiga orang (`usersThree`) dengan
 background biru muda. Kolom Total Problem pada header, data, dan baris Total
-dipusatkan; latar header dan footer saling ditukar. Tabel PIC ditutup baris Total
-yang menjumlahkan WH, Office, dan Total Problem serta merata-rata Solving Time
-dari lima PIC yang tampil. Top Unit dan Faktor Problem tidak dibuat sebagai kotak:
-hanya garis horizontal di atas tiap blok, di bawah header, dan antar-baris, tanpa
-garis vertikal. Header chip tetap berwarna berbeda (teal dan amber); label
-dibungkus penuh, bukan dipotong ellipsis, dan font tidak dikecilkan saat tinggi
-header serta baris dirapikan sedikit lewat padding vertikal.
+dipusatkan; latar header dan footer saling ditukar; kolom WH, Office, dan Total
+Problem dilebarkan proporsional agar tidak menyisakan celah sebelum Solving Time.
+Tabel PIC ditutup baris Total yang menjumlahkan WH, Office, dan Total Problem
+serta merata-rata Solving Time dari lima PIC yang tampil. Top Unit dan Faktor
+Problem tidak dibuat sebagai kotak: hanya garis horizontal di atas tiap blok, di
+bawah header, dan antar-baris, tanpa garis vertikal. Header tetap memakai
+background tipis berbeda (teal dan amber) dengan chip ikon; label dibungkus penuh,
+bukan dipotong ellipsis, tanpa tooltip native, dan font tidak dikecilkan saat
+tinggi header serta baris dirapikan lewat padding vertikal. Membuka panel analisis
+dan accordion detail memakai transisi halus (grid/tinggi + opacity) serta
+menghormati `prefers-reduced-motion`.
 Sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga warna
 tetap stabil saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
 KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel

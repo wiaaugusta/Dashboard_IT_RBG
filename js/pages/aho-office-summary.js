@@ -88,14 +88,27 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   initTooltips(document);
 
-  const render = () => {
-    if (!container.contains(page)) return;
-    const previousScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
-    const activityScrollTop = resetActivityScroll ? 0 : previousScroll?.scrollTop || 0;
-    const shouldRevealDetail = revealExpandedDetail && !resetActivityScroll;
-    resetActivityScroll = false;
-    revealExpandedDetail = false;
-    page.innerHTML = renderDashboard(state);
+  const ANALYSIS_EXIT_MS = 220;
+  const DETAIL_ENTER_MS = 340;
+  const DETAIL_EXIT_MS = 300;
+
+  let pendingAnalysisEnter = false;
+  let pendingDetailEnter = false;
+  let analysisAnimating = false;
+  let detailAnimating = false;
+
+  const prefersReducedMotion = () => typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const afterPaint = (callback) => {
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => window.requestAnimationFrame(callback));
+    } else {
+      window.setTimeout(callback, 0);
+    }
+  };
+
+  const fitActivityViewport = (scrollTop = null) => {
     const detailScroll = page.querySelector(".aho-office-details__table-wrap");
     fitTableScroll(detailScroll, "tbody > tr");
     const expandedDetailRow = page.querySelector(
@@ -110,9 +123,45 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       ":scope > tbody > tr:not(.aho-sla-details-row)",
       expandedDetailHeight
     );
-    if (activityScroll) activityScroll.scrollTop = activityScrollTop;
+    if (scrollTop != null && activityScroll) activityScroll.scrollTop = scrollTop;
+    return { expandedDetailRow, activityScroll };
+  };
+
+  const render = () => {
+    if (!container.contains(page)) return;
+    const previousScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
+    const activityScrollTop = resetActivityScroll ? 0 : previousScroll?.scrollTop || 0;
+    const shouldRevealDetail = revealExpandedDetail && !resetActivityScroll;
+    resetActivityScroll = false;
+    revealExpandedDetail = false;
+    page.innerHTML = renderDashboard(state, {
+      analysisEntering: pendingAnalysisEnter,
+      detailEntering: pendingDetailEnter
+    });
+    const { expandedDetailRow } = fitActivityViewport(activityScrollTop);
     if (shouldRevealDetail && expandedDetailRow) {
       expandedDetailRow.scrollIntoView({ block: "nearest" });
+    }
+    if (pendingAnalysisEnter) {
+      afterPaint(() => {
+        page.querySelector(".aho-office-activity-layout.is-analysis-entering")
+          ?.classList.remove("is-analysis-entering");
+        pendingAnalysisEnter = false;
+        analysisAnimating = false;
+      });
+    }
+    if (pendingDetailEnter) {
+      afterPaint(() => {
+        const detailRow = page.querySelector(".aho-sla-details-row.is-entering");
+        detailRow?.classList.remove("is-entering");
+        pendingDetailEnter = false;
+        window.setTimeout(() => {
+          if (!container.contains(page)) return;
+          fitActivityViewport();
+          if (detailRow?.isConnected) detailRow.scrollIntoView({ block: "nearest" });
+          detailAnimating = false;
+        }, DETAIL_ENTER_MS);
+      });
     }
   };
 
@@ -255,31 +304,67 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
   };
 
+  const closeAnalysis = () => {
+    state.analysisOpen = false;
+    state.analysisLoading = false;
+    state.analysisError = "";
+    render();
+    page.querySelector("[data-aho-office-analysis-toggle]")?.focus();
+  };
+
   const toggleAnalysis = () => {
-    state.analysisOpen = !state.analysisOpen;
+    if (analysisAnimating) return;
     if (state.analysisOpen) {
-      const cached = getAhoOfficeAnalysisCache(session, getAnalysisQuery());
-      const matches = cached && cached.year === state.year && cached.month === state.month;
-      state.analysisData = matches ? cached : null;
-      state.analysisLoading = !matches;
-      state.analysisError = "";
-      render();
-      loadAnalysis();
-      page.querySelector("[data-aho-office-analysis-close]")?.focus();
-    } else {
-      state.analysisLoading = false;
-      state.analysisError = "";
-      render();
-      page.querySelector("[data-aho-office-analysis-toggle]")?.focus();
+      const layout = page.querySelector(".aho-office-activity-layout");
+      if (!layout || prefersReducedMotion()) {
+        closeAnalysis();
+        return;
+      }
+      analysisAnimating = true;
+      layout.classList.add("is-analysis-closing");
+      window.setTimeout(() => {
+        if (!container.contains(page)) return;
+        closeAnalysis();
+        analysisAnimating = false;
+      }, ANALYSIS_EXIT_MS);
+      return;
     }
+
+    const cached = getAhoOfficeAnalysisCache(session, getAnalysisQuery());
+    const matches = cached && cached.year === state.year && cached.month === state.month;
+    state.analysisOpen = true;
+    state.analysisData = matches ? cached : null;
+    state.analysisLoading = !matches;
+    state.analysisError = "";
+    pendingAnalysisEnter = !prefersReducedMotion();
+    analysisAnimating = pendingAnalysisEnter;
+    render();
+    loadAnalysis();
+    page.querySelector("[data-aho-office-analysis-close]")?.focus();
+  };
+
+  const collapseDateDetails = (dateKey) => {
+    clearExpandedDate();
+    render();
+    page.querySelector(`[data-aho-office-details="${dateKey}"]`)?.focus();
   };
 
   const toggleDateDetails = (dateKey) => {
+    if (detailAnimating) return;
     const willExpand = state.expandedDate !== dateKey;
     if (!willExpand) {
-      clearExpandedDate();
-      render();
-      page.querySelector(`[data-aho-office-details="${dateKey}"]`)?.focus();
+      const detailRow = page.querySelector(".aho-sla-details-row.is-expanded");
+      if (!detailRow || prefersReducedMotion()) {
+        collapseDateDetails(dateKey);
+        return;
+      }
+      detailAnimating = true;
+      detailRow.classList.add("is-collapsing");
+      window.setTimeout(() => {
+        if (!container.contains(page)) return;
+        collapseDateDetails(dateKey);
+        detailAnimating = false;
+      }, DETAIL_EXIT_MS);
       return;
     }
 
@@ -289,6 +374,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.detailRefreshing = Boolean(state.detailData);
     state.detailError = "";
     state.detailRefreshError = "";
+    pendingDetailEnter = !prefersReducedMotion();
+    detailAnimating = pendingDetailEnter;
     revealExpandedDetail = true;
     render();
     loadDetails(Boolean(state.detailData));
@@ -447,7 +534,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   }
 }
 
-function renderDashboard(state) {
+function renderDashboard(state, motion = {}) {
   const summary = state.loading || state.error
     ? null
     : getSelectedSummary(state);
@@ -499,7 +586,7 @@ function renderDashboard(state) {
       ` : ""}
       ${!state.loading && !state.error ? `
         <div class="aho-office-content" aria-busy="${state.refreshing}">
-          ${renderActivityTable(summary, state)}
+          ${renderActivityTable(summary, state, motion)}
         </div>
       ` : ""}
     </div>
@@ -723,7 +810,7 @@ function renderActivitySkeleton(state) {
   `;
 }
 
-function renderActivityTable(summary, state) {
+function renderActivityTable(summary, state, motion = {}) {
   const allRows = summary?.rows || [];
   const pageCount = Math.ceil(allRows.length / PAGE_SIZE);
   const page = Math.min(Math.max(state.page, 1), Math.max(pageCount, 1));
@@ -734,7 +821,7 @@ function renderActivityTable(summary, state) {
     : "";
 
   return `
-    <div class="aho-office-activity-layout${state.analysisOpen ? " is-analysis-open" : ""}">
+    <div class="aho-office-activity-layout${state.analysisOpen ? " is-analysis-open" : ""}${motion.analysisEntering ? " is-analysis-entering" : ""}">
       <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
         <header class="aho-office-panel__header">
           <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
@@ -760,7 +847,7 @@ function renderActivityTable(summary, state) {
               <tbody>
                 ${rows.map((row, index) => `
                   ${renderActivityRow(row, state, start + index + 1)}
-                  ${renderOfficeDetailsRow(row, state)}
+                  ${renderOfficeDetailsRow(row, state, motion)}
                 `).join("")}
               </tbody>
             ` : ""}
@@ -797,7 +884,7 @@ function renderAnalysisBars(items, tone) {
     <ul class="aho-office-analysis__bars aho-office-analysis__bars--${tone}">
       ${items.map((item) => `
         <li>
-          <span class="aho-office-analysis__bar-label" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
+          <span class="aho-office-analysis__bar-label">${escapeHtml(item.name)}</span>
           <span class="aho-office-analysis__bar-cell"><span class="aho-office-analysis__bar-track"><span class="aho-office-analysis__bar-fill" style="width:${Math.max(4, Math.round((Number(item.count) || 0) / max * 100))}%"></span></span></span>
           <strong>${NUMBER_FORMAT.format(Number(item.count) || 0)}</strong>
         </li>
@@ -994,7 +1081,7 @@ function hasDesktopDetailColumns() {
   return window.matchMedia("(min-width: 901px)").matches;
 }
 
-function renderOfficeDetailsRow(row, state) {
+function renderOfficeDetailsRow(row, state, motion = {}) {
   const expanded = state.expandedDate === row.dateKey;
   if (!expanded) {
     return `<tr class="aho-sla-details-row is-collapsed" aria-hidden="true"><td colspan="5"></td></tr>`;
@@ -1010,7 +1097,7 @@ function renderOfficeDetailsRow(row, state) {
   const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
 
   return `
-    <tr class="aho-sla-details-row is-expanded">
+    <tr class="aho-sla-details-row is-expanded${motion.detailEntering ? " is-entering" : ""}">
       <td colspan="5">
         <div class="aho-sla-details-clip">
           <div>
