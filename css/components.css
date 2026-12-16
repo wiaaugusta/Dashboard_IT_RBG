@@ -7460,6 +7460,27 @@
 .aho-office-activity-table {
   min-width: 560px;
   font-size: 12px;
+  table-layout: fixed;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(1) {
+  width: 10%;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(2) {
+  width: 24%;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(3) {
+  width: 24%;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(4) {
+  width: 22%;
+}
+
+.aho-office-activity-table > thead > tr > th:nth-child(5) {
+  width: 20%;
 }
 
 .aho-office-activity-table > thead > tr > th {
@@ -7485,12 +7506,19 @@
 
 .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach {
   padding-right: 112px;
-  background: linear-gradient(to right,
-    #edf4ff 0,
-    #edf4ff calc(100% - 104px),
-    #173EA8 calc(100% - 104px),
-    #173EA8 100%);
   white-space: nowrap;
+}
+
+.aho-office-activity-table > thead > tr > .aho-office-activity-table__ach::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 104px;
+  background: #173EA8;
+  clip-path: polygon(17% 0, 100% 0, 100% 100%, 17% 100%, 0 50%);
+  pointer-events: none;
 }
 
 .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach > span {
@@ -8397,11 +8425,10 @@
 @media (max-width: 640px) {
   .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach {
     padding-right: 96px;
-    background: linear-gradient(to right,
-      #edf4ff 0,
-      #edf4ff calc(100% - 90px),
-      #173EA8 calc(100% - 90px),
-      #173EA8 100%);
+  }
+
+  .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach::before {
+    width: 90px;
   }
 
   .aho-office-ribbon {
@@ -8446,6 +8473,11 @@
   .aho-office-activity-table {
     min-width: 0;
     width: 100%;
+    table-layout: auto;
+  }
+
+  .aho-office-activity-table > thead > tr > th:nth-child(n) {
+    width: auto;
   }
 
   .aho-office-activity-table thead {
@@ -8461,7 +8493,10 @@
     width: 108px;
     padding: 0;
     border: 0;
-    background: #173EA8;
+  }
+
+  .aho-office-activity-table thead th.aho-office-activity-table__ach::before {
+    width: 108px;
   }
 
   .aho-office-activity-table thead th.aho-office-activity-table__ach > span {

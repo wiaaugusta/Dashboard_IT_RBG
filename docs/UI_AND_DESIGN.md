@@ -255,12 +255,17 @@ aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
 Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Header kolom
 terakhir tabel ("Ach solving time") memuat tombol ribbon biru di dalam sel
 paling kanan, tingginya sama dengan tinggi header dan menempel di tepi kanan.
-Ribbon memakai banner datar berujung runcing di kiri, tepi kanan rata tanpa
-lengkungan/lipatan, berisi ikon `users` putih diikuti teks "Detail". Ruang
-ribbon disediakan lewat `padding-right` tetap pada `th`, sehingga kolom tidak
-bergeser. Area di belakang ribbon sampai tepi kanan sel memakai warna ujung kanan
-ribbon (`#173EA8`) supaya ribbon tampak menyambung dengan header, bukan berdiri
-sendiri di atas latar terang. Saat accordion detail dibuka ribbon tetap memakai
+Ribbon memakai banner berujung runcing di kiri dan tepi kanan rata tanpa
+lengkungan/lipatan, berisi ikon `users` putih diikuti teks "Detail". Ujung kiri
+dipertahankan berbentuk (bukan diratakan); strip di belakangnya mengikuti bentuk
+runcing tersebut lewat `clip-path`. Ruang ribbon disediakan lewat `padding-right`
+tetap pada `th`, sehingga kolom tidak bergeser. Area di belakang ribbon sampai
+tepi kanan sel memakai warna ujung kanan ribbon (`#173EA8`) supaya ribbon tampak
+menyambung dengan header, bukan berdiri sendiri di atas latar terang. Kolom
+aktivitas memakai lebar tetap persentase (`table-layout: fixed`) 10%/24%/24%/22%/20%
+sehingga Tanggal, Total problem, dan PIC Problem bergeser lebih ke kanan; nilai
+Ach solving time tetap memakai align data default, dengan jarak ke ribbon yang
+lebih rapat. Saat accordion detail dibuka ribbon tetap memakai
 ukuran penuh berisi ikon dan teks "Detail"; lebar kolom tidak berubah. Ribbon
 tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
 kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap

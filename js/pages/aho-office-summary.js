@@ -646,7 +646,7 @@ function renderRibbonButton(state) {
               <stop offset="100%" stop-color="#173EA8" />
             </linearGradient>
           </defs>
-          <path d="M14 0 L124 0 L124 40 L14 40 L0 20 Z" fill="url(#ahoRibbonBody)" />
+          <path d="M18 0 L124 0 L124 40 L18 40 L0 20 Z" fill="url(#ahoRibbonBody)" />
         </svg>
       </span>
       <span class="aho-office-ribbon__content">
