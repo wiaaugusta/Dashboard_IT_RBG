@@ -272,7 +272,8 @@ ukuran penuh berisi ikon dan teks "Detail"; lebar kolom tidak berubah. Ribbon
 tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
 kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap
 dirender dan kolom terakhir dikunci 108px dengan label disembunyikan agar ribbon
-ikut terlihat di kanan atas area tabel.
+ikut terlihat di kanan atas area tabel. Saat hover atau focus, teks dan ikon
+ribbon berubah kuning (`#facc15`).
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:
@@ -283,7 +284,12 @@ bawah kartu aktivitas; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
-kembali.
+kembali. Judul Ringkasan PIC memakai chip ikon tiga orang (`usersThree`) dengan
+background biru muda. Tabel PIC ditutup baris Total yang menjumlahkan WH, Office,
+dan Total Problem serta merata-rata SLA AHO dari lima PIC yang tampil. Top Unit
+dan Faktor Problem masing-masing berada dalam blok bergaris dengan header chip
+berwarna berbeda (teal dan amber); setiap baris memakai garis kolom sendiri dan
+label yang dibungkus penuh, bukan dipotong ellipsis.
 Sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga warna
 tetap stabil saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
 KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel

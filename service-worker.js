@@ -8,7 +8,7 @@
  * Cache hanya menjadi fallback jika network gagal.
  */
 
-const CACHE_NAME = "it-platform-shell-v153";
+const CACHE_NAME = "it-platform-shell-v154";
 
 const APP_SHELL_FILES = [
   "./index.html",

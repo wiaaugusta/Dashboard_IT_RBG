@@ -7591,6 +7591,16 @@
   filter: drop-shadow(0 2px 4px rgba(15, 40, 90, .32));
 }
 
+.aho-office-ribbon:hover .aho-office-ribbon__text,
+.aho-office-ribbon:focus-visible .aho-office-ribbon__text {
+  color: #facc15;
+}
+
+.aho-office-ribbon:hover .aho-office-ribbon__content .icon,
+.aho-office-ribbon:focus-visible .aho-office-ribbon__content .icon {
+  stroke: #facc15;
+}
+
 .aho-office-ribbon__shape {
   position: absolute;
   inset: 0;
@@ -7615,6 +7625,7 @@
 
 .aho-office-ribbon__icon {
   flex: none;
+  transition: stroke .16s ease;
 }
 
 .aho-office-ribbon__text {
@@ -7624,6 +7635,7 @@
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: none;
+  transition: color .16s ease;
 }
 
 .aho-office-activity-layout {
@@ -7714,12 +7726,36 @@
 .aho-office-analysis__title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   margin: 0 0 8px;
   color: #183966;
   font-family: var(--font-family-metric);
   font-size: 11px;
   font-weight: 750;
+}
+
+.aho-office-analysis__title-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border-radius: 7px;
+}
+
+.aho-office-analysis__title-icon--pic {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.aho-office-analysis__title-icon--unit {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.aho-office-analysis__title-icon--factor {
+  background: #fef3c7;
+  color: #b45309;
 }
 
 .aho-office-analysis__table {
@@ -7764,13 +7800,54 @@
   color: #183966;
 }
 
+.aho-office-analysis__table tfoot td {
+  background: #f1f5f9;
+  border-top: 1px solid #b8c6d9;
+  border-bottom: 0;
+  color: #183966;
+  font-weight: 750;
+}
+
 .aho-office-analysis__section {
-  margin-top: 14px;
+  margin-top: 12px;
+  border: 1px solid #d7e2f2;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.aho-office-analysis__section--unit {
+  border-color: #99f6e4;
+}
+
+.aho-office-analysis__section--factor {
+  border-color: #fde68a;
+}
+
+.aho-office-analysis__section-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-bottom: 1px solid #d7e2f2;
+}
+
+.aho-office-analysis__section--unit .aho-office-analysis__section-header {
+  background: #f0fdfa;
+  border-bottom-color: #99f6e4;
+}
+
+.aho-office-analysis__section--factor .aho-office-analysis__section-header {
+  background: #fffbeb;
+  border-bottom-color: #fde68a;
+}
+
+.aho-office-analysis__section-header .aho-office-analysis__title {
+  margin: 0;
 }
 
 .aho-office-analysis__bars {
   display: grid;
-  gap: 6px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -7778,20 +7855,35 @@
 
 .aho-office-analysis__bars li {
   display: grid;
-  grid-template-columns: minmax(0, 96px) 1fr 38px;
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 44px;
+  align-items: stretch;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.aho-office-analysis__bars li:last-child {
+  border-bottom: 0;
 }
 
 .aho-office-analysis__bar-label {
+  padding: 7px 8px;
+  border-right: 1px solid #e2e8f0;
   color: #374151;
   font-size: 10px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.aho-office-analysis__bar-cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 7px 8px;
+  border-right: 1px solid #e2e8f0;
 }
 
 .aho-office-analysis__bar-track {
+  width: 100%;
   height: 12px;
   border-radius: 6px;
   background: #e9eef6;
@@ -7802,7 +7894,7 @@
   display: block;
   height: 100%;
   border-radius: 6px;
-  background: linear-gradient(90deg, #60a5fa, #2563eb);
+  background: linear-gradient(90deg, #2dd4bf, #0f766e);
 }
 
 .aho-office-analysis__bars--orange .aho-office-analysis__bar-fill {
@@ -7810,6 +7902,10 @@
 }
 
 .aho-office-analysis__bars strong {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 7px 8px;
   color: #475569;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
@@ -8509,8 +8605,14 @@
   }
 
   .aho-office-analysis__bars li {
-    grid-template-columns: minmax(0, 78px) 1fr 34px;
-    gap: 6px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 38px;
+    gap: 0;
+  }
+
+  .aho-office-analysis__bar-label,
+  .aho-office-analysis__bar-cell,
+  .aho-office-analysis__bars strong {
+    padding: 6px 5px;
   }
 }
 

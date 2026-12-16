@@ -798,12 +798,28 @@ function renderAnalysisBars(items, tone) {
       ${items.map((item) => `
         <li>
           <span class="aho-office-analysis__bar-label" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
-          <span class="aho-office-analysis__bar-track"><span class="aho-office-analysis__bar-fill" style="width:${Math.max(4, Math.round((Number(item.count) || 0) / max * 100))}%"></span></span>
+          <span class="aho-office-analysis__bar-cell"><span class="aho-office-analysis__bar-track"><span class="aho-office-analysis__bar-fill" style="width:${Math.max(4, Math.round((Number(item.count) || 0) / max * 100))}%"></span></span></span>
           <strong>${NUMBER_FORMAT.format(Number(item.count) || 0)}</strong>
         </li>
       `).join("")}
     </ul>
   `;
+}
+
+function getAnalysisPicTotals(pics) {
+  const rows = Array.isArray(pics) ? pics : [];
+  const sum = (key) => rows.reduce((total, row) => total + (Number(row?.[key]) || 0), 0);
+  const durations = rows
+    .map((row) => Number(row?.achSolvingTime))
+    .filter((value) => Number.isFinite(value));
+  return {
+    warehouse: sum("warehouse"),
+    office: sum("office"),
+    total: sum("total"),
+    achSolvingTime: durations.length
+      ? durations.reduce((total, value) => total + value, 0) / durations.length
+      : null
+  };
 }
 
 function renderAnalysisPanel(state) {
@@ -827,8 +843,13 @@ function renderAnalysisPanel(state) {
     if (!data || data.year !== state.year || data.month !== state.month) {
       content = `<div class="aho-office-analysis__empty">Data analisis belum tersedia.</div>`;
     } else {
+      const pics = Array.isArray(data.pics) ? data.pics : [];
+      const totals = getAnalysisPicTotals(pics);
       content = `
-        <h3 class="aho-office-analysis__title">Ringkasan PIC</h3>
+        <h3 class="aho-office-analysis__title">
+          <span class="aho-office-analysis__title-icon aho-office-analysis__title-icon--pic" aria-hidden="true">${icon("usersThree", { size: 14, strokeWidth: 2 })}</span>
+          Ringkasan PIC
+        </h3>
         <table class="aho-office-analysis__table">
           <thead>
             <tr>
@@ -840,7 +861,7 @@ function renderAnalysisPanel(state) {
             </tr>
           </thead>
           <tbody>
-            ${data.pics.length ? data.pics.map((pic) => `
+            ${pics.length ? pics.map((pic) => `
               <tr>
                 <td data-label="PIC Problem">${escapeHtml(pic.name)}</td>
                 <td data-label="WH">${NUMBER_FORMAT.format(pic.warehouse)}</td>
@@ -852,13 +873,30 @@ function renderAnalysisPanel(state) {
               <tr><td colspan="5" class="aho-office-analysis__empty">Tidak ada PIC pada periode ini.</td></tr>
             `}
           </tbody>
+          ${pics.length ? `
+            <tfoot>
+              <tr class="aho-office-analysis__total-row">
+                <td data-label="Total">Total</td>
+                <td data-label="WH">${NUMBER_FORMAT.format(totals.warehouse)}</td>
+                <td data-label="Office">${NUMBER_FORMAT.format(totals.office)}</td>
+                <td data-label="Total Problem"><strong>${NUMBER_FORMAT.format(totals.total)}</strong></td>
+                <td data-label="SLA AHO">${totals.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(totals.achSolvingTime))}</td>
+              </tr>
+            </tfoot>
+          ` : ""}
         </table>
-        <section class="aho-office-analysis__section">
-          <h3 class="aho-office-analysis__title">${icon("bar-chart-2", { size: 15 })} Top Unit</h3>
+        <section class="aho-office-analysis__section aho-office-analysis__section--unit">
+          <div class="aho-office-analysis__section-header">
+            <span class="aho-office-analysis__title-icon aho-office-analysis__title-icon--unit" aria-hidden="true">${icon("layers", { size: 14, strokeWidth: 2 })}</span>
+            <h3 class="aho-office-analysis__title">Top Unit</h3>
+          </div>
           ${renderAnalysisBars(data.topSubModules, "blue")}
         </section>
-        <section class="aho-office-analysis__section">
-          <h3 class="aho-office-analysis__title">${icon("alert", { size: 15 })} Faktor Problem</h3>
+        <section class="aho-office-analysis__section aho-office-analysis__section--factor">
+          <div class="aho-office-analysis__section-header">
+            <span class="aho-office-analysis__title-icon aho-office-analysis__title-icon--factor" aria-hidden="true">${icon("alert", { size: 14, strokeWidth: 2 })}</span>
+            <h3 class="aho-office-analysis__title">Faktor Problem</h3>
+          </div>
           ${renderAnalysisBars(data.faktorProblems, "orange")}
         </section>
       `;
