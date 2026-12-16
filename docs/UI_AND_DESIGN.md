@@ -252,14 +252,18 @@ Teks Information pada sel Sub module tampil lewat tooltip kustom abu
 hitam bawaan browser.
 Header kolom tabel aktivitas memakai huruf kapital semua, ukuran teks tabel
 aktivitas satu piksel lebih besar (12px), dan kolom terakhirnya adalah
-Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Header kartu
-aktivitas memuat tombol ribbon biru pendek di tengah tinggi header, berisi ikon
-`users` putih diikuti teks "Detail". SVG lipatan mirror memakai panah kiri,
-ujung kanan melengkung dengan punggung terang, sisi bawah gelap, dan
-`feDropShadow` khusus lipatan sehingga efek over melewati tepi kanan kartu
-terlihat natural. Ribbon berada di luar area scroll horizontal sehingga tidak
-ikut bergeser, tidak terpotong, dan tidak menimpa kolom: label ACH SOLVING TIME
-tetap utuh dan kolom lain tidak digeser.
+Ach solving time (rata-rata `Sla Aho` per tanggal dari backend). Header kolom
+terakhir tabel ("Ach solving time") memuat tombol ribbon biru di dalam sel
+paling kanan, tingginya sama dengan tinggi header dan menempel di tepi kanan.
+Ribbon memakai banner datar berujung runcing di kiri, tepi kanan rata tanpa
+lengkungan/lipatan, berisi ikon `users` putih diikuti teks "Detail". Ruang
+ribbon disediakan lewat `padding-right` tetap pada `th`, sehingga kolom tidak
+bergeser. Saat accordion detail dibuka ribbon otomatis mengecil menjadi ikon
+saja (`is-compact`) agar label ACH SOLVING TIME tetap utuh dan lebar kolom tidak
+berubah. Ribbon tetap berada di dalam `thead` yang sticky, termasuk saat tabel
+dalam kondisi kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header
+tabel tetap dirender dan kolom terakhir dikunci 108px dengan label disembunyikan
+agar ribbon ikut terlihat di kanan atas area tabel.
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:

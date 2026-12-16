@@ -7467,10 +7467,6 @@
   text-transform: uppercase;
 }
 
-.aho-office-activity > .aho-office-panel__header {
-  position: relative;
-}
-
 .aho-office-activity__table-area {
   position: relative;
   min-width: 0;
@@ -7487,13 +7483,24 @@
   display: none;
 }
 
+.aho-office-activity-table > thead > tr > .aho-office-activity-table__ach {
+  padding-right: 112px;
+  white-space: nowrap;
+}
+
+.aho-office-activity-table > thead > tr > .aho-office-activity-table__ach > span {
+  display: inline-block;
+  vertical-align: middle;
+  line-height: 18px;
+}
+
 .aho-office-ribbon {
   position: absolute;
-  top: 50%;
-  right: -9px;
-  z-index: 20;
-  width: 124px;
-  height: 40px;
+  top: 0;
+  right: 8px;
+  bottom: 0;
+  z-index: 2;
+  width: 96px;
   padding: 0;
   border: 0;
   background: none;
@@ -7501,20 +7508,22 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transform: translateY(-50%);
-  filter: drop-shadow(0 2px 2px rgba(15, 40, 90, .18));
-  transition: transform .16s ease, filter .16s ease;
+  filter: drop-shadow(0 1px 2px rgba(15, 40, 90, .2));
+  transition: width .18s ease, filter .16s ease;
 }
 
 .aho-office-ribbon:hover,
 .aho-office-ribbon:focus-visible {
-  transform: translateY(calc(-50% - 1px));
-  filter: drop-shadow(0 5px 5px rgba(15, 40, 90, .32));
+  filter: drop-shadow(0 2px 4px rgba(15, 40, 90, .32));
+}
+
+.aho-office-ribbon.is-compact {
+  width: 40px;
 }
 
 .aho-office-ribbon__shape {
   position: absolute;
-  inset: -6px -4px;
+  inset: 0;
 }
 
 .aho-office-ribbon__svg {
@@ -7528,8 +7537,14 @@
   position: relative;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
-  transform: translateX(-7px);
+  width: 100%;
+  padding-left: 9px;
+}
+
+.aho-office-ribbon.is-compact .aho-office-ribbon__content {
+  padding-left: 0;
 }
 
 .aho-office-ribbon__icon {
@@ -7543,6 +7558,10 @@
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: none;
+}
+
+.aho-office-ribbon.is-compact .aho-office-ribbon__text {
+  display: none;
 }
 
 .aho-office-activity-layout {
@@ -8383,15 +8402,22 @@
 }
 
 @media (max-width: 640px) {
+  .aho-office-activity-table > thead > tr > .aho-office-activity-table__ach {
+    padding-right: 96px;
+  }
+
   .aho-office-ribbon {
-    width: 108px;
-    height: 38px;
-    right: -8px;
+    right: 6px;
+    width: 84px;
+  }
+
+  .aho-office-ribbon.is-compact {
+    width: 36px;
   }
 
   .aho-office-ribbon__content {
     gap: 4px;
-    transform: translateX(-6px);
+    padding-left: 7px;
   }
 
   .aho-office-ribbon__icon {
@@ -8419,6 +8445,36 @@
   .aho-office-analysis__bars li {
     grid-template-columns: minmax(0, 78px) 1fr 34px;
     gap: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .aho-office-activity-table {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .aho-office-activity-table thead {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+  }
+
+  .aho-office-activity-table thead th.aho-office-activity-table__ach {
+    position: sticky;
+    width: 108px;
+    padding: 0;
+    border: 0;
+  }
+
+  .aho-office-activity-table thead th.aho-office-activity-table__ach > span {
+    display: none;
+  }
+
+  .aho-office-activity-table thead th.aho-office-activity-table__ach .aho-office-ribbon {
+    right: 0;
   }
 }
 
