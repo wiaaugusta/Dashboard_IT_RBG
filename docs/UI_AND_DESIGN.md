@@ -285,8 +285,8 @@ Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolo
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
 kembali. Judul Ringkasan PIC memakai chip ikon tiga orang (`usersThree`) dengan
-background biru muda. Kolom Total Problem pada header, data, dan baris Total
-dipusatkan; latar header dan footer saling ditukar; kolom WH, Office, dan Total
+background biru muda. Kolom Office dan Total Problem pada header, data, dan baris
+Total dipusatkan; latar header dan footer saling ditukar; kolom WH, Office, dan Total
 Problem dilebarkan proporsional agar tidak menyisakan celah sebelum Solving Time.
 Tabel PIC ditutup baris Total yang menjumlahkan WH, Office, dan Total Problem
 serta merata-rata Solving Time dari lima PIC yang tampil. Top Unit dan Faktor
