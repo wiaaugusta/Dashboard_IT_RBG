@@ -7767,7 +7767,7 @@
 
 .aho-office-analysis__table th {
   padding: 7px 6px;
-  background: #eef1f4;
+  background: #f1f5f9;
   border-bottom: 1px solid #d8e0e9;
   color: #475569;
   font-size: 9px;
@@ -7801,44 +7801,44 @@
 }
 
 .aho-office-analysis__table tfoot td {
-  background: #f1f5f9;
+  background: #eef1f4;
   border-top: 1px solid #b8c6d9;
   border-bottom: 0;
   color: #183966;
   font-weight: 750;
 }
 
+.aho-office-analysis__table th:nth-child(4),
+.aho-office-analysis__table td:nth-child(4) {
+  text-align: center;
+}
+
 .aho-office-analysis__section {
-  margin-top: 12px;
-  border: 1px solid #d7e2f2;
-  border-radius: 8px;
-  background: #ffffff;
-  overflow: hidden;
+  margin-top: 10px;
+  border-top: 1px solid #d7e2f2;
 }
 
 .aho-office-analysis__section--unit {
-  border-color: #99f6e4;
+  border-top-color: #99f6e4;
 }
 
 .aho-office-analysis__section--factor {
-  border-color: #fde68a;
+  border-top-color: #fde68a;
 }
 
 .aho-office-analysis__section-header {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 9px;
+  padding: 5px 0;
   border-bottom: 1px solid #d7e2f2;
 }
 
 .aho-office-analysis__section--unit .aho-office-analysis__section-header {
-  background: #f0fdfa;
   border-bottom-color: #99f6e4;
 }
 
 .aho-office-analysis__section--factor .aho-office-analysis__section-header {
-  background: #fffbeb;
   border-bottom-color: #fde68a;
 }
 
@@ -7865,8 +7865,7 @@
 }
 
 .aho-office-analysis__bar-label {
-  padding: 7px 8px;
-  border-right: 1px solid #e2e8f0;
+  padding: 5px 8px;
   color: #374151;
   font-size: 10px;
   line-height: 1.3;
@@ -7878,8 +7877,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 7px 8px;
-  border-right: 1px solid #e2e8f0;
+  padding: 5px 8px;
 }
 
 .aho-office-analysis__bar-track {
@@ -7905,7 +7903,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 7px 8px;
+  padding: 5px 8px;
   color: #475569;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
@@ -8612,7 +8610,7 @@
   .aho-office-analysis__bar-label,
   .aho-office-analysis__bar-cell,
   .aho-office-analysis__bars strong {
-    padding: 6px 5px;
+    padding: 5px 5px;
   }
 }
 

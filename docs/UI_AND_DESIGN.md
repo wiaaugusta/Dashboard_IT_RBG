@@ -277,7 +277,7 @@ ribbon berubah kuning (`#facc15`).
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:
-tabel PIC 5 teratas (WH, Office, Total Problem, SLA AHO) dari data IT Helpdesk
+tabel PIC 5 teratas (WH, Office, Total Problem, Solving Time) dari data IT Helpdesk
 Branch, bar Top Unit dan Faktor Problem 5 teratas dari seluruh baris bulan
 terpilih, semuanya dihitung backend. Di ≤900px kartu analisis ditumpuk di
 bawah kartu aktivitas; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
@@ -285,11 +285,14 @@ Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolo
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
 kembali. Judul Ringkasan PIC memakai chip ikon tiga orang (`usersThree`) dengan
-background biru muda. Tabel PIC ditutup baris Total yang menjumlahkan WH, Office,
-dan Total Problem serta merata-rata SLA AHO dari lima PIC yang tampil. Top Unit
-dan Faktor Problem masing-masing berada dalam blok bergaris dengan header chip
-berwarna berbeda (teal dan amber); setiap baris memakai garis kolom sendiri dan
-label yang dibungkus penuh, bukan dipotong ellipsis.
+background biru muda. Kolom Total Problem pada header, data, dan baris Total
+dipusatkan; latar header dan footer saling ditukar. Tabel PIC ditutup baris Total
+yang menjumlahkan WH, Office, dan Total Problem serta merata-rata Solving Time
+dari lima PIC yang tampil. Top Unit dan Faktor Problem tidak dibuat sebagai kotak:
+hanya garis horizontal di atas tiap blok, di bawah header, dan antar-baris, tanpa
+garis vertikal. Header chip tetap berwarna berbeda (teal dan amber); label
+dibungkus penuh, bukan dipotong ellipsis, dan font tidak dikecilkan saat tinggi
+header serta baris dirapikan sedikit lewat padding vertikal.
 Sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga warna
 tetap stabil saat baris tanggal berstatus `is-selected`. Gunakan ikon Lucide lokal dan skeleton yang mengikuti struktur
 KPI/tabel saat data dimuat. Layout harus tetap terbaca pada layar kecil, termasuk tabel

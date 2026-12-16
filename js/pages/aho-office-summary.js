@@ -857,7 +857,7 @@ function renderAnalysisPanel(state) {
               <th scope="col">WH</th>
               <th scope="col">Office</th>
               <th scope="col">Total Problem</th>
-              <th scope="col">SLA AHO</th>
+              <th scope="col">Solving Time</th>
             </tr>
           </thead>
           <tbody>
@@ -867,7 +867,7 @@ function renderAnalysisPanel(state) {
                 <td data-label="WH">${NUMBER_FORMAT.format(pic.warehouse)}</td>
                 <td data-label="Office">${NUMBER_FORMAT.format(pic.office)}</td>
                 <td data-label="Total Problem"><strong>${NUMBER_FORMAT.format(pic.total)}</strong></td>
-                <td data-label="SLA AHO">${pic.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(pic.achSolvingTime))}</td>
+                <td data-label="Solving Time">${pic.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(pic.achSolvingTime))}</td>
               </tr>
             `).join("") : `
               <tr><td colspan="5" class="aho-office-analysis__empty">Tidak ada PIC pada periode ini.</td></tr>
@@ -880,7 +880,7 @@ function renderAnalysisPanel(state) {
                 <td data-label="WH">${NUMBER_FORMAT.format(totals.warehouse)}</td>
                 <td data-label="Office">${NUMBER_FORMAT.format(totals.office)}</td>
                 <td data-label="Total Problem"><strong>${NUMBER_FORMAT.format(totals.total)}</strong></td>
-                <td data-label="SLA AHO">${totals.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(totals.achSolvingTime))}</td>
+                <td data-label="Solving Time">${totals.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(totals.achSolvingTime))}</td>
               </tr>
             </tfoot>
           ` : ""}
