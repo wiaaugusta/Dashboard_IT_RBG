@@ -223,9 +223,10 @@ periode yang benar-benar ditemukan pada data backend; bulan saat ini tetap menja
 pilihan awal dan menampilkan kondisi kosong bila belum tersedia. Satu klik memilih
 satu bulan; klik-tahan lalu geser memilih rentang bulan, termasuk seluruh bulan
 yang tersedia, tanpa tombol "Pilih semua". Satu bulan menampilkan tabel per
-tanggal + accordion detail. Lebih dari satu bulan mengubah kolom pertama menjadi
+tanggal + accordion detail. Lebih dari satu bulan mengubah kolom kedua menjadi
 "Bulan", menampilkan baris `Jan 2026`, `Feb 2026`, dst. yang tidak dapat diklik,
-sementara KPI memakai agregat seluruh bulan terpilih. Tabel dibatasi 15 baris per
+serta menambahkan kolom "Total eskalasi" setelah "Total problem"; nilai KPI tetap
+memakai agregat seluruh bulan terpilih. Tabel dibatasi 15 baris per
 halaman dengan navigasi pagination dan informasi rentang baris; memilih bulan
 atau tahun lain mengembalikan tampilan ke halaman pertama. Tabel tidak menumpuk
 semua hari dalam satu daftar panjang.
@@ -238,8 +239,9 @@ detail sehingga footer bergeser turun dan 10 baris detail terlihat tanpa scroll
 internal, sementara detail lebih dari 10 baris digulir di dalam wrap detail.
 Header tabel detail sticky hanya di dalam wrap dan tidak menutupi header tabel
 utama. Tanggal yang memiliki problem `IT Call Center` menampilkan ikon
-`trending-up` ungu `#635bdf` di samping tanggal, dan baris detail eskalasi
-berlatar ungu `#ede9fe`. Tabel detail memakai lebar 98% panel dan rata tengah
+`trending-up` ungu `#635bdf` di samping tanggal; pada mode bulanan ikon yang sama
+diletakkan dalam satu baris fleks tepat di kanan label bulan, bukan turun ke bawah.
+Baris detail eskalasi berlatar ungu `#ede9fe`. Tabel detail memakai lebar 98% panel dan rata tengah
 termasuk latarnya (wrap dan header "Detail problem" ikut 98%; lantai
 `min-width` 680px; 100% pada layar kecil) dengan font data 11px. Latar sel
 memakai `#eef1f4` yang sama dengan panel detail Inventory Device di Manage PC.
@@ -269,10 +271,12 @@ tepi kanan sel memakai warna ujung kanan ribbon (`#173EA8`) supaya ribbon tampak
 menyambung dengan header, bukan berdiri sendiri di atas latar terang. Kolom
 aktivitas memakai lebar tetap persentase (`table-layout: fixed`) 8%/22%/22%/20%/28%;
 nomor urut tetap rata kiri, kolom lain bergeser sedikit ke kiri, dan sisa porsi
-diberikan ke kolom Ach solving time agar ribbon tidak menimpa label. Area tabel
-adalah container inline-size: saat menyempit (mis. saat ribbon membuka kartu
-analisis), kolom Ach naik ke 32% lalu 38% dan label dipotong dengan ellipsis
-sebelum mencapai ribbon. Saat accordion detail dibuka ribbon tetap memakai
+diberikan ke kolom Ach solving time agar ribbon tidak menimpa label. Mode bulanan
+memakai enam kolom 7%/21%/13%/13%/16%/30% (No, Bulan, Total problem, Total
+eskalasi, PIC Problem, Ach solving time). Area tabel adalah container inline-size:
+saat menyempit (mis. saat ribbon membuka kartu analisis), kolom Ach naik ke 32%
+lalu 38% di mode harian, atau 35% lalu 40% di mode bulanan, dan label dipotong
+dengan ellipsis sebelum mencapai ribbon. Saat accordion detail dibuka ribbon tetap memakai
 ukuran penuh berisi ikon dan teks "Detail"; lebar kolom tidak berubah. Ribbon
 tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
 kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap

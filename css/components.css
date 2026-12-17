@@ -7514,6 +7514,78 @@
   }
 }
 
+.aho-office-activity-table--monthly {
+  min-width: 620px;
+}
+
+.aho-office-activity-table--monthly > thead > tr > th:nth-child(1) {
+  width: 7%;
+}
+
+.aho-office-activity-table--monthly > thead > tr > th:nth-child(2) {
+  width: 21%;
+}
+
+.aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
+  width: 13%;
+}
+
+.aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
+  width: 13%;
+}
+
+.aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
+  width: 16%;
+}
+
+.aho-office-activity-table--monthly > thead > tr > th:nth-child(6) {
+  width: 30%;
+}
+
+@container (max-width: 900px) {
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(2) {
+    width: 20%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
+    width: 12%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
+    width: 12%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
+    width: 14%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(6) {
+    width: 35%;
+  }
+}
+
+@container (max-width: 740px) {
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(2) {
+    width: 18%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
+    width: 11%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
+    width: 11%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
+    width: 13%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(6) {
+    width: 40%;
+  }
+}
+
 .aho-office-activity-table > thead > tr > th {
   font-size: 11px;
   text-transform: uppercase;
@@ -7990,6 +8062,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.aho-office-month-name {
+  white-space: nowrap;
 }
 
 .aho-office-activity-table .aho-sla-date-toggle {

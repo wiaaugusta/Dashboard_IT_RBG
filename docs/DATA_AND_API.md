@@ -1674,8 +1674,11 @@ cache server dan membaca ulang sheet.
   Inputan. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
   `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
-- `getSlaAhoOfficeAnalysis` menerima `year` dan `months` (array; `month` tetap
-  diterima untuk kompatibilitas) serta mengembalikan `sla-aho-office-analysis-v1`:
+- `getSlaAhoOfficeAnalysis` menerima `year` dan `months` (array) serta mengembalikan
+  `sla-aho-office-analysis-v1`. Frontend selalu mengirim `months`; bila tepat satu
+  bulan dipilih, frontend juga mengirim `month` berisi bulan tersebut agar
+  kompatibel dengan backend lama yang belum menerima `months`. Backend terbaru
+  memakai `months` bila tersedia dan memakai `month` sebagai fallback:
   `months`, `pics` (5 PIC teratas dengan `warehouse`, `office`, `total`,
   `achSolvingTime` dari baris `Security Level` IT Helpdesk Branch),
   `topSubModules` dan `faktorProblems` (masing-masing 5 teratas). Seluruh baris
@@ -1684,7 +1687,9 @@ cache server dan membaca ulang sheet.
   `role|NIK` + tahun + daftar bulan.
 - Ringkasan per bulan juga membawa `activePics` (jumlah PIC unik) dan
   `achSolvingTime` (rata-rata menit `Sla Aho`) untuk dipakai saat tabel beralih
-  ke mode per bulan.
+  ke mode per bulan. Baris bulanan memakai `totalEscalations` dari ringkasan
+  bulan yang bersangkutan untuk kolom Total eskalasi, ditempatkan setelah Total
+  problem; ikon `trending-up` tetap ditampilkan sejajar di kanan label bulan.
 - Tabel aktivitas menampilkan nomor urut dan merangkum problem, PIC Problem,
   serta Ach solving time (rata-rata `Sla Aho` per tanggal) per tanggal
   `Problem Time`; header kolom memakai huruf kapital semua dan ukuran teks tabel

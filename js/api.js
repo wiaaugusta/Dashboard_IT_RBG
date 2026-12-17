@@ -330,9 +330,11 @@ export async function loadSlaAhoOfficeDetails(options = {}) {
 }
 
 export async function loadSlaAhoOfficeAnalysis(options = {}) {
+  const months = Array.isArray(options.months) ? options.months : [];
   return apiRequest("getSlaAhoOfficeAnalysis", {
     year: options.year,
-    months: Array.isArray(options.months) ? options.months : [],
+    months,
+    month: months.length === 1 ? months[0] : options.month,
     refresh: options.refresh ? true : undefined
   }, options);
 }

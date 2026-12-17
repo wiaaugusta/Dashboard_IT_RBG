@@ -824,13 +824,14 @@ function renderAchHeader(state) {
 
 function renderActivitySkeleton(state) {
   const monthlyMode = getSelectedMonths(state).length > 1;
+  const skeletonWidths = monthlyMode
+    ? [60, 54, 32, 28, 28, 34]
+    : [60, 54, 32, 28, 34];
   const skeletonRows = Array.from({ length: 7 }, (_, index) => `
     <tr class="aho-office-table__skeleton-row">
-      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:60%"></span></td>
-      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${54 + (index % 3) * 9}%"></span></td>
-      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${32 + (index % 2) * 12}%"></span></td>
-      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${28 + (index % 3) * 8}%"></span></td>
-      <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${34 + (index % 3) * 7}%"></span></td>
+      ${skeletonWidths.map((width, column) => `
+        <td><span class="skeleton aho-office-table__skeleton-bar" style="width:${column > 1 ? width + (index % 3) * 8 : width}%"></span></td>
+      `).join("")}
     </tr>
   `).join("");
 
@@ -846,12 +847,13 @@ function renderActivitySkeleton(state) {
       </header>
       <div class="aho-office-activity__table-area">
         <div class="aho-office-table-scroll">
-          <table class="aho-office-table aho-office-activity-table">
+          <table class="aho-office-table aho-office-activity-table${monthlyMode ? " aho-office-activity-table--monthly" : ""}">
             <thead>
               <tr>
                 <th scope="col">No</th>
                 <th scope="col">${monthlyMode ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
+                ${monthlyMode ? `<th scope="col">Total eskalasi</th>` : ""}
                 <th scope="col">PIC Problem</th>
                 ${renderAchHeader(state)}
               </tr>
@@ -889,12 +891,13 @@ function renderActivityTable(summary, state, motion = {}) {
 
       <div class="aho-office-activity__table-area">
         <div class="aho-office-table-scroll">
-          <table class="aho-office-table aho-office-activity-table aho-sla-table">
+          <table class="aho-office-table aho-office-activity-table${monthlyMode ? " aho-office-activity-table--monthly" : ""} aho-sla-table">
             <thead>
               <tr>
                 <th scope="col">No</th>
                 <th scope="col">${monthlyMode ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
+                ${monthlyMode ? `<th scope="col">Total eskalasi</th>` : ""}
                 <th scope="col">PIC Problem</th>
                 ${renderAchHeader(state)}
               </tr>
@@ -1117,10 +1120,13 @@ function renderActivityRow(row, state, number) {
       <tr>
         <td data-label="No" class="aho-office-activity-table__number">${number}</td>
         <td data-label="Bulan">
-          <span class="aho-office-month-label">${escapeHtml(monthLabel)}</span>
-          ${Number(row.totalEscalations) > 0 ? icon("trending-up", { size: 15, strokeWidth: 1.9, className: "aho-office-escalation-icon" }) : ""}
+          <span class="aho-office-month-label">
+            <span class="aho-office-month-name">${escapeHtml(monthLabel)}</span>
+            ${Number(row.totalEscalations) > 0 ? icon("trending-up", { size: 15, strokeWidth: 1.9, className: "aho-office-escalation-icon" }) : ""}
+          </span>
         </td>
         <td data-label="Total problem"><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
+        <td data-label="Total eskalasi"><span class="aho-office-count">${NUMBER_FORMAT.format(row.totalEscalations)}</span></td>
         <td data-label="PIC Problem">${NUMBER_FORMAT.format(row.activePics)}</td>
         <td data-label="Ach solving time">${row.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(row.achSolvingTime))}</td>
       </tr>

@@ -208,9 +208,11 @@ export async function loadAhoOfficeAnalysisCached(session, query, options = {}) 
   }
   if (!options.forceRefresh && ANALYSIS_REQUESTS.has(key)) return ANALYSIS_REQUESTS.get(key);
 
+  const months = Array.isArray(query.months) ? query.months : [];
   const request = loadSlaAhoOfficeAnalysis({
     year: query.year,
-    months: Array.isArray(query.months) ? query.months : [],
+    months,
+    month: months.length === 1 ? months[0] : undefined,
     refresh: options.forceRefresh ? true : undefined,
     sessionToken: session.sessionToken
   })
