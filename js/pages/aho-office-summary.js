@@ -55,7 +55,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   const now = new Date();
   const state = {
     year: now.getFullYear(),
-    month: now.getMonth() + 1,
+    months: new Set([now.getMonth() + 1]),
     page: 1,
     expandedDate: "",
     summaryData: null,
@@ -219,9 +219,45 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.detailRefreshError = "";
   };
 
+  let monthDrag = null;
+  let monthPointerHandled = false;
+  let lastMonthAnchor = getSelectedMonths(state)[0] || new Date().getMonth() + 1;
+
+  const paintMonthSelection = (months) => {
+    const selected = new Set(months);
+    page.querySelectorAll("[data-aho-office-month]").forEach((button) => {
+      const value = Number(button.getAttribute("data-aho-office-month"));
+      const isSelected = selected.has(value);
+      button.classList.toggle("is-selected", isSelected);
+      button.setAttribute("aria-pressed", String(isSelected));
+    });
+    const label = page.querySelector("[data-aho-office-month-selection]");
+    if (label) label.textContent = officePeriodLabel(state, months);
+  };
+
+  const monthRange = (start, end) => {
+    const available = availableOfficeMonths(state);
+    if (!available.includes(start) || !available.includes(end)) return [start].filter((month) => available.includes(month));
+    const from = Math.min(start, end);
+    const to = Math.max(start, end);
+    return available.filter((month) => month >= from && month <= to);
+  };
+
+  const commitMonthSelection = (months) => {
+    const selected = months.length ? months : getSelectedMonths(state);
+    state.months = new Set(selected);
+    state.page = 1;
+    resetActivityScroll = true;
+    clearExpandedDate();
+    state.analysisData = null;
+    render();
+    if (state.analysisOpen) loadAnalysis();
+    page.querySelector("[data-aho-office-period-toggle]")?.focus();
+  };
+
   const getDetailQuery = (dateKey = state.expandedDate) => ({
     year: state.year,
-    month: state.month,
+    month: getSelectedMonths(state)[0],
     dateKey,
     page: 1,
     limit: DETAIL_LIMIT
@@ -230,7 +266,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   const loadDetails = async (forceRefresh = false) => {
     if (!state.expandedDate) return;
     const query = getDetailQuery();
-    const requestKey = `${query.year}|${query.month}|${query.dateKey}`;
+    const requestKey = `${query.year}|${getSelectedMonths(state).join(",")}|${query.dateKey}`;
     const hasExistingData = Boolean(
       state.detailData && state.detailData.dateKey === query.dateKey
     );
@@ -243,14 +279,14 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     try {
       const result = await loadAhoOfficeDetailsCached(session, query, { forceRefresh });
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      if (`${state.year}|${state.month}|${state.expandedDate}` !== requestKey) return;
+      if (`${state.year}|${getSelectedMonths(state).join(",")}|${state.expandedDate}` !== requestKey) return;
       if (!result?.success) {
         throw new Error(result?.message || "Detail AHO Office gagal dimuat.");
       }
       state.detailData = result.data;
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      if (`${state.year}|${state.month}|${state.expandedDate}` !== requestKey) return;
+      if (`${state.year}|${getSelectedMonths(state).join(",")}|${state.expandedDate}` !== requestKey) return;
       const message = error.message || "Detail AHO Office gagal dimuat.";
       if (hasExistingData) state.detailRefreshError = message;
       else state.detailError = message;
@@ -259,7 +295,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       if (
         getSession()?.sessionToken === session.sessionToken &&
         container.contains(page) &&
-        `${state.year}|${state.month}|${state.expandedDate}` === requestKey
+        `${state.year}|${getSelectedMonths(state).join(",")}|${state.expandedDate}` === requestKey
       ) {
         state.detailLoading = false;
         state.detailRefreshing = false;
@@ -269,12 +305,12 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
   };
 
-  const getAnalysisQuery = () => ({ year: state.year, month: state.month });
+  const getAnalysisQuery = () => ({ year: state.year, months: getSelectedMonths(state) });
 
   const loadAnalysis = async (forceRefresh = false) => {
     if (!state.analysisOpen) return;
     const query = getAnalysisQuery();
-    const requestKey = `${query.year}|${query.month}`;
+    const requestKey = `${query.year}|${query.months.join(",")}`;
     state.analysisLoading = true;
     state.analysisError = "";
     render();
@@ -282,19 +318,19 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     try {
       const result = await loadAhoOfficeAnalysisCached(session, query, { forceRefresh });
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      if (`${state.year}|${state.month}` !== requestKey) return;
+      if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
       if (!result?.success) throw new Error(result?.message || "Analisis AHO Office gagal dimuat.");
       state.analysisData = result.data;
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      if (`${state.year}|${state.month}` !== requestKey) return;
+      if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
       state.analysisError = error.message || "Analisis AHO Office gagal dimuat.";
       console.error("[aho-office-summary.js] Analisis AHO Office gagal dimuat:", error);
     } finally {
       if (
         getSession()?.sessionToken === session.sessionToken &&
         container.contains(page) &&
-        `${state.year}|${state.month}` === requestKey
+        `${state.year}|${getSelectedMonths(state).join(",")}` === requestKey
       ) {
         state.analysisLoading = false;
         render();
@@ -328,8 +364,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       return;
     }
 
+    const months = getSelectedMonths(state);
     const cached = getAhoOfficeAnalysisCache(session, getAnalysisQuery());
-    const matches = cached && cached.year === state.year && cached.month === state.month;
+    const matches = cached && cached.year === state.year &&
+      (Array.isArray(cached.months) ? sameOfficeMonths(cached.months, months) : cached.month === months[0]);
     state.analysisOpen = true;
     state.analysisData = matches ? cached : null;
     state.analysisLoading = !matches;
@@ -430,10 +468,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.page = 1;
     const monthsForYear = state.periods
       .filter((period) => period.year === state.year)
-      .map((period) => period.month);
-    if (!monthsForYear.includes(state.month) && monthsForYear.length) {
-      state.month = monthsForYear[monthsForYear.length - 1];
-    }
+      .map((period) => period.month)
+      .sort((a, b) => a - b);
+    const retained = getSelectedMonths(state).filter((month) => monthsForYear.includes(month));
+    state.months = new Set(retained.length ? retained : monthsForYear.slice(-1));
     resetActivityScroll = true;
     clearExpandedDate();
     state.analysisData = null;
@@ -461,15 +499,11 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
 
     if (monthButton && !monthButton.disabled) {
-      state.month = Number(monthButton.getAttribute("data-aho-office-month"));
-      state.page = 1;
-    resetActivityScroll = true;
-    clearExpandedDate();
-    state.analysisData = null;
-    closePeriod();
-    render();
-    if (state.analysisOpen) loadAnalysis();
-    page.querySelector("[data-aho-office-period-toggle]")?.focus();
+      if (monthPointerHandled) return;
+      const month = Number(monthButton.getAttribute("data-aho-office-month"));
+      const months = event.shiftKey ? monthRange(lastMonthAnchor, month) : [month];
+      lastMonthAnchor = month;
+      commitMonthSelection(months);
       return;
     }
 
@@ -504,6 +538,49 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
   });
 
+  const onMonthPointerMove = (event) => {
+    if (!monthDrag) return;
+    const fromTarget = event.target instanceof Element
+      ? event.target.closest("[data-aho-office-month]")
+      : null;
+    const fromPoint = typeof document.elementFromPoint === "function"
+      ? document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-aho-office-month]")
+      : null;
+    const button = fromTarget || fromPoint;
+    if (!button || button.disabled) return;
+    const month = Number(button.getAttribute("data-aho-office-month"));
+    if (!availableOfficeMonths(state).includes(month)) return;
+    monthDrag.months = monthRange(monthDrag.start, month);
+    paintMonthSelection(monthDrag.months);
+  };
+
+  page.addEventListener("pointerdown", (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest("[data-aho-office-month]")
+      : null;
+    if (!button || button.disabled) return;
+    const month = Number(button.getAttribute("data-aho-office-month"));
+    monthDrag = { start: month, months: [month] };
+    lastMonthAnchor = month;
+    paintMonthSelection(monthDrag.months);
+    event.preventDefault();
+  });
+
+  document.addEventListener("pointermove", onMonthPointerMove);
+  document.addEventListener("pointerover", onMonthPointerMove);
+
+  const finishMonthDrag = () => {
+    if (!monthDrag) return;
+    const months = monthDrag.months;
+    monthDrag = null;
+    monthPointerHandled = true;
+    window.setTimeout(() => { monthPointerHandled = false; }, 0);
+    commitMonthSelection(months);
+  };
+
+  document.addEventListener("pointerup", finishMonthDrag);
+  document.addEventListener("pointercancel", finishMonthDrag);
+
   page.addEventListener("keydown", (event) => {
     if (event.key !== "Escape" || !state.periodOpen) return;
     closePeriod();
@@ -523,7 +600,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 function renderDashboard(state, motion = {}) {
   const summary = state.loading || state.error
     ? null
-    : getSelectedSummary(state);
+    : getViewSummary(state);
   const availableYears = Array.from(new Set([state.year, ...state.periods.map((period) => period.year)]))
     .sort((a, b) => a - b);
   const availableMonths = new Set(
@@ -573,7 +650,7 @@ function renderDashboard(state, motion = {}) {
 function renderPeriodPicker(state, availableYears, availableMonths) {
   const label = state.loading
     ? "Memuat periode..."
-    : `${formatAhoOfficeMonth(state.month)} ${state.year}`;
+    : officePeriodLabel(state);
 
   return `
     <div class="aho-office-period" data-aho-office-period>
@@ -604,7 +681,7 @@ function renderPeriodPicker(state, availableYears, availableMonths) {
         <div class="aho-office-period__panel-heading">
           <div>
             <h2>Pilih periode</h2>
-            <p>Data tersedia dari Master AHO Office.</p>
+            <p>Klik untuk satu bulan, atau tahan dan geser untuk rentang bulan.</p>
           </div>
           <label class="aho-office-period__year">
             <span>Tahun</span>
@@ -617,7 +694,7 @@ function renderPeriodPicker(state, availableYears, availableMonths) {
         </div>
         <div class="aho-office-months" role="group" aria-label="Pilih bulan">
           ${MONTHS.map((month) => {
-            const selected = month.value === state.month;
+            const selected = state.months.has(month.value);
             const available = availableMonths.has(month.value);
             return `
               <button
@@ -630,7 +707,7 @@ function renderPeriodPicker(state, availableYears, availableMonths) {
             `;
           }).join("")}
         </div>
-        <p class="aho-office-period__selection" aria-live="polite">
+        <p class="aho-office-period__selection" data-aho-office-month-selection aria-live="polite">
           ${escapeHtml(label)}
         </p>
       </div>
@@ -746,6 +823,7 @@ function renderAchHeader(state) {
 }
 
 function renderActivitySkeleton(state) {
+  const monthlyMode = getSelectedMonths(state).length > 1;
   const skeletonRows = Array.from({ length: 7 }, (_, index) => `
     <tr class="aho-office-table__skeleton-row">
       <td><span class="skeleton aho-office-table__skeleton-bar" style="width:60%"></span></td>
@@ -762,8 +840,8 @@ function renderActivitySkeleton(state) {
       <header class="aho-office-panel__header">
         <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
         <div>
-          <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
-          <p>Memuat ${formatAhoOfficeMonth(state.month)} ${state.year} dari Master AHO Office...</p>
+          <h2 id="ahoOfficeActivityTitle">Aktivitas problem per ${monthlyMode ? "bulan" : "tanggal"}</h2>
+          <p>Memuat ${escapeHtml(officePeriodLabel(state))} dari Master AHO Office...</p>
         </div>
       </header>
       <div class="aho-office-activity__table-area">
@@ -772,7 +850,7 @@ function renderActivitySkeleton(state) {
             <thead>
               <tr>
                 <th scope="col">No</th>
-                <th scope="col">Tanggal</th>
+                <th scope="col">${monthlyMode ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">PIC Problem</th>
                 ${renderAchHeader(state)}
@@ -789,12 +867,13 @@ function renderActivitySkeleton(state) {
 
 function renderActivityTable(summary, state, motion = {}) {
   const allRows = summary?.rows || [];
+  const monthlyMode = getSelectedMonths(state).length > 1;
   const pageCount = Math.ceil(allRows.length / PAGE_SIZE);
   const page = Math.min(Math.max(state.page, 1), Math.max(pageCount, 1));
   const start = (page - 1) * PAGE_SIZE;
   const rows = allRows.slice(start, start + PAGE_SIZE);
   const rangeLabel = allRows.length
-    ? `Menampilkan ${start + 1}–${Math.min(start + PAGE_SIZE, allRows.length)} dari ${allRows.length} tanggal`
+    ? `Menampilkan ${start + 1}–${Math.min(start + PAGE_SIZE, allRows.length)} dari ${allRows.length} ${monthlyMode ? "bulan" : "tanggal"}`
     : "";
 
   return `
@@ -803,8 +882,8 @@ function renderActivityTable(summary, state, motion = {}) {
         <header class="aho-office-panel__header">
           <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
         <div>
-          <h2 id="ahoOfficeActivityTitle">Aktivitas problem per tanggal</h2>
-          <p>${formatAhoOfficeMonth(state.month)} ${state.year} · ${NUMBER_FORMAT.format(summary?.totalProblems || 0)} problem</p>
+          <h2 id="ahoOfficeActivityTitle">Aktivitas problem per ${monthlyMode ? "bulan" : "tanggal"}</h2>
+          <p>${escapeHtml(officePeriodLabel(state))} · ${NUMBER_FORMAT.format(summary?.totalProblems || 0)} problem</p>
         </div>
       </header>
 
@@ -814,7 +893,7 @@ function renderActivityTable(summary, state, motion = {}) {
             <thead>
               <tr>
                 <th scope="col">No</th>
-                <th scope="col">Tanggal</th>
+                <th scope="col">${monthlyMode ? "Bulan" : "Tanggal"}</th>
                 <th scope="col">Total problem</th>
                 <th scope="col">PIC Problem</th>
                 ${renderAchHeader(state)}
@@ -824,7 +903,7 @@ function renderActivityTable(summary, state, motion = {}) {
               <tbody>
                 ${rows.map((row, index) => `
                   ${renderActivityRow(row, state, start + index + 1)}
-                  ${renderOfficeDetailsRow(row, state, motion)}
+                  ${monthlyMode ? "" : renderOfficeDetailsRow(row, state, motion)}
                 `).join("")}
               </tbody>
             ` : ""}
@@ -888,7 +967,7 @@ function getAnalysisPicTotals(pics) {
 
 function renderAnalysisPanel(state) {
   if (!state.analysisOpen) return "";
-  const period = `${formatAhoOfficeMonth(state.month)} ${state.year}`;
+  const period = officeAnalysisPeriodLabel(state);
   let content;
   if (state.analysisLoading) {
     content = `
@@ -904,7 +983,12 @@ function renderAnalysisPanel(state) {
       </div>`;
   } else {
     const data = state.analysisData;
-    if (!data || data.year !== state.year || data.month !== state.month) {
+    const months = getSelectedMonths(state);
+    const dataMatches = data && data.year === state.year &&
+      (Array.isArray(data.months)
+        ? sameOfficeMonths(data.months, months)
+        : data.month === months[0]);
+    if (!dataMatches) {
       content = `<div class="aho-office-analysis__empty">Data analisis belum tersedia.</div>`;
     } else {
       const pics = Array.isArray(data.pics) ? data.pics : [];
@@ -1027,6 +1111,22 @@ function renderPagination(currentPage, pageCount) {
 }
 
 function renderActivityRow(row, state, number) {
+  if (row.month != null) {
+    const monthLabel = `${formatAhoOfficeMonth(row.month)} ${state.year}`;
+    return `
+      <tr>
+        <td data-label="No" class="aho-office-activity-table__number">${number}</td>
+        <td data-label="Bulan">
+          <span class="aho-office-month-label">${escapeHtml(monthLabel)}</span>
+          ${Number(row.totalEscalations) > 0 ? icon("trending-up", { size: 15, strokeWidth: 1.9, className: "aho-office-escalation-icon" }) : ""}
+        </td>
+        <td data-label="Total problem"><strong class="aho-office-count">${NUMBER_FORMAT.format(row.totalProblems)}</strong></td>
+        <td data-label="PIC Problem">${NUMBER_FORMAT.format(row.activePics)}</td>
+        <td data-label="Ach solving time">${row.achSolvingTime == null ? "—" : escapeHtml(formatAhoSlaDuration(row.achSolvingTime))}</td>
+      </tr>
+    `;
+  }
+
   const expanded = state.expandedDate === row.dateKey;
   const dateLabel = formatAhoOfficeDateLabel(row.dateKey);
 
@@ -1178,12 +1278,92 @@ function fitTableScroll(scroll, rowSelector, extraHeight = 0) {
   }
 }
 
-function getSelectedSummary(state) {
-  return state.summaryData?.summaries?.find(
-    (summary) => summary.year === state.year && summary.month === state.month
-  ) || {
+function getSelectedMonths(state) {
+  return Array.from(state.months || []).sort((a, b) => a - b);
+}
+
+function availableOfficeMonths(state) {
+  return Array.from(new Set(
+    (state.periods || [])
+      .filter((period) => period.year === state.year)
+      .map((period) => period.month)
+  )).sort((a, b) => a - b);
+}
+
+function sameOfficeMonths(a, b) {
+  const left = Array.isArray(a) ? a.slice().sort((x, y) => x - y) : [];
+  const right = Array.isArray(b) ? b.slice().sort((x, y) => x - y) : [];
+  return left.length === right.length && left.every((month, index) => month === right[index]);
+}
+
+function officePoint(totalEscalations, totalProblems) {
+  if (!totalProblems) return null;
+  if (totalEscalations * 500 < totalProblems) return 5;
+  if (totalEscalations * 250 < totalProblems * 3) return 4;
+  if (totalEscalations * 250 === totalProblems * 3) return 3;
+  if (totalEscalations * 1000 <= totalProblems * 17) return 2;
+  return 1;
+}
+
+function officePeriodLabel(state, months = getSelectedMonths(state)) {
+  if (!months.length) return `— ${state.year}`;
+  if (months.length === 1) return `${formatAhoOfficeMonth(months[0])} ${state.year}`;
+  const available = availableOfficeMonths(state);
+  if (available.length && sameOfficeMonths(months, available)) return `Semua bulan · ${state.year}`;
+  return `${months.length} bulan · ${state.year}`;
+}
+
+function officeAnalysisPeriodLabel(state, months = getSelectedMonths(state)) {
+  if (!months.length) return `— ${state.year}`;
+  if (months.length === 1) return `${formatAhoOfficeMonth(months[0])} ${state.year}`;
+  return `${formatAhoOfficeMonth(months[0])}–${formatAhoOfficeMonth(months[months.length - 1])} ${state.year}`;
+}
+
+function getSelectedSummaries(state) {
+  const months = getSelectedMonths(state);
+  return (state.summaryData?.summaries || [])
+    .filter((summary) => summary.year === state.year && months.includes(summary.month))
+    .sort((a, b) => a.month - b.month);
+}
+
+function getCombinedSummary(state) {
+  const months = getSelectedMonths(state);
+  const summaries = getSelectedSummaries(state);
+  const totalProblems = summaries.reduce((sum, item) => sum + (item.totalProblems || 0), 0);
+  const totalEscalations = summaries.reduce((sum, item) => sum + (item.totalEscalations || 0), 0);
+  const rows = summaries.map((item) => {
+    const times = (item.rows || [])
+      .map((row) => row.achSolvingTime)
+      .filter((value) => value != null);
+    const averageTime = times.length
+      ? Math.round((times.reduce((sum, value) => sum + value, 0) / times.length) * 10) / 10
+      : null;
+    return {
+      month: item.month,
+      monthKey: `${item.year}-${String(item.month).padStart(2, "0")}`,
+      totalProblems: item.totalProblems || 0,
+      totalEscalations: item.totalEscalations || 0,
+      activePics: item.activePics ?? Math.max(0, ...(item.rows || []).map((row) => row.activePics || 0)),
+      achSolvingTime: item.achSolvingTime ?? averageTime
+    };
+  });
+
+  return {
     year: state.year,
-    month: state.month,
+    months,
+    totalProblems,
+    totalEscalations,
+    targetInput: summaries.reduce((sum, item) => sum + (item.targetInput || 0), 0),
+    ratio: totalProblems ? totalEscalations / totalProblems : null,
+    point: officePoint(totalEscalations, totalProblems),
+    rows
+  };
+}
+
+function getSelectedSummary(state) {
+  return getSelectedSummaries(state)[0] || {
+    year: state.year,
+    month: getSelectedMonths(state)[0] || new Date().getMonth() + 1,
     totalProblems: 0,
     totalEscalations: 0,
     targetInput: 0,
@@ -1191,6 +1371,10 @@ function getSelectedSummary(state) {
     point: null,
     rows: []
   };
+}
+
+function getViewSummary(state) {
+  return getSelectedMonths(state).length > 1 ? getCombinedSummary(state) : getSelectedSummary(state);
 }
 
 function escapeHtml(value) {

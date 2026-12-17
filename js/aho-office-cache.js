@@ -77,7 +77,7 @@ function isValidAnalysis(data) {
     data &&
     data.api === "sla-aho-office-analysis-v1" &&
     Number.isInteger(data.year) &&
-    Number.isInteger(data.month) &&
+    (Array.isArray(data.months) || Number.isInteger(data.month)) &&
     Array.isArray(data.pics) &&
     Array.isArray(data.topSubModules) &&
     Array.isArray(data.faktorProblems)
@@ -85,7 +85,8 @@ function isValidAnalysis(data) {
 }
 
 function analysisSuffix(query) {
-  return ["analysis", Number(query.year), Number(query.month)].join(":");
+  var months = Array.isArray(query.months) ? query.months : [];
+  return ["analysis", Number(query.year), months.slice().sort(function (a, b) { return a - b; }).join(",")].join(":");
 }
 
 function detailSuffix(query) {
@@ -209,7 +210,7 @@ export async function loadAhoOfficeAnalysisCached(session, query, options = {}) 
 
   const request = loadSlaAhoOfficeAnalysis({
     year: query.year,
-    month: query.month,
+    months: Array.isArray(query.months) ? query.months : [],
     refresh: options.forceRefresh ? true : undefined,
     sessionToken: session.sessionToken
   })

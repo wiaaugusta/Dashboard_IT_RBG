@@ -216,14 +216,19 @@ performa, ketersediaan, aksesibilitas, dan fallback.
 
 ## Dashboard SLA AHO Office
 
-Dashboard SLA AHO Office memakai header ringkas, pemilih bulan/tahun yang tetap
-dapat dibuka saat bulan kalender saat ini belum memiliki data, empat kartu KPI,
-dan tabel aktivitas problem per tanggal. Pilihan bulan bersumber dari periode
-yang benar-benar ditemukan pada data backend; bulan saat ini tetap menjadi
-pilihan awal dan menampilkan kondisi kosong bila belum tersedia. Tabel aktivitas
-per tanggal dibatasi 15 baris per halaman dengan navigasi pagination dan
-informasi rentang baris; memilih bulan atau tahun lain mengembalikan tampilan ke
-halaman pertama. Tabel tidak menumpuk semua hari dalam satu daftar panjang.
+Dashboard SLA AHO Office memakai header ringkas tanpa tombol refresh, pemilih
+tahun + multi-bulan yang tetap dapat dibuka saat bulan kalender saat ini belum
+memiliki data, empat kartu KPI, dan tabel aktivitas. Pilihan bulan bersumber dari
+periode yang benar-benar ditemukan pada data backend; bulan saat ini tetap menjadi
+pilihan awal dan menampilkan kondisi kosong bila belum tersedia. Satu klik memilih
+satu bulan; klik-tahan lalu geser memilih rentang bulan, termasuk seluruh bulan
+yang tersedia, tanpa tombol "Pilih semua". Satu bulan menampilkan tabel per
+tanggal + accordion detail. Lebih dari satu bulan mengubah kolom pertama menjadi
+"Bulan", menampilkan baris `Jan 2026`, `Feb 2026`, dst. yang tidak dapat diklik,
+sementara KPI memakai agregat seluruh bulan terpilih. Tabel dibatasi 15 baris per
+halaman dengan navigasi pagination dan informasi rentang baris; memilih bulan
+atau tahun lain mengembalikan tampilan ke halaman pertama. Tabel tidak menumpuk
+semua hari dalam satu daftar panjang.
 Tidak ada tab filter Total/Warehouse/Office; hitungan Warehouse dan Office ditampilkan
 di ringkasan PIC setelah tanggal dipilih. Ringkasan PIC serta detail problem
 per tanggal hanya ditampilkan setelah pengguna memilih tanggal; sebelum itu,

@@ -7142,6 +7142,8 @@
   font-size: 11px;
   font-weight: 650;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
   transition: border-color .15s ease, background-color .15s ease, color .15s ease;
 }
 
@@ -7982,6 +7984,12 @@
 .aho-office-activity-table tbody tr.is-selected td:nth-child(2) {
   color: #1466c5;
   font-weight: 750;
+}
+
+.aho-office-month-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .aho-office-activity-table .aho-sla-date-toggle {
