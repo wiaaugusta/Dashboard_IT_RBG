@@ -7173,39 +7173,9 @@
   font-weight: 650;
 }
 
-.aho-office-refresh-button {
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border: 1px solid #d5e0f3;
-  border-radius: 12px;
-  background: #fff;
-  color: #334e73;
-  cursor: pointer;
-  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
-}
-
-.aho-office-refresh-button:hover:not(:disabled) {
-  border-color: #a9c1e3;
-  background: #f5f9ff;
-  color: #1e40af;
-}
-
-.aho-office-refresh-button:disabled {
-  cursor: wait;
-  opacity: .7;
-}
-
-.aho-office-refresh-button.is-refreshing svg {
-  animation: aho-office-spin .8s linear infinite;
-}
-
 .aho-office-period__trigger:focus-visible,
 .aho-office-period__year select:focus-visible,
 .aho-office-month:focus-visible,
-.aho-office-refresh-button:focus-visible,
 .aho-office-detail-button:focus-visible,
 .aho-office-icon-button:focus-visible,
 .aho-office-button:focus-visible {
@@ -8398,10 +8368,6 @@
   margin-top: 1px;
 }
 
-@keyframes aho-office-spin {
-  to { transform: rotate(360deg); }
-}
-
 .aho-office-skeleton-value {
   display: inline-block;
   width: 88px;
@@ -8754,12 +8720,7 @@
 @media (prefers-reduced-motion: reduce) {
   .aho-office-detail-button,
   .aho-office-period__trigger,
-  .aho-office-month,
-  .aho-office-refresh-button {
+  .aho-office-month {
     transition: none;
-  }
-
-  .aho-office-refresh-button.is-refreshing svg {
-    animation: none;
   }
 }

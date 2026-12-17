@@ -273,7 +273,9 @@ tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
 kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap
 dirender dan kolom terakhir dikunci 108px dengan label disembunyikan agar ribbon
 ikut terlihat di kanan atas area tabel. Saat hover atau focus, teks dan ikon
-ribbon berubah kuning (`#facc15`).
+ribbon berubah kuning (`#facc15`). Header tidak memuat tombol refresh; data
+ringkasan diambil sekali per sesi dan dipakai ulang saat pindah menu, sehingga
+hard refresh atau akhir sesi yang memicu load baru.
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:

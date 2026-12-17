@@ -71,10 +71,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     analysisError: "",
     hasLoaded: false,
     loading: true,
-    refreshing: false,
     periodOpen: false,
-    error: "",
-    refreshError: ""
+    error: ""
   };
 
   renderShell(container, {
@@ -382,31 +380,25 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     page.querySelector(`[data-aho-office-details="${dateKey}"]`)?.focus();
   };
 
-  const loadSummary = async (forceRefresh = false) => {
-    const hasExistingData = state.hasLoaded;
-    state.loading = !hasExistingData;
-    state.refreshing = hasExistingData;
+  const loadSummary = async () => {
+    state.loading = !state.hasLoaded;
     state.error = "";
-    state.refreshError = "";
     render();
 
     try {
-      const result = await loadAhoOfficeSummaryCached(session, { forceRefresh });
+      const result = await loadAhoOfficeSummaryCached(session);
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (!result?.success) {
-        throw new Error(result?.message || "Data SLA AHO Office tidak tersedia.");
+        throw new Error(result?.message || "Data SLA Aho Office tidak tersedia.");
       }
       applySummary(result.data || {});
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      const message = error.message || "Data SLA AHO Office gagal dimuat.";
-      if (hasExistingData) state.refreshError = message;
-      else state.error = message;
+      state.error = error.message || "Data AHO Office gagal dimuat.";
       console.error("[aho-office-summary.js] Ringkasan SLA AHO Office gagal dimuat:", error);
     } finally {
       if (getSession()?.sessionToken === session.sessionToken && container.contains(page)) {
         state.loading = false;
-        state.refreshing = false;
         render();
       }
     }
@@ -420,9 +412,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.periods = data.periods;
     state.hasLoaded = true;
     state.loading = false;
-    state.refreshing = false;
     state.error = "";
-    state.refreshError = "";
     const currentSummary = getSelectedSummary(state);
     if (
       state.expandedDate &&
@@ -459,7 +449,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const detailToggle = target?.closest("[data-aho-office-details]");
     const analysisToggle = target?.closest("[data-aho-office-analysis-toggle], [data-aho-office-analysis-close]");
     const analysisRetry = target?.closest("[data-aho-office-analysis-retry]");
-    const refreshButton = target?.closest("[data-aho-office-refresh]");
+    const retrySummaryButton = target?.closest("[data-aho-office-refresh]");
     const retryDetailsButton = target?.closest("[data-aho-office-retry-details]");
 
     if (periodToggle) {
@@ -504,13 +494,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       return;
     }
 
-    if (retryDetailsButton) {
-      loadDetails(true);
+    if (retrySummaryButton && !state.loading) {
+      loadSummary();
       return;
     }
 
-    if (refreshButton && !state.loading && !state.refreshing) {
-      refreshData();
+    if (retryDetailsButton) {
+      loadDetails(true);
     }
   });
 
@@ -522,15 +512,11 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   });
 
   const cachedData = getAhoOfficeSummaryCache(session);
-  if (cachedData) applySummary(cachedData);
-  render();
-  if (state.hasLoaded) loadSummary(true);
-  else loadSummary();
-
-  async function refreshData() {
-    await loadSummary(true);
-    if (state.expandedDate) await loadDetails(true);
-    if (state.analysisOpen) await loadAnalysis(true);
+  if (cachedData) {
+    applySummary(cachedData);
+    render();
+  } else {
+    loadSummary();
   }
 }
 
@@ -559,20 +545,11 @@ function renderDashboard(state, motion = {}) {
         </div>
         <div class="aho-office-header__actions">
           ${renderPeriodPicker(state, availableYears, availableMonths)}
-          <button
-            class="aho-office-refresh-button${state.refreshing ? " is-refreshing" : ""}"
-            type="button"
-            data-aho-office-refresh
-            aria-label="Muat ulang data AHO Office"
-            title="Muat ulang data"
-            ${state.loading || state.refreshing ? "disabled" : ""}
-          >${icon("refresh", { size: 17 })}</button>
         </div>
       </header>
 
       ${state.error ? renderErrorState(state.error) : ""}
-      ${state.refreshError ? renderRefreshWarning(state.refreshError) : ""}
-      <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading || state.refreshing}">
+      <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading}">
         ${renderStatCard("file-warning", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "Tercatat pada bulan terpilih", state.loading)}
         ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "Security Level IT Call Center", state.loading)}
         ${renderStatCard("target", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
@@ -585,7 +562,7 @@ function renderDashboard(state, motion = {}) {
         </div>
       ` : ""}
       ${!state.loading && !state.error ? `
-        <div class="aho-office-content" aria-busy="${state.refreshing}">
+        <div class="aho-office-content">
           ${renderActivityTable(summary, state, motion)}
         </div>
       ` : ""}

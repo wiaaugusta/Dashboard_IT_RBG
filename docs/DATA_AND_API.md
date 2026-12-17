@@ -1706,9 +1706,10 @@ cache server dan membaca ulang sheet.
 - Cache ringkasan dan detail disimpan di memori modul saja (model sama seperti
   Manage PC), dibatasi owner `role|NIK`. Karena tidak memakai `sessionStorage`,
   hard refresh browser memuat ulang modul dan mengambil data terbaru dari API;
-  pindah menu dalam SPA tetap memakai cache instan. Cache dibersihkan saat
-  owner berubah atau sesi berakhir. Tombol muat ulang meminta refresh backend.
-  Loading pertama memakai skeleton.
+  pindah menu dalam SPA tetap memakai cache instan tanpa request ulang. Cache
+  dibersihkan saat owner berubah atau sesi berakhir. Tombol refresh header
+  dihapus; tombol "Muat ulang" hanya tersedia pada tampilan error sebagai retry
+  saat data awal gagal dimuat. Loading pertama memakai skeleton.
 
 `getSlaAhoStoreSummary` additionally accepts `year` and `months` (array of
 1-12). Backend menghitung total problem, total waktu, rata-rata, persentase
