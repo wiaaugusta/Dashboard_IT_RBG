@@ -20,7 +20,8 @@ import { formatAhoSlaDuration } from "../aho-sla-data.js";
 
 const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
 const PAGE_SIZE = 15;
-const VISIBLE_TABLE_ROWS = 10;
+const ACTIVITY_VISIBLE_ROWS = 15;
+const DETAIL_VISIBLE_ROWS = 10;
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,
   label: formatAhoOfficeMonth(index + 1)
@@ -108,7 +109,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   const fitActivityViewport = (scrollTop = null) => {
     const detailScroll = page.querySelector(".aho-office-details__table-wrap");
-    fitTableScroll(detailScroll, "tbody > tr");
+    fitTableScroll(detailScroll, "tbody > tr", DETAIL_VISIBLE_ROWS);
     const expandedDetailRow = page.querySelector(
       ".aho-office-activity-table tbody > tr.aho-sla-details-row.is-expanded"
     );
@@ -116,9 +117,38 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       ? expandedDetailRow.getBoundingClientRect().height
       : 0;
     const activityScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
+    let activityRows = ACTIVITY_VISIBLE_ROWS;
+    const analysisCard = state.analysisOpen
+      ? page.querySelector(".aho-office-analysis")
+      : null;
+    const desktopAnalysis = analysisCard &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(min-width: 901px)").matches;
+    if (desktopAnalysis && activityScroll) {
+      const activityPanel = page.querySelector(".aho-office-activity");
+      const analysisHeight = analysisCard.getBoundingClientRect().height;
+      const scrollHeight = activityScroll.getBoundingClientRect().height;
+      const panelHeight = activityPanel?.getBoundingClientRect().height || 0;
+      const chromeHeight = Math.max(0, panelHeight - scrollHeight);
+      const head = activityScroll.querySelector("thead");
+      const firstRow = activityScroll.querySelector("tbody > tr:not(.aho-sla-details-row)");
+      const headerHeight = head?.getBoundingClientRect().height || 0;
+      const rowHeight = firstRow?.getBoundingClientRect().height || 0;
+      const style = getComputedStyle(activityScroll);
+      const boxExtra = ["borderTopWidth", "borderBottomWidth", "paddingTop", "paddingBottom"]
+        .reduce((total, prop) => total + (parseFloat(style[prop]) || 0), 0);
+      const usableHeight = analysisHeight - chromeHeight - headerHeight - boxExtra - expandedDetailHeight;
+      if (rowHeight && usableHeight > 0) {
+        activityRows = Math.max(
+          ACTIVITY_VISIBLE_ROWS,
+          Math.floor(usableHeight / rowHeight) + 1
+        );
+      }
+    }
     fitTableScroll(
       activityScroll,
       ":scope > tbody > tr:not(.aho-sla-details-row)",
+      activityRows,
       expandedDetailHeight
     );
     if (scrollTop != null && activityScroll) activityScroll.scrollTop = scrollTop;
@@ -144,6 +174,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       afterPaint(() => {
         page.querySelector(".aho-office-activity-layout.is-analysis-entering")
           ?.classList.remove("is-analysis-entering");
+        fitActivityViewport();
         pendingAnalysisEnter = false;
         analysisAnimating = false;
       });
@@ -1260,7 +1291,7 @@ function renderOfficeDetailSkeletonRows(cellCount = 8) {
   `).join("");
 }
 
-function fitTableScroll(scroll, rowSelector, extraHeight = 0) {
+function fitTableScroll(scroll, rowSelector, visibleRows = ACTIVITY_VISIBLE_ROWS, extraHeight = 0) {
   if (!scroll) return;
   const table = scroll.querySelector("table");
   const head = table?.querySelector("thead");
@@ -1268,7 +1299,7 @@ function fitTableScroll(scroll, rowSelector, extraHeight = 0) {
   if (!head || !rows.length) return;
   const headerHeight = head.getBoundingClientRect().height;
   const bodyHeight = rows
-    .slice(0, VISIBLE_TABLE_ROWS)
+    .slice(0, visibleRows)
     .reduce((total, row) => {
       const rowStyle = getComputedStyle(row);
       return total

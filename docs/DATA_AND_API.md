@@ -1694,8 +1694,9 @@ cache server dan membaca ulang sheet.
   serta Ach solving time (rata-rata `Sla Aho` per tanggal) per tanggal
   `Problem Time`; header kolom memakai huruf kapital semua dan ukuran teks tabel
   satu piksel lebih besar dari tabel lain; 15 baris per halaman dengan
-  pagination dan informasi rentang baris, serta viewport 10 baris yang dapat
-  discroll. Baris
+  pagination dan informasi rentang baris. Viewport aktivitas menampilkan 15 baris
+  secara default dan dapat memanjang mengikuti tinggi kartu analisis pada desktop
+  bila baris tersedia; bila data tidak cukup, kartu boleh lebih pendek. Baris
   tanggal dapat diklik untuk membuka accordion inline (hanya satu yang
   terbuka). Isi accordion hanya tabel detail 8 kolom (No, No. Problem, Sub
   module, Problem time, User Name, Dept, PIC Problem, Solving time); ringkasan
