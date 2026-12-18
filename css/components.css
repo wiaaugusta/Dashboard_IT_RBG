@@ -7519,23 +7519,23 @@
 }
 
 .aho-office-activity-table--monthly > thead > tr > th:nth-child(1) {
-  width: 7%;
+  width: 5%;
 }
 
 .aho-office-activity-table--monthly > thead > tr > th:nth-child(2) {
-  width: 21%;
+  width: 17%;
 }
 
 .aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
-  width: 13%;
+  width: 16%;
 }
 
 .aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
-  width: 13%;
+  width: 15%;
 }
 
 .aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
-  width: 16%;
+  width: 17%;
 }
 
 .aho-office-activity-table--monthly > thead > tr > th:nth-child(6) {
@@ -7544,45 +7544,45 @@
 
 @container (max-width: 900px) {
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(2) {
-    width: 20%;
+    width: 15%;
   }
 
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
-    width: 12%;
+    width: 16%;
   }
 
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
-    width: 12%;
+    width: 15%;
   }
 
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
-    width: 14%;
+    width: 15%;
   }
 
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(6) {
-    width: 35%;
+    width: 34%;
   }
 }
 
 @container (max-width: 740px) {
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(2) {
-    width: 18%;
-  }
-
-  .aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
-    width: 11%;
-  }
-
-  .aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
-    width: 11%;
-  }
-
-  .aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
     width: 13%;
   }
 
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(3) {
+    width: 16%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(4) {
+    width: 15%;
+  }
+
+  .aho-office-activity-table--monthly > thead > tr > th:nth-child(5) {
+    width: 15%;
+  }
+
   .aho-office-activity-table--monthly > thead > tr > th:nth-child(6) {
-    width: 40%;
+    width: 36%;
   }
 }
 

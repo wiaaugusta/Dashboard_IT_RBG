@@ -272,11 +272,13 @@ menyambung dengan header, bukan berdiri sendiri di atas latar terang. Kolom
 aktivitas memakai lebar tetap persentase (`table-layout: fixed`) 8%/22%/22%/20%/28%;
 nomor urut tetap rata kiri, kolom lain bergeser sedikit ke kiri, dan sisa porsi
 diberikan ke kolom Ach solving time agar ribbon tidak menimpa label. Mode bulanan
-memakai enam kolom 7%/21%/13%/13%/16%/30% (No, Bulan, Total problem, Total
-eskalasi, PIC Problem, Ach solving time). Area tabel adalah container inline-size:
-saat menyempit (mis. saat ribbon membuka kartu analisis), kolom Ach naik ke 32%
-lalu 38% di mode harian, atau 35% lalu 40% di mode bulanan, dan label dipotong
-dengan ellipsis sebelum mencapai ribbon. Saat accordion detail dibuka ribbon tetap memakai
+memakai enam kolom 5%/17%/16%/15%/17%/30% (No, Bulan, Total problem, Total
+eskalasi, PIC Problem, Ach solving time); Total problem dan Total eskalasi
+sengaja diberi porsi lebih besar dengan mengambil ruang dari No dan Bulan agar
+nama kolom tetap terbaca ketika ribbon dibuka. Area tabel adalah container
+inline-size: saat menyempit (mis. saat ribbon membuka kartu analisis), kolom Ach
+naik ke 32% lalu 38% di mode harian, atau 34% lalu 36% di mode bulanan, dan
+label dipotong dengan ellipsis sebelum mencapai ribbon. Saat accordion detail dibuka ribbon tetap memakai
 ukuran penuh berisi ikon dan teks "Detail"; lebar kolom tidak berubah. Ribbon
 tetap berada di dalam `thead` yang sticky, termasuk saat tabel dalam kondisi
 kosong. Pada ≤560px, saat aktivitas tampil sebagai kartu, header tabel tetap
