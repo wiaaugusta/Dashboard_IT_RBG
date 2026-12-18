@@ -117,41 +117,55 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       ? expandedDetailRow.getBoundingClientRect().height
       : 0;
     const activityScroll = page.querySelector(".aho-office-activity .aho-office-table-scroll");
-    let activityRows = ACTIVITY_VISIBLE_ROWS;
+    if (!activityScroll) return { expandedDetailRow, activityScroll };
+
     const analysisCard = state.analysisOpen
       ? page.querySelector(".aho-office-analysis")
       : null;
+    const analysisMonths = getSelectedMonths(state);
+    const analysisDataMatches = analysisCard && state.analysisData &&
+      state.analysisData.year === state.year &&
+      (Array.isArray(state.analysisData.months)
+        ? sameOfficeMonths(state.analysisData.months, analysisMonths)
+        : state.analysisData.month === analysisMonths[0]);
     const desktopAnalysis = analysisCard &&
+      !state.analysisLoading &&
+      !state.analysisError &&
+      analysisDataMatches &&
       typeof window.matchMedia === "function" &&
       window.matchMedia("(min-width: 901px)").matches;
-    if (desktopAnalysis && activityScroll) {
+
+    if (desktopAnalysis) {
       const activityPanel = page.querySelector(".aho-office-activity");
-      const analysisHeight = analysisCard.getBoundingClientRect().height;
-      const scrollHeight = activityScroll.getBoundingClientRect().height;
-      const panelHeight = activityPanel?.getBoundingClientRect().height || 0;
-      const chromeHeight = Math.max(0, panelHeight - scrollHeight);
-      const head = activityScroll.querySelector("thead");
-      const firstRow = activityScroll.querySelector("tbody > tr:not(.aho-sla-details-row)");
-      const headerHeight = head?.getBoundingClientRect().height || 0;
-      const rowHeight = firstRow?.getBoundingClientRect().height || 0;
-      const style = getComputedStyle(activityScroll);
-      const boxExtra = ["borderTopWidth", "borderBottomWidth", "paddingTop", "paddingBottom"]
-        .reduce((total, prop) => total + (parseFloat(style[prop]) || 0), 0);
-      const usableHeight = analysisHeight - chromeHeight - headerHeight - boxExtra - expandedDetailHeight;
-      if (rowHeight && usableHeight > 0) {
-        activityRows = Math.max(
+      if (activityPanel) {
+        const analysisHeight = analysisCard.getBoundingClientRect().height;
+        const scrollHeight = activityScroll.getBoundingClientRect().height;
+        const panelHeight = activityPanel.getBoundingClientRect().height;
+        const chromeHeight = Math.max(0, panelHeight - scrollHeight);
+        const targetScrollHeight = Math.max(1, analysisHeight - chromeHeight);
+        fitTableScroll(
+          activityScroll,
+          ":scope > tbody > tr:not(.aho-sla-details-row)",
           ACTIVITY_VISIBLE_ROWS,
-          Math.floor(usableHeight / rowHeight) + 1
+          expandedDetailHeight,
+          targetScrollHeight
         );
+        const currentPanelHeight = activityPanel.getBoundingClientRect().height;
+        const difference = analysisHeight - currentPanelHeight;
+        if (Math.abs(difference) >= 1) {
+          const currentMax = parseFloat(activityScroll.style.maxHeight) || scrollHeight;
+          activityScroll.style.maxHeight = `${Math.max(1, Math.ceil(currentMax + difference))}px`;
+        }
       }
+    } else {
+      fitTableScroll(
+        activityScroll,
+        ":scope > tbody > tr:not(.aho-sla-details-row)",
+        ACTIVITY_VISIBLE_ROWS,
+        expandedDetailHeight
+      );
     }
-    fitTableScroll(
-      activityScroll,
-      ":scope > tbody > tr:not(.aho-sla-details-row)",
-      activityRows,
-      expandedDetailHeight
-    );
-    if (scrollTop != null && activityScroll) activityScroll.scrollTop = scrollTop;
+    if (scrollTop != null) activityScroll.scrollTop = scrollTop;
     return { expandedDetailRow, activityScroll };
   };
 
@@ -1291,13 +1305,16 @@ function renderOfficeDetailSkeletonRows(cellCount = 8) {
   `).join("");
 }
 
-function fitTableScroll(scroll, rowSelector, visibleRows = ACTIVITY_VISIBLE_ROWS, extraHeight = 0) {
+function fitTableScroll(scroll, rowSelector, visibleRows = ACTIVITY_VISIBLE_ROWS, extraHeight = 0, targetHeight = null) {
   if (!scroll) return;
   const table = scroll.querySelector("table");
   const head = table?.querySelector("thead");
   const rows = Array.from(table?.querySelectorAll(rowSelector) || []);
   if (!head || !rows.length) return;
   const headerHeight = head.getBoundingClientRect().height;
+  const style = getComputedStyle(scroll);
+  const boxExtra = ["borderTopWidth", "borderBottomWidth", "paddingTop", "paddingBottom"]
+    .reduce((total, prop) => total + (parseFloat(style[prop]) || 0), 0);
   const bodyHeight = rows
     .slice(0, visibleRows)
     .reduce((total, row) => {
@@ -1307,11 +1324,11 @@ function fitTableScroll(scroll, rowSelector, visibleRows = ACTIVITY_VISIBLE_ROWS
         + (parseFloat(rowStyle.marginTop) || 0)
         + (parseFloat(rowStyle.marginBottom) || 0);
     }, 0);
-  if (headerHeight && bodyHeight) {
-    const style = getComputedStyle(scroll);
-    const boxExtra = ["borderTopWidth", "borderBottomWidth", "paddingTop", "paddingBottom"]
-      .reduce((total, prop) => total + (parseFloat(style[prop]) || 0), 0);
-    scroll.style.maxHeight = `${Math.ceil(headerHeight + bodyHeight + extraHeight + boxExtra) + 1}px`;
+  if (headerHeight && (bodyHeight || targetHeight != null)) {
+    const height = targetHeight != null
+      ? Math.max(headerHeight + boxExtra, targetHeight)
+      : headerHeight + bodyHeight + extraHeight + boxExtra + 1;
+    scroll.style.maxHeight = `${Math.ceil(height)}px`;
   }
 }
 

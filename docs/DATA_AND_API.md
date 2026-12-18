@@ -1695,8 +1695,10 @@ cache server dan membaca ulang sheet.
   `Problem Time`; header kolom memakai huruf kapital semua dan ukuran teks tabel
   satu piksel lebih besar dari tabel lain; 15 baris per halaman dengan
   pagination dan informasi rentang baris. Viewport aktivitas menampilkan 15 baris
-  secara default dan dapat memanjang mengikuti tinggi kartu analisis pada desktop
-  bila baris tersedia; bila data tidak cukup, kartu boleh lebih pendek. Baris
+  secara default. Saat kartu analisis terbuka di desktop, tinggi viewport diatur
+  agar kartu aktivitas sejajar dengan kartu analisis; jumlah baris yang terlihat
+  bisa kurang dari 15 dan baris terakhir boleh tampil sebagian, tetapi ke-15 baris
+  tetap dimuat dan dapat di-scroll. Bila data tidak cukup, kartu boleh lebih pendek. Baris
   tanggal dapat diklik untuk membuka accordion inline (hanya satu yang
   terbuka). Isi accordion hanya tabel detail 8 kolom (No, No. Problem, Sub
   module, Problem time, User Name, Dept, PIC Problem, Solving time); ringkasan

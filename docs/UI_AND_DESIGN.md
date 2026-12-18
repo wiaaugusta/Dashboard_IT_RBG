@@ -231,8 +231,10 @@ halaman dengan navigasi pagination dan informasi rentang baris; memilih bulan
 atau tahun lain mengembalikan tampilan ke halaman pertama. Tabel tidak menumpuk
 semua hari dalam satu daftar panjang. Viewport tabel aktivitas menampilkan 15
 baris secara default; pada desktop saat kartu analisis dibuka, tinggi viewport
-dihitung ulang agar kartu aktivitas mengikuti tinggi kartu analisis bila baris
-yang tersedia cukup, dan tetap 15 baris bila tidak cukup.
+diatur dalam piksel agar kedua kartu benar-benar sejajar. Jadi yang terlihat bisa
+14 baris penuh ditambah sebagian baris berikutnya, bukan harus 15 baris utuh;
+ke-15 baris tetap dimuat dan bisa di-scroll. Bila data aktivitas tidak cukup,
+kartu aktivitas boleh lebih pendek.
 Tidak ada tab filter Total/Warehouse/Office; hitungan Warehouse dan Office ditampilkan
 di ringkasan PIC setelah tanggal dipilih. Ringkasan PIC serta detail problem
 per tanggal hanya ditampilkan setelah pengguna memilih tanggal; sebelum itu,
