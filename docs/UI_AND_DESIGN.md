@@ -296,8 +296,9 @@ Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:
 tabel seluruh PIC (WH, Office, Total Problem, Solving Time) dari data IT Helpdesk
-Branch, bar Top Unit dan Faktor Problem 5 teratas dari seluruh baris bulan
-terpilih, semuanya dihitung backend. PIC selain lima teratas tetap tampil. Di ≤900px kartu analisis ditumpuk di
+Branch dan IT Koordinator Branch, bar Top Unit dan Faktor Problem 5 teratas dari
+seluruh baris bulan terpilih, semuanya dihitung backend. PIC selain lima teratas
+tetap tampil. Di ≤900px kartu analisis ditumpuk di
 bawah kartu aktivitas; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya

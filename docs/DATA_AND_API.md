@@ -1679,12 +1679,13 @@ cache server dan membaca ulang sheet.
   bulan dipilih, frontend juga mengirim `month` berisi bulan tersebut agar
   kompatibel dengan backend lama yang belum menerima `months`. Backend terbaru
   memakai `months` bila tersedia dan memakai `month` sebagai fallback:
-  `months`, `pics` (semua PIC dari baris `Security Level` IT Helpdesk Branch,
-  diurutkan berdasarkan `total` menurun lalu nama, dengan `warehouse`, `office`,
-  `total`, dan `achSolvingTime`), `topSubModules` dan `faktorProblems`
-  (masing-masing 5 teratas dari seluruh baris). Baris selain IT Helpdesk Branch
-  tidak masuk daftar PIC. Role `ADMIN`/`IT_OFFICE`. Frontend menyimpan respons di
-  cache memori per `role|NIK` + tahun + daftar bulan dengan prefix `analysis-v2`.
+  `months`, `pics` (semua PIC dari baris `Security Level` IT Helpdesk Branch atau
+  IT Koordinator Branch, diurutkan berdasarkan `total` menurun lalu nama, dengan
+  `warehouse`, `office`, `total`, dan `achSolvingTime`), `topSubModules` dan
+  `faktorProblems` (masing-masing 5 teratas dari seluruh baris). Baris dengan
+  security level lain tidak masuk daftar PIC. Role `ADMIN`/`IT_OFFICE`. Frontend
+  menyimpan respons di cache memori per `role|NIK` + tahun + daftar bulan dengan
+  prefix `analysis-v3`.
 - Ringkasan per bulan juga membawa `activePics` (jumlah PIC unik) dan
   `achSolvingTime` (rata-rata menit `Sla Aho`) untuk dipakai saat tabel beralih
   ke mode per bulan. Baris bulanan memakai `totalEscalations` dari ringkasan
