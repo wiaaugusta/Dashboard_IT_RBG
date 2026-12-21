@@ -1630,6 +1630,7 @@ cache server dan membaca ulang sheet.
 | `getSlaAhoOffice` | `ahoOffice` | `B3:R8000` | SLA AHO Office (data mentah) |
 | `getSlaAhoOfficeSummary` | `ahoOffice` | `B3:R8000` | Rekap per periode dan tanggal |
 | `getSlaAhoOfficeDetails` | `ahoOffice` | `B3:R8000` | Ringkasan PIC dan detail tanggal |
+| `getSlaAhoOfficeEscalations` | `ahoOffice` | `B3:R8000` | Detail seluruh eskalasi multi-bulan |
 
 - Sumber: tab Script Property `SLA_OFFICE_SHEET_NAME`, default
   `MASTER AHO OFFICE` pada spreadsheet `SPREADSHEET_MANAGE_PC_ID`.
@@ -1686,6 +1687,16 @@ cache server dan membaca ulang sheet.
   security level lain tidak masuk daftar PIC. Role `ADMIN`/`IT_OFFICE`. Frontend
   menyimpan respons di cache memori per `role|NIK` + tahun + daftar bulan dengan
   prefix `analysis-v3`.
+- `getSlaAhoOfficeEscalations` menerima `year` + `months` dan mengembalikan
+  `sla-aho-office-escalations-v1`: `months`, `items`, `total`, dan `truncated`.
+  Hanya baris `Security Level` = `IT Call Center` yang diambil dari semua bulan
+  terpilih, diurutkan berdasarkan `Problem Time`. Field per item sama dengan
+  detail aktivitas (`noProblem`, `subModule`, `problemTime`, `userName`, `dept`,
+  `picProblem`, `slaAho`); tidak ada kolom Bulan terpisah. Backend membatasi
+  pengiriman ke 1000 baris pertama. Frontend menyimpan cache memori per
+  `role|NIK` + tahun + daftar bulan dengan prefix `escalations-v1`. Kartu ini
+  hanya diminta saat analisis terbuka dalam layout dua kolom dan lebih dari satu
+  bulan dipilih.
 - Ringkasan per bulan juga membawa `activePics` (jumlah PIC unik) dan
   `achSolvingTime` (rata-rata menit `Sla Aho`) untuk dipakai saat tabel beralih
   ke mode per bulan. Baris bulanan memakai `totalEscalations` dari ringkasan
