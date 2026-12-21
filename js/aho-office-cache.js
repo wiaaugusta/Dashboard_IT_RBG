@@ -86,7 +86,7 @@ function isValidAnalysis(data) {
 
 function analysisSuffix(query) {
   var months = Array.isArray(query.months) ? query.months : [];
-  return ["analysis", Number(query.year), months.slice().sort(function (a, b) { return a - b; }).join(",")].join(":");
+  return ["analysis-v2", Number(query.year), months.slice().sort(function (a, b) { return a - b; }).join(",")].join(":");
 }
 
 function detailSuffix(query) {

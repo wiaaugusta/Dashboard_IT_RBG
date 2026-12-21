@@ -295,9 +295,9 @@ hard refresh atau akhir sesi yang memicu load baru.
 Scrollbar area tabel aktivitas disembunyikan tetapi scroll horizontal/vertikal
 tetap berfungsi. Tombol membuka kartu analisis bulanan terpisah di samping
 kartu aktivitas (grid 3fr/2fr) tanpa mengubah tabel maupun accordion tanggal:
-tabel PIC 5 teratas (WH, Office, Total Problem, Solving Time) dari data IT Helpdesk
+tabel seluruh PIC (WH, Office, Total Problem, Solving Time) dari data IT Helpdesk
 Branch, bar Top Unit dan Faktor Problem 5 teratas dari seluruh baris bulan
-terpilih, semuanya dihitung backend. Di ≤900px kartu analisis ditumpuk di
+terpilih, semuanya dihitung backend. PIC selain lima teratas tetap tampil. Di ≤900px kartu analisis ditumpuk di
 bawah kartu aktivitas; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
@@ -307,7 +307,7 @@ background biru muda. Kolom Office dan Total Problem pada header, data, dan bari
 Total dipusatkan; latar header dan footer saling ditukar; kolom WH, Office, dan Total
 Problem dilebarkan proporsional agar tidak menyisakan celah sebelum Solving Time.
 Tabel PIC ditutup baris Total yang menjumlahkan WH, Office, dan Total Problem
-serta merata-rata Solving Time dari lima PIC yang tampil. Top Unit dan Faktor
+serta merata-rata Solving Time dari seluruh PIC yang tampil. Top Unit dan Faktor
 Problem tidak dibuat sebagai kotak: hanya garis horizontal di atas tiap blok, di
 bawah header, dan antar-baris, tanpa garis vertikal. Header tetap memakai
 background tipis berbeda (teal dan amber) dengan chip ikon; label dibungkus penuh,
