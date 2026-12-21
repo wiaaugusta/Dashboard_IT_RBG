@@ -7503,26 +7503,44 @@
   background: #f59e0b;
 }
 
-.aho-office-chart__header {
-  padding-top: 7px;
-  padding-bottom: 7px;
+.aho-office-chart {
+  overflow: hidden;
 }
 
-.aho-office-chart__header h2 {
-  font-size: 13px;
+.aho-office-chart__header {
+  gap: 8px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.aho-office-chart__header .aho-office-panel__icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.aho-office-chart .aho-office-chart__header h2 {
+  font-size: 12px;
+}
+
+.aho-office-chart__legend {
+  font-size: 9px;
 }
 
 .aho-office-chart__body {
   display: flex;
   align-items: stretch;
   min-height: 0;
-  padding: 4px 8px 6px;
+  overflow: hidden;
+  padding: 3px 7px 5px;
 }
 
 .aho-office-chart__body svg {
   display: block;
   width: 100%;
   height: 100%;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .aho-office-chart__axis {
@@ -7564,7 +7582,7 @@
 .aho-office-chart__line {
   fill: none;
   stroke: #f59e0b;
-  stroke-width: 2.5;
+  stroke-width: 1.5;
   stroke-linejoin: round;
   stroke-linecap: round;
 }

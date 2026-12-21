@@ -311,9 +311,12 @@ lebih pendek tanpa teks rentang, dan viewport aktivitas dibatasi 10 baris (data
 halaman tetap 15 baris dan bisa di-scroll). Pemilih periode otomatis tertutup
 setelah bulan dipilih, baik lewat klik maupun drag. Rekap Problem Bulanan
 menampilkan Jan–Des untuk tahun terpilih dengan sumbu Y berupa angka dari bawah
-ke atas, bar biru Total Problem di dalam kolom bulan, dan garis kuning Eskalasi
-dengan skala sendiri disertai label nilai. Header grafik hanya berisi judul dan
-legenda. Grafik tidak dirender bila jumlah eskalasi melebihi 10 baris; selain itu
+ke atas, bar biru Total Problem yang lebarnya menyesuaikan kolom bulan dan
+di-clamp di dalam area plot, serta garis kuning Eskalasi tipis dengan skala
+sendiri. Setiap titik eskalasi di-clamp ke dalam batang bulan yang sama (tidak di
+atas batang), dan radiusnya mengecil bila batang pendek; tidak ada angka total
+eskalasi. Label bulan otomatis mengecil agar tetap di dalam kartu. Header grafik
+hanya berisi judul dan legenda dengan icon/teks lebih kecil. Grafik tidak dirender bila jumlah eskalasi melebihi 10 baris; selain itu
 grafik dimunculkan bila masih ada ruang minimum untuk kartu eskalasi dan grafik,
 dan eskalasi boleh di-scroll bila isinya lebih panjang. Di ≤900px kartu analisis
 ditumpuk di bawah kartu aktivitas dan kedua kartu tambahan tidak ditampilkan;

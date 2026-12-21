@@ -1271,7 +1271,7 @@ function renderAhoOfficeMonthlyChart(state) {
 
   const data = getAhoOfficeMonthlyChartData(state);
   const maxProblems = Math.max(...data.map((item) => item.problems), 0);
-  const niceMax = Math.max(100, Math.ceil(maxProblems / 100) * 100);
+  const niceMax = Math.max(5, Math.ceil(maxProblems / 5) * 5);
   const maxEscalations = Math.max(...data.map((item) => item.escalations), 1);
   const width = 620;
   const height = 170;
@@ -1281,10 +1281,12 @@ function renderAhoOfficeMonthlyChart(state) {
   const bottom = 26;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
+  const baseline = top + plotHeight;
   const step = plotWidth / data.length;
-  const barWidth = Math.min(18, step * 0.38);
-  const yForProblems = (value) => top + plotHeight - (Math.max(0, value) / niceMax) * plotHeight;
-  const yForEscalations = (value) => top + plotHeight - (Math.max(0, value) / maxEscalations) * plotHeight;
+  const barWidth = Math.max(5, Math.min(step * 0.42, 20));
+  const labelFont = Math.max(7, Math.min(9, step * 0.2));
+  const yForProblems = (value) => baseline - (Math.max(0, value) / niceMax) * plotHeight;
+  const yForEscalations = (value) => baseline - (Math.max(0, value) / maxEscalations) * plotHeight;
   const tickCount = 4;
   const grid = Array.from({ length: tickCount + 1 }, (_, index) => {
     const value = niceMax - (niceMax / tickCount) * index;
@@ -1293,32 +1295,35 @@ function renderAhoOfficeMonthlyChart(state) {
       <line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" class="aho-office-chart__grid" />
       <text x="${left - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" class="aho-office-chart__tick">${NUMBER_FORMAT.format(Math.round(value))}</text>`;
   }).join("");
-  const bars = data.map((item, index) => {
+
+  const geometry = data.map((item, index) => {
     const rawX = left + step * index + (step - barWidth) / 2;
     const x = Math.max(left, Math.min(width - right - barWidth, rawX));
-    const y = yForProblems(item.problems);
-    return `
-      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${(top + plotHeight - y).toFixed(1)}" rx="3" class="aho-office-chart__bar" />
-      <text x="${(x + barWidth / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>
-      <text x="${(left + step * index + step / 2).toFixed(1)}" y="${height - 7}" text-anchor="middle" class="aho-office-chart__label">${escapeHtml(item.label)}</text>`;
-  }).join("");
-  const linePoints = data.map((item, index) => {
-    const x = left + step * index + step / 2;
-    return `${x.toFixed(1)},${yForEscalations(item.escalations).toFixed(1)}`;
-  }).join(" ");
-  const points = data.map((item, index) => {
-    const x = left + step * index + step / 2;
-    const y = yForEscalations(item.escalations);
-    return `
-      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" class="aho-office-chart__point" />
-      <text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" class="aho-office-chart__escalation-value">${NUMBER_FORMAT.format(item.escalations)}</text>`;
-  }).join("");
+    const rawTop = yForProblems(item.problems);
+    const barTop = Math.max(top, Math.min(baseline - 6, rawTop));
+    const barHeight = baseline - barTop;
+    const radius = Math.max(1, Math.min(3.5, barHeight / 2 - 0.5));
+    const pointX = x + barWidth / 2;
+    const pointY = Math.max(barTop + radius, Math.min(baseline - radius, yForEscalations(item.escalations)));
+    return { item, x, barTop, barHeight, radius, pointX, pointY };
+  });
+
+  const bars = geometry.map(({ item, x, barTop, barHeight }, index) => `
+    <rect x="${x.toFixed(1)}" y="${barTop.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="3" class="aho-office-chart__bar" />
+    <text x="${(x + barWidth / 2).toFixed(1)}" y="${(barTop - 4).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>
+    <text x="${(left + step * index + step / 2).toFixed(1)}" y="${height - 7}" text-anchor="middle" class="aho-office-chart__label" style="font-size:${labelFont.toFixed(1)}px">${escapeHtml(item.label)}</text>
+  `).join("");
+  const linePoints = geometry.map(({ pointX, pointY }) =>
+    `${pointX.toFixed(1)},${pointY.toFixed(1)}`).join(" ");
+  const points = geometry.map(({ pointX, pointY, radius }) => `
+    <circle cx="${pointX.toFixed(1)}" cy="${pointY.toFixed(1)}" r="${radius.toFixed(1)}" class="aho-office-chart__point" />
+  `).join("");
 
   return `
     <section class="aho-office-panel aho-office-chart" id="ahoOfficeMonthlyChart"
       aria-labelledby="ahoOfficeChartTitle" hidden>
       <header class="aho-office-panel__header aho-office-chart__header">
-        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("bar-chart-2", { size: 18 })}</span>
+        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("bar-chart-2", { size: 15 })}</span>
         <h2 id="ahoOfficeChartTitle">Rekap Problem Bulanan</h2>
         <div class="aho-office-chart__legend" aria-hidden="true">
           <span><i class="aho-office-chart__dot aho-office-chart__dot--problem"></i>Total Problem</span>
@@ -1328,7 +1333,7 @@ function renderAhoOfficeMonthlyChart(state) {
       <div class="aho-office-chart__body">
         <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik total problem dan eskalasi per bulan ${state.year}" preserveAspectRatio="xMidYMid meet">
           ${grid}
-          <line x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}" class="aho-office-chart__axis" />
+          <line x1="${left}" y1="${baseline}" x2="${width - right}" y2="${baseline}" class="aho-office-chart__axis" />
           ${bars}
           <polyline points="${linePoints}" class="aho-office-chart__line" />
           ${points}
