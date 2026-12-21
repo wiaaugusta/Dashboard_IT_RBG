@@ -27,6 +27,8 @@ const DETAIL_VISIBLE_ROWS = 10;
 const EXTRA_CARD_GAP = 14;
 const CHART_MIN_HEIGHT = 170;
 const ESCALATION_MIN_HEIGHT = 120;
+const CHART_MAX_ESCALATIONS = 10;
+const SPLIT_ACTIVITY_VISIBLE_ROWS = 10;
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,
   label: formatAhoOfficeMonth(index + 1)
@@ -147,10 +149,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       const activityPanel = page.querySelector(".aho-office-activity");
       if (activityPanel) {
         const analysisHeight = analysisCard.getBoundingClientRect().height;
+        const splitMode = shouldShowAhoOfficeExtras(state);
+        const activityVisibleRows = splitMode ? SPLIT_ACTIVITY_VISIBLE_ROWS : ACTIVITY_VISIBLE_ROWS;
+        const activityRowSelector = ":scope > tbody > tr:not(.aho-sla-details-row)";
         const activityChrome = Math.max(0, activityPanel.getBoundingClientRect().height - activityScroll.getBoundingClientRect().height);
         const activityNatural = activityChrome + measureTableScrollHeight(
           activityScroll,
-          ":scope > tbody > tr:not(.aho-sla-details-row)",
+          activityRowSelector,
           expandedDetailHeight
         );
         const escalationPanel = page.querySelector(".aho-office-escalation");
@@ -165,7 +170,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           const gapsWithChart = EXTRA_CARD_GAP * 2;
           const gapsNoChart = EXTRA_CARD_GAP;
           const remaining = analysisHeight - activityNatural - gapsNoChart;
-          const showChart = remaining >= ESCALATION_MIN_HEIGHT + CHART_MIN_HEIGHT + gapsNoChart;
+          const escalationCount = Number(state.escalationsData?.total) ||
+            (Array.isArray(state.escalationsData?.items) ? state.escalationsData.items.length : 0);
+          const chartAllowed = escalationCount <= CHART_MAX_ESCALATIONS;
+          const showChart = chartAllowed && remaining >= ESCALATION_MIN_HEIGHT + CHART_MIN_HEIGHT + gapsNoChart;
           let activityTarget = activityNatural;
           let escalationTarget;
           let chartHeight = 0;
@@ -184,6 +192,15 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
           const activityHeaderHeight = activityScroll.querySelector("thead")?.getBoundingClientRect().height || 0;
           const activityMin = activityChrome + activityHeaderHeight + 40;
+          if (splitMode) {
+            const tenRowHeight = activityChrome + measureTableScrollHeight(
+              activityScroll,
+              activityRowSelector,
+              expandedDetailHeight,
+              activityVisibleRows
+            );
+            if (tenRowHeight > 0) activityTarget = Math.min(activityTarget, tenRowHeight);
+          }
           if (activityTarget > analysisHeight - ESCALATION_MIN_HEIGHT - gapsNoChart) {
             activityTarget = Math.max(activityMin, analysisHeight - ESCALATION_MIN_HEIGHT - gapsNoChart);
             escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, analysisHeight - activityTarget - gapsNoChart);
@@ -194,8 +211,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
           fitTableScroll(
             activityScroll,
-            ":scope > tbody > tr:not(.aho-sla-details-row)",
-            ACTIVITY_VISIBLE_ROWS,
+            activityRowSelector,
+            activityVisibleRows,
             expandedDetailHeight,
             activityTarget - activityChrome
           );
@@ -226,8 +243,8 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           const targetScrollHeight = Math.max(1, analysisHeight - activityChrome);
           fitTableScroll(
             activityScroll,
-            ":scope > tbody > tr:not(.aho-sla-details-row)",
-            ACTIVITY_VISIBLE_ROWS,
+            activityRowSelector,
+            activityVisibleRows,
             expandedDetailHeight,
             targetScrollHeight
           );
@@ -386,6 +403,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   const commitMonthSelection = (months) => {
     const selected = months.length ? months : getSelectedMonths(state);
+    closePeriod();
     state.months = new Set(selected);
     state.page = 1;
     resetActivityScroll = true;
@@ -650,6 +668,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     if (!target || !target.matches("[data-aho-office-year]")) return;
 
     state.year = Number(target.value);
+    closePeriod();
     state.page = 1;
     const monthsForYear = state.periods
       .filter((period) => period.year === state.year)
@@ -1063,6 +1082,7 @@ function renderActivitySkeleton(state) {
 function renderActivityTable(summary, state, motion = {}) {
   const allRows = summary?.rows || [];
   const monthlyMode = getSelectedMonths(state).length > 1;
+  const splitMode = shouldShowAhoOfficeExtras(state);
   const pageCount = Math.ceil(allRows.length / PAGE_SIZE);
   const page = Math.min(Math.max(state.page, 1), Math.max(pageCount, 1));
   const start = (page - 1) * PAGE_SIZE;
@@ -1075,7 +1095,7 @@ function renderActivityTable(summary, state, motion = {}) {
     <div class="aho-office-activity-layout${state.analysisOpen ? " is-analysis-open" : ""}${motion.analysisEntering ? " is-analysis-entering" : ""}">
       <div class="aho-office-left-column">
       <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
-        <header class="aho-office-panel__header">
+        <header class="aho-office-panel__header${splitMode ? " aho-office-activity-header--split" : ""}">
           <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
         <div>
           <h2 id="ahoOfficeActivityTitle">Aktivitas problem per ${monthlyMode ? "bulan" : "tanggal"}</h2>
@@ -1109,7 +1129,7 @@ function renderActivityTable(summary, state, motion = {}) {
       </div>
 
       ${allRows.length ? `
-        <footer class="mpc-table__footer${monthlyMode ? " aho-office-activity-footer--monthly" : ""}">
+        <footer class="mpc-table__footer${monthlyMode ? " aho-office-activity-footer--monthly" : ""}${splitMode ? " aho-office-activity-footer--split" : ""}">
           ${monthlyMode ? "" : `<div class="mpc-table__count" aria-live="polite">${rangeLabel}</div>`}
           <div class="mpc-table__footer-right">
             ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
@@ -1245,41 +1265,61 @@ function getAhoOfficeMonthlyChartData(state) {
 
 function renderAhoOfficeMonthlyChart(state) {
   if (!shouldShowAhoOfficeExtras(state)) return "";
+  const escalationCount = Number(state.escalationsData?.total) ||
+    (Array.isArray(state.escalationsData?.items) ? state.escalationsData.items.length : 0);
+  if (escalationCount > CHART_MAX_ESCALATIONS) return "";
+
   const data = getAhoOfficeMonthlyChartData(state);
-  const maxProblems = Math.max(...data.map((item) => item.problems), 1);
-  const width = 600;
-  const height = 180;
-  const left = 34;
-  const right = 10;
-  const top = 18;
-  const bottom = 30;
+  const maxProblems = Math.max(...data.map((item) => item.problems), 0);
+  const niceMax = Math.max(100, Math.ceil(maxProblems / 100) * 100);
+  const maxEscalations = Math.max(...data.map((item) => item.escalations), 1);
+  const width = 620;
+  const height = 170;
+  const left = 44;
+  const right = 12;
+  const top = 12;
+  const bottom = 26;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const step = plotWidth / data.length;
-  const barWidth = Math.min(24, step * 0.48);
-  const yFor = (value) => top + plotHeight - (Math.max(0, value) / maxProblems) * plotHeight;
-  const bars = data.map((item, index) => {
-    const x = left + step * index + (step - barWidth) / 2;
-    const y = yFor(item.problems);
+  const barWidth = Math.min(18, step * 0.38);
+  const yForProblems = (value) => top + plotHeight - (Math.max(0, value) / niceMax) * plotHeight;
+  const yForEscalations = (value) => top + plotHeight - (Math.max(0, value) / maxEscalations) * plotHeight;
+  const tickCount = 4;
+  const grid = Array.from({ length: tickCount + 1 }, (_, index) => {
+    const value = niceMax - (niceMax / tickCount) * index;
+    const y = yForProblems(value);
     return `
-      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${(top + plotHeight - y).toFixed(1)}" rx="4" fill="#60A5FA" />
-      <text x="${(x + barWidth / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>
-      <text x="${(left + step * index + step / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" class="aho-office-chart__label">${escapeHtml(item.label)}</text>`;
+      <line x1="${left}" y1="${y.toFixed(1)}" x2="${width - right}" y2="${y.toFixed(1)}" class="aho-office-chart__grid" />
+      <text x="${left - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" class="aho-office-chart__tick">${NUMBER_FORMAT.format(Math.round(value))}</text>`;
+  }).join("");
+  const bars = data.map((item, index) => {
+    const rawX = left + step * index + (step - barWidth) / 2;
+    const x = Math.max(left, Math.min(width - right - barWidth, rawX));
+    const y = yForProblems(item.problems);
+    return `
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${(top + plotHeight - y).toFixed(1)}" rx="3" class="aho-office-chart__bar" />
+      <text x="${(x + barWidth / 2).toFixed(1)}" y="${(y - 4).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>
+      <text x="${(left + step * index + step / 2).toFixed(1)}" y="${height - 7}" text-anchor="middle" class="aho-office-chart__label">${escapeHtml(item.label)}</text>`;
   }).join("");
   const linePoints = data.map((item, index) => {
     const x = left + step * index + step / 2;
-    return `${x.toFixed(1)},${yFor(item.escalations).toFixed(1)}`;
+    return `${x.toFixed(1)},${yForEscalations(item.escalations).toFixed(1)}`;
   }).join(" ");
+  const points = data.map((item, index) => {
+    const x = left + step * index + step / 2;
+    const y = yForEscalations(item.escalations);
+    return `
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" class="aho-office-chart__point" />
+      <text x="${x.toFixed(1)}" y="${(y - 7).toFixed(1)}" text-anchor="middle" class="aho-office-chart__escalation-value">${NUMBER_FORMAT.format(item.escalations)}</text>`;
+  }).join("");
 
   return `
     <section class="aho-office-panel aho-office-chart" id="ahoOfficeMonthlyChart"
       aria-labelledby="ahoOfficeChartTitle" hidden>
-      <header class="aho-office-panel__header">
-        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("bar-chart-2", { size: 20 })}</span>
-        <div>
-          <h2 id="ahoOfficeChartTitle">Rekap Problem Bulanan</h2>
-          <p>${state.year} · Jan–Des</p>
-        </div>
+      <header class="aho-office-panel__header aho-office-chart__header">
+        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("bar-chart-2", { size: 18 })}</span>
+        <h2 id="ahoOfficeChartTitle">Rekap Problem Bulanan</h2>
         <div class="aho-office-chart__legend" aria-hidden="true">
           <span><i class="aho-office-chart__dot aho-office-chart__dot--problem"></i>Total Problem</span>
           <span><i class="aho-office-chart__dot aho-office-chart__dot--escalation"></i>Eskalasi</span>
@@ -1287,13 +1327,11 @@ function renderAhoOfficeMonthlyChart(state) {
       </header>
       <div class="aho-office-chart__body">
         <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik total problem dan eskalasi per bulan ${state.year}" preserveAspectRatio="xMidYMid meet">
+          ${grid}
           <line x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}" class="aho-office-chart__axis" />
           ${bars}
           <polyline points="${linePoints}" class="aho-office-chart__line" />
-          ${data.map((item, index) => {
-            const x = left + step * index + step / 2;
-            return `<circle cx="${x.toFixed(1)}" cy="${yFor(item.escalations).toFixed(1)}" r="4.5" class="aho-office-chart__point" />`;
-          }).join("")}
+          ${points}
         </svg>
       </div>
     </section>`;
@@ -1599,12 +1637,12 @@ function renderOfficeDetailSkeletonRows(cellCount = 8) {
   `).join("");
 }
 
-function measureTableScrollHeight(scroll, rowSelector, extraHeight = 0) {
+function measureTableScrollHeight(scroll, rowSelector, extraHeight = 0, maxRows = Infinity) {
   if (!scroll) return 0;
   const table = scroll.querySelector("table");
   const head = table?.querySelector("thead");
   if (!head) return 0;
-  const rows = Array.from(table.querySelectorAll(rowSelector) || []);
+  const rows = Array.from(table.querySelectorAll(rowSelector) || []).slice(0, maxRows);
   const headerHeight = head.getBoundingClientRect().height;
   const bodyHeight = rows.reduce((total, row) => {
     const style = getComputedStyle(row);

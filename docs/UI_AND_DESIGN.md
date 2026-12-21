@@ -305,14 +305,19 @@ No. Problem, Problem time, User Name, Dept, PIC Problem, Solving time), hanya
 baris `IT Call Center`, dan scrollnya disembunyikan; kolom Sub module dihilangkan,
 sedangkan Information tampil sebagai tooltip abu saat hover pada No. Problem.
 Header kartu ini dipangkas hanya pada dimensi vertikal, bukan horizontal.
-Subjudulnya memakai format `X eskalasi · Y bulan`. Footer tabel aktivitas
-multi-bulan tidak menampilkan teks rentang dan dibuat lebih pendek. Rekap Problem
-Bulanan menampilkan Jan–Des untuk tahun terpilih dengan bar biru Total Problem dan
-garis kuning Eskalasi; grafik dimunculkan bila masih ada ruang minimum untuk
-kartu eskalasi dan grafik, dan eskalasi boleh di-scroll bila isinya lebih panjang.
-Bila keduanya benar-benar tidak muat, grafik tidak dirender. Di ≤900px kartu
-analisis ditumpuk di bawah kartu aktivitas dan kedua kartu tambahan tidak
-ditampilkan; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
+Subjudulnya memakai format `X eskalasi · Y bulan`. Pada mode split, header kartu
+aktivitas disamakan tingginya dengan header eskalasi, footer aktivitas dibuat
+lebih pendek tanpa teks rentang, dan viewport aktivitas dibatasi 10 baris (data
+halaman tetap 15 baris dan bisa di-scroll). Pemilih periode otomatis tertutup
+setelah bulan dipilih, baik lewat klik maupun drag. Rekap Problem Bulanan
+menampilkan Jan–Des untuk tahun terpilih dengan sumbu Y berupa angka dari bawah
+ke atas, bar biru Total Problem di dalam kolom bulan, dan garis kuning Eskalasi
+dengan skala sendiri disertai label nilai. Header grafik hanya berisi judul dan
+legenda. Grafik tidak dirender bila jumlah eskalasi melebihi 10 baris; selain itu
+grafik dimunculkan bila masih ada ruang minimum untuk kartu eskalasi dan grafik,
+dan eskalasi boleh di-scroll bila isinya lebih panjang. Di ≤900px kartu analisis
+ditumpuk di bawah kartu aktivitas dan kedua kartu tambahan tidak ditampilkan;
+di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil

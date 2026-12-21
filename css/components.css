@@ -7403,9 +7403,23 @@
   min-width: 0;
 }
 
+.aho-office-activity-header--split {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.aho-office-activity-header--split p {
+  margin-top: 2px;
+}
+
 .aho-office-activity-footer--monthly {
   min-height: 34px;
   padding: 5px 15px;
+}
+
+.aho-office-activity-footer--split {
+  min-height: 26px;
+  padding: 2px 12px;
 }
 
 .aho-office-escalation .aho-office-table-scroll,
@@ -7489,11 +7503,20 @@
   background: #f59e0b;
 }
 
+.aho-office-chart__header {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.aho-office-chart__header h2 {
+  font-size: 13px;
+}
+
 .aho-office-chart__body {
   display: flex;
   align-items: stretch;
   min-height: 0;
-  padding: 8px 10px 10px;
+  padding: 4px 8px 6px;
 }
 
 .aho-office-chart__body svg {
@@ -7503,8 +7526,28 @@
 }
 
 .aho-office-chart__axis {
-  stroke: #dbe4ef;
+  stroke: #bccadd;
   stroke-width: 1;
+}
+
+.aho-office-chart__grid {
+  stroke: #e6ecf5;
+  stroke-width: 1;
+}
+
+.aho-office-chart__tick {
+  fill: #64748b;
+  font-size: 9px;
+}
+
+.aho-office-chart__bar {
+  fill: #60a5fa;
+}
+
+.aho-office-chart__escalation-value {
+  fill: #b45309;
+  font-size: 9px;
+  font-weight: 700;
 }
 
 .aho-office-chart__value {
