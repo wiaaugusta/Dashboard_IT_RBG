@@ -2,9 +2,11 @@ import { getSession } from "../auth.js";
 import {
   getAhoOfficeAnalysisCache,
   getAhoOfficeDetailsCache,
+  getAhoOfficeEscalationsCache,
   getAhoOfficeSummaryCache,
   loadAhoOfficeAnalysisCached,
   loadAhoOfficeDetailsCached,
+  loadAhoOfficeEscalationsCached,
   loadAhoOfficeSummaryCached
 } from "../aho-office-cache.js";
 import { icon } from "../icons.js";
@@ -22,6 +24,9 @@ const OFFICE_ROLES = new Set(["ADMIN", "IT_OFFICE"]);
 const PAGE_SIZE = 15;
 const ACTIVITY_VISIBLE_ROWS = 15;
 const DETAIL_VISIBLE_ROWS = 10;
+const EXTRA_CARD_GAP = 14;
+const CHART_MIN_HEIGHT = 170;
+const ESCALATION_MIN_HEIGHT = 120;
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: index + 1,
   label: formatAhoOfficeMonth(index + 1)
@@ -70,6 +75,9 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     analysisData: null,
     analysisLoading: false,
     analysisError: "",
+    escalationsData: null,
+    escalationsLoading: false,
+    escalationsError: "",
     hasLoaded: false,
     loading: true,
     periodOpen: false,
@@ -139,22 +147,92 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       const activityPanel = page.querySelector(".aho-office-activity");
       if (activityPanel) {
         const analysisHeight = analysisCard.getBoundingClientRect().height;
-        const scrollHeight = activityScroll.getBoundingClientRect().height;
-        const panelHeight = activityPanel.getBoundingClientRect().height;
-        const chromeHeight = Math.max(0, panelHeight - scrollHeight);
-        const targetScrollHeight = Math.max(1, analysisHeight - chromeHeight);
-        fitTableScroll(
+        const activityChrome = Math.max(0, activityPanel.getBoundingClientRect().height - activityScroll.getBoundingClientRect().height);
+        const activityNatural = activityChrome + measureTableScrollHeight(
           activityScroll,
           ":scope > tbody > tr:not(.aho-sla-details-row)",
-          ACTIVITY_VISIBLE_ROWS,
-          expandedDetailHeight,
-          targetScrollHeight
+          expandedDetailHeight
         );
-        const currentPanelHeight = activityPanel.getBoundingClientRect().height;
-        const difference = analysisHeight - currentPanelHeight;
-        if (Math.abs(difference) >= 1) {
-          const currentMax = parseFloat(activityScroll.style.maxHeight) || scrollHeight;
-          activityScroll.style.maxHeight = `${Math.max(1, Math.ceil(currentMax + difference))}px`;
+        const escalationPanel = page.querySelector(".aho-office-escalation");
+        const escalationScroll = escalationPanel?.querySelector(".aho-office-table-scroll");
+        const chartPanel = page.querySelector(".aho-office-chart");
+        const escalationsReady = escalationPanel && escalationScroll &&
+          !state.escalationsLoading && !state.escalationsError && state.escalationsData;
+
+        if (escalationsReady) {
+          const escalationChrome = Math.max(0, escalationPanel.getBoundingClientRect().height - escalationScroll.getBoundingClientRect().height);
+          const escalationNatural = escalationChrome + measureTableScrollHeight(escalationScroll, "tbody > tr");
+          const gapsWithChart = EXTRA_CARD_GAP * 2;
+          const gapsNoChart = EXTRA_CARD_GAP;
+          const showChart = activityNatural + escalationNatural + CHART_MIN_HEIGHT + gapsWithChart <= analysisHeight;
+          let activityTarget = activityNatural;
+          let escalationTarget;
+          let chartHeight = 0;
+
+          if (showChart) {
+            escalationTarget = escalationNatural;
+            chartHeight = analysisHeight - activityNatural - escalationNatural - gapsWithChart;
+          } else {
+            chartPanel.hidden = true;
+            chartPanel.style.height = "";
+            escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, analysisHeight - activityNatural - gapsNoChart);
+          }
+
+          const activityHeaderHeight = activityScroll.querySelector("thead")?.getBoundingClientRect().height || 0;
+          const activityMin = activityChrome + activityHeaderHeight + 40;
+          if (activityTarget > analysisHeight - ESCALATION_MIN_HEIGHT - gapsNoChart) {
+            activityTarget = Math.max(activityMin, analysisHeight - ESCALATION_MIN_HEIGHT - gapsNoChart);
+            escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, analysisHeight - activityTarget - gapsNoChart);
+            chartPanel.hidden = true;
+            chartPanel.style.height = "";
+            chartHeight = 0;
+          }
+
+          fitTableScroll(
+            activityScroll,
+            ":scope > tbody > tr:not(.aho-sla-details-row)",
+            ACTIVITY_VISIBLE_ROWS,
+            expandedDetailHeight,
+            activityTarget - activityChrome
+          );
+          fitTableScroll(
+            escalationScroll,
+            "tbody > tr",
+            1000,
+            0,
+            escalationTarget - escalationChrome
+          );
+          if (chartHeight > 0 && chartPanel) {
+            chartPanel.hidden = false;
+            chartPanel.style.height = `${Math.ceil(chartHeight)}px`;
+          }
+
+          const leftColumn = page.querySelector(".aho-office-left-column");
+          const difference = analysisHeight - (leftColumn?.getBoundingClientRect().height || 0);
+          if (Math.abs(difference) >= 1) {
+            if (chartHeight > 0 && chartPanel && !chartPanel.hidden) {
+              chartPanel.style.height = `${Math.max(CHART_MIN_HEIGHT, chartPanel.getBoundingClientRect().height + difference)}px`;
+            } else {
+              const currentMax = parseFloat(escalationScroll.style.maxHeight) || escalationScroll.getBoundingClientRect().height;
+              escalationScroll.style.maxHeight = `${Math.max(1, Math.ceil(currentMax + difference))}px`;
+            }
+          }
+        } else {
+          const scrollHeight = activityScroll.getBoundingClientRect().height;
+          const targetScrollHeight = Math.max(1, analysisHeight - activityChrome);
+          fitTableScroll(
+            activityScroll,
+            ":scope > tbody > tr:not(.aho-sla-details-row)",
+            ACTIVITY_VISIBLE_ROWS,
+            expandedDetailHeight,
+            targetScrollHeight
+          );
+          const currentPanelHeight = activityPanel.getBoundingClientRect().height;
+          const difference = analysisHeight - currentPanelHeight;
+          if (Math.abs(difference) >= 1) {
+            const currentMax = parseFloat(activityScroll.style.maxHeight) || scrollHeight;
+            activityScroll.style.maxHeight = `${Math.max(1, Math.ceil(currentMax + difference))}px`;
+          }
         }
       }
     } else {
@@ -221,6 +299,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       if (event.matches === desktopDetailColumns) return;
       desktopDetailColumns = event.matches;
       if (state.analysisOpen && container.contains(page)) render();
+      if (event.matches && isSplitAnalysis() && !state.escalationsData) loadEscalations();
     };
     if (typeof detailColumnsQuery.addEventListener === "function") {
       detailColumnsQuery.addEventListener("change", onDetailColumnsChange);
@@ -254,6 +333,19 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   };
 
   const DETAIL_LIMIT = 100;
+
+  const isSplitAnalysis = () => shouldShowAhoOfficeExtras(state);
+
+  const getEscalationsQuery = () => ({
+    year: state.year,
+    months: getSelectedMonths(state)
+  });
+
+  const clearEscalations = () => {
+    state.escalationsData = null;
+    state.escalationsLoading = false;
+    state.escalationsError = "";
+  };
 
   const clearExpandedDate = () => {
     state.expandedDate = "";
@@ -295,8 +387,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     resetActivityScroll = true;
     clearExpandedDate();
     state.analysisData = null;
+    clearEscalations();
     render();
     if (state.analysisOpen) loadAnalysis();
+    if (isSplitAnalysis()) loadEscalations();
     page.querySelector("[data-aho-office-period-toggle]")?.focus();
   };
 
@@ -383,10 +477,42 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     }
   };
 
+  const loadEscalations = async (forceRefresh = false) => {
+    if (!isSplitAnalysis()) return;
+    const query = getEscalationsQuery();
+    const requestKey = `${query.year}|${query.months.join(",")}`;
+    state.escalationsLoading = true;
+    state.escalationsError = "";
+    render();
+
+    try {
+      const result = await loadAhoOfficeEscalationsCached(session, query, { forceRefresh });
+      if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+      if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
+      if (!result?.success) throw new Error(result?.message || "Detail eskalasi AHO Office gagal dimuat.");
+      state.escalationsData = result.data;
+    } catch (error) {
+      if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
+      if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
+      state.escalationsError = error.message || "Detail eskalasi AHO Office gagal dimuat.";
+      console.error("[aho-office-summary.js] Detail eskalasi AHO Office gagal dimuat:", error);
+    } finally {
+      if (
+        getSession()?.sessionToken === session.sessionToken &&
+        container.contains(page) &&
+        `${state.year}|${getSelectedMonths(state).join(",")}` === requestKey
+      ) {
+        state.escalationsLoading = false;
+        render();
+      }
+    }
+  };
+
   const closeAnalysis = () => {
     state.analysisOpen = false;
     state.analysisLoading = false;
     state.analysisError = "";
+    clearEscalations();
     render();
     page.querySelector("[data-aho-office-analysis-toggle]")?.focus();
   };
@@ -417,10 +543,20 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     state.analysisData = matches ? cached : null;
     state.analysisLoading = !matches;
     state.analysisError = "";
+    const splitAnalysis = isSplitAnalysis();
+    const cachedEscalations = splitAnalysis
+      ? getAhoOfficeEscalationsCache(session, getEscalationsQuery())
+      : null;
+    const escalationMatches = cachedEscalations && cachedEscalations.year === state.year &&
+      sameOfficeMonths(cachedEscalations.months, months);
+    state.escalationsData = escalationMatches ? cachedEscalations : null;
+    state.escalationsLoading = splitAnalysis && !escalationMatches;
+    state.escalationsError = "";
     pendingAnalysisEnter = !prefersReducedMotion();
     analysisAnimating = pendingAnalysisEnter;
     render();
     loadAnalysis();
+    if (splitAnalysis) loadEscalations();
     page.querySelector("[data-aho-office-analysis-close]")?.focus();
   };
 
@@ -520,8 +656,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     resetActivityScroll = true;
     clearExpandedDate();
     state.analysisData = null;
+    clearEscalations();
     render();
     if (state.analysisOpen) loadAnalysis();
+    if (isSplitAnalysis()) loadEscalations();
     page.querySelector("[data-aho-office-year]")?.focus();
   });
 
@@ -532,6 +670,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     const detailToggle = target?.closest("[data-aho-office-details]");
     const analysisToggle = target?.closest("[data-aho-office-analysis-toggle], [data-aho-office-analysis-close]");
     const analysisRetry = target?.closest("[data-aho-office-analysis-retry]");
+    const escalationRetry = target?.closest("[data-aho-office-escalation-retry]");
     const retrySummaryButton = target?.closest("[data-aho-office-refresh]");
     const retryDetailsButton = target?.closest("[data-aho-office-retry-details]");
 
@@ -565,6 +704,11 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
     if (analysisRetry) {
       loadAnalysis(true);
+      return;
+    }
+
+    if (escalationRetry) {
+      loadEscalations(true);
       return;
     }
 
@@ -925,6 +1069,7 @@ function renderActivityTable(summary, state, motion = {}) {
 
   return `
     <div class="aho-office-activity-layout${state.analysisOpen ? " is-analysis-open" : ""}${motion.analysisEntering ? " is-analysis-entering" : ""}">
+      <div class="aho-office-left-column">
       <section class="aho-office-panel aho-office-activity" id="ahoOfficeActivity" aria-labelledby="ahoOfficeActivityTitle">
         <header class="aho-office-panel__header">
           <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
@@ -974,6 +1119,9 @@ function renderActivityTable(summary, state, motion = {}) {
         </div>
       `}
       </section>
+      ${renderAhoOfficeEscalationCard(state)}
+      ${renderAhoOfficeMonthlyChart(state)}
+      </div>
       ${renderAnalysisPanel(state)}
     </div>
   `;
@@ -1011,6 +1159,141 @@ function getAnalysisPicTotals(pics) {
       ? durations.reduce((total, value) => total + value, 0) / durations.length
       : null
   };
+}
+
+function renderAhoOfficeEscalationCard(state) {
+  if (!shouldShowAhoOfficeExtras(state)) return "";
+  const data = state.escalationsData;
+  const months = getSelectedMonths(state);
+  const matches = data && data.year === state.year && sameOfficeMonths(data.months, months);
+  const items = matches && Array.isArray(data.items) ? data.items : [];
+  let content;
+
+  if (state.escalationsLoading) {
+    content = `
+      <table class="aho-office-table aho-office-escalation__table">
+        <thead><tr>
+          <th scope="col">No</th><th scope="col">No. Problem</th><th scope="col">Sub module</th>
+          <th scope="col">Problem time</th><th scope="col">User Name</th><th scope="col">Dept</th>
+          <th scope="col">PIC Problem</th><th scope="col">Solving time</th>
+        </tr></thead>
+        <tbody>${renderOfficeDetailSkeletonRows(8)}</tbody>
+      </table>`;
+  } else if (state.escalationsError) {
+    content = `
+      <div class="aho-office-escalation__empty" role="alert">
+        ${escapeHtml(state.escalationsError)}
+        <button class="aho-office-button" type="button" data-aho-office-escalation-retry>Muat ulang</button>
+      </div>`;
+  } else if (!items.length) {
+    content = `<div class="aho-office-escalation__empty">Tidak ada eskalasi pada periode ini.</div>`;
+  } else {
+    content = `
+      <table class="aho-office-table aho-office-escalation__table">
+        <thead><tr>
+          <th scope="col">No</th><th scope="col">No. Problem</th><th scope="col">Sub module</th>
+          <th scope="col">Problem time</th><th scope="col">User Name</th><th scope="col">Dept</th>
+          <th scope="col">PIC Problem</th><th scope="col">Solving time</th>
+        </tr></thead>
+        <tbody>
+          ${items.map((item, index) => `
+            <tr>
+              <td data-label="No">${index + 1}</td>
+              <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
+              <td data-label="Sub module">${escapeHtml(item?.subModule || "—")}</td>
+              <td data-label="Problem time">${escapeHtml(formatAhoOfficeProblemTime(item?.problemTime))}</td>
+              <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
+              <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>
+              <td data-label="PIC Problem">${escapeHtml(item?.picProblem || "—")}</td>
+              <td data-label="Solving time">${item?.slaAho ? escapeHtml(formatAhoSlaDuration(item.slaAho)) : "—"}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>`;
+  }
+
+  return `
+    <section class="aho-office-panel aho-office-escalation" id="ahoOfficeEscalation"
+      aria-labelledby="ahoOfficeEscalationTitle">
+      <header class="aho-office-panel__header">
+        <span class="aho-office-panel__icon aho-office-panel__icon--danger" aria-hidden="true">${icon("alert-circle", { size: 20 })}</span>
+        <div>
+          <h2 id="ahoOfficeEscalationTitle">Detail Eskalasi</h2>
+          <p>${matches ? NUMBER_FORMAT.format(data.total || items.length) : "—"} eskalasi · Security Level IT Call Center</p>
+        </div>
+      </header>
+      <div class="aho-office-escalation__table-area">
+        <div class="aho-office-table-scroll">${content}</div>
+      </div>
+    </section>`;
+}
+
+function getAhoOfficeMonthlyChartData(state) {
+  return MONTHS.map((month) => {
+    const summary = (state.summaryData?.summaries || [])
+      .find((item) => item.year === state.year && item.month === month.value);
+    return {
+      label: month.label,
+      problems: Number(summary?.totalProblems) || 0,
+      escalations: Number(summary?.totalEscalations) || 0
+    };
+  });
+}
+
+function renderAhoOfficeMonthlyChart(state) {
+  if (!shouldShowAhoOfficeExtras(state)) return "";
+  const data = getAhoOfficeMonthlyChartData(state);
+  const maxProblems = Math.max(...data.map((item) => item.problems), 1);
+  const width = 600;
+  const height = 180;
+  const left = 34;
+  const right = 10;
+  const top = 18;
+  const bottom = 30;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const step = plotWidth / data.length;
+  const barWidth = Math.min(24, step * 0.48);
+  const yFor = (value) => top + plotHeight - (Math.max(0, value) / maxProblems) * plotHeight;
+  const bars = data.map((item, index) => {
+    const x = left + step * index + (step - barWidth) / 2;
+    const y = yFor(item.problems);
+    return `
+      <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${(top + plotHeight - y).toFixed(1)}" rx="4" fill="#60A5FA" />
+      <text x="${(x + barWidth / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>
+      <text x="${(left + step * index + step / 2).toFixed(1)}" y="${height - 8}" text-anchor="middle" class="aho-office-chart__label">${escapeHtml(item.label)}</text>`;
+  }).join("");
+  const linePoints = data.map((item, index) => {
+    const x = left + step * index + step / 2;
+    return `${x.toFixed(1)},${yFor(item.escalations).toFixed(1)}`;
+  }).join(" ");
+
+  return `
+    <section class="aho-office-panel aho-office-chart" id="ahoOfficeMonthlyChart"
+      aria-labelledby="ahoOfficeChartTitle" hidden>
+      <header class="aho-office-panel__header">
+        <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("bar-chart-2", { size: 20 })}</span>
+        <div>
+          <h2 id="ahoOfficeChartTitle">Rekap Problem Bulanan</h2>
+          <p>${state.year} · Jan–Des</p>
+        </div>
+        <div class="aho-office-chart__legend" aria-hidden="true">
+          <span><i class="aho-office-chart__dot aho-office-chart__dot--problem"></i>Total Problem</span>
+          <span><i class="aho-office-chart__dot aho-office-chart__dot--escalation"></i>Eskalasi</span>
+        </div>
+      </header>
+      <div class="aho-office-chart__body">
+        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik total problem dan eskalasi per bulan ${state.year}" preserveAspectRatio="xMidYMid meet">
+          <line x1="${left}" y1="${top + plotHeight}" x2="${width - right}" y2="${top + plotHeight}" class="aho-office-chart__axis" />
+          ${bars}
+          <polyline points="${linePoints}" class="aho-office-chart__line" />
+          ${data.map((item, index) => {
+            const x = left + step * index + step / 2;
+            return `<circle cx="${x.toFixed(1)}" cy="${yFor(item.escalations).toFixed(1)}" r="4.5" class="aho-office-chart__point" />`;
+          }).join("")}
+        </svg>
+      </div>
+    </section>`;
 }
 
 function renderAnalysisPanel(state) {
@@ -1209,6 +1492,14 @@ function hasDesktopDetailColumns() {
   return window.matchMedia("(min-width: 901px)").matches;
 }
 
+function shouldShowAhoOfficeExtras(state) {
+  return Boolean(
+    state?.analysisOpen &&
+    getSelectedMonths(state).length > 1 &&
+    hasDesktopDetailColumns()
+  );
+}
+
 function renderOfficeDetailsRow(row, state, motion = {}) {
   const expanded = state.expandedDate === row.dateKey;
   if (!expanded) {
@@ -1303,6 +1594,26 @@ function renderOfficeDetailSkeletonRows(cellCount = 8) {
       `).join("")}
     </tr>
   `).join("");
+}
+
+function measureTableScrollHeight(scroll, rowSelector, extraHeight = 0) {
+  if (!scroll) return 0;
+  const table = scroll.querySelector("table");
+  const head = table?.querySelector("thead");
+  if (!head) return 0;
+  const rows = Array.from(table.querySelectorAll(rowSelector) || []);
+  const headerHeight = head.getBoundingClientRect().height;
+  const bodyHeight = rows.reduce((total, row) => {
+    const style = getComputedStyle(row);
+    return total
+      + row.getBoundingClientRect().height
+      + (parseFloat(style.marginTop) || 0)
+      + (parseFloat(style.marginBottom) || 0);
+  }, 0);
+  const style = getComputedStyle(scroll);
+  const boxExtra = ["borderTopWidth", "borderBottomWidth", "paddingTop", "paddingBottom"]
+    .reduce((total, prop) => total + (parseFloat(style[prop]) || 0), 0);
+  return headerHeight + bodyHeight + extraHeight + boxExtra + 1;
 }
 
 function fitTableScroll(scroll, rowSelector, visibleRows = ACTIVITY_VISIBLE_ROWS, extraHeight = 0, targetHeight = null) {

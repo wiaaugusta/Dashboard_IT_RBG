@@ -12,6 +12,7 @@
 import {
   loadSlaAhoOfficeAnalysis,
   loadSlaAhoOfficeDetails,
+  loadSlaAhoOfficeEscalations,
   loadSlaAhoOfficeSummary
 } from "./api.js";
 
@@ -21,6 +22,8 @@ const DETAIL_CACHE = new Map();
 const DETAIL_REQUESTS = new Map();
 const ANALYSIS_CACHE = new Map();
 const ANALYSIS_REQUESTS = new Map();
+const ESCALATION_CACHE = new Map();
+const ESCALATION_REQUESTS = new Map();
 let activeOwner = "";
 
 function ownerKey(session) {
@@ -34,6 +37,8 @@ function clearMemoryCache() {
   DETAIL_REQUESTS.clear();
   ANALYSIS_CACHE.clear();
   ANALYSIS_REQUESTS.clear();
+  ESCALATION_CACHE.clear();
+  ESCALATION_REQUESTS.clear();
 }
 
 function activateOwner(session) {
@@ -87,6 +92,23 @@ function isValidAnalysis(data) {
 function analysisSuffix(query) {
   var months = Array.isArray(query.months) ? query.months : [];
   return ["analysis-v3", Number(query.year), months.slice().sort(function (a, b) { return a - b; }).join(",")].join(":");
+}
+
+function isValidEscalations(data) {
+  return Boolean(
+    data &&
+    data.api === "sla-aho-office-escalations-v1" &&
+    Number.isInteger(data.year) &&
+    Array.isArray(data.months) &&
+    Array.isArray(data.items) &&
+    data.items.length <= 1000 &&
+    Number.isInteger(data.total)
+  );
+}
+
+function escalationSuffix(query) {
+  var months = Array.isArray(query.months) ? query.months : [];
+  return ["escalations-v1", Number(query.year), months.slice().sort(function (a, b) { return a - b; }).join(",")].join(":");
 }
 
 function detailSuffix(query) {
@@ -231,6 +253,50 @@ export async function loadAhoOfficeAnalysisCached(session, query, options = {}) 
     });
 
   ANALYSIS_REQUESTS.set(key, request);
+  return request;
+}
+
+export function getAhoOfficeEscalationsCache(session, query) {
+  if (!session?.sessionToken) return null;
+  const owner = activateOwner(session);
+  return ESCALATION_CACHE.get(owner + "|" + escalationSuffix(query)) || null;
+}
+
+export async function loadAhoOfficeEscalationsCached(session, query, options = {}) {
+  if (!session?.sessionToken) {
+    throw new Error("Sesi login tidak tersedia untuk memuat eskalasi AHO Office.");
+  }
+
+  const owner = activateOwner(session);
+  const suffix = escalationSuffix(query);
+  const key = owner + "|" + suffix;
+  if (!options.forceRefresh) {
+    const cached = ESCALATION_CACHE.get(key);
+    if (cached) return { success: true, data: cached };
+  }
+  if (!options.forceRefresh && ESCALATION_REQUESTS.has(key)) return ESCALATION_REQUESTS.get(key);
+
+  const request = loadSlaAhoOfficeEscalations({
+    year: query.year,
+    months: Array.isArray(query.months) ? query.months : [],
+    refresh: options.forceRefresh ? true : undefined,
+    sessionToken: session.sessionToken
+  })
+    .then((result) => {
+      if (ESCALATION_REQUESTS.get(key) === request) ESCALATION_REQUESTS.delete(key);
+      if (!result?.success) return result;
+      if (!isValidEscalations(result.data)) {
+        throw new Error("Respons eskalasi AHO Office tidak valid.");
+      }
+      if (activeOwner === owner) ESCALATION_CACHE.set(key, result.data);
+      return result;
+    })
+    .catch((error) => {
+      if (ESCALATION_REQUESTS.get(key) === request) ESCALATION_REQUESTS.delete(key);
+      throw error;
+    });
+
+  ESCALATION_REQUESTS.set(key, request);
   return request;
 }
 
