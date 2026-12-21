@@ -7403,6 +7403,11 @@
   min-width: 0;
 }
 
+.aho-office-activity-footer--monthly {
+  min-height: 34px;
+  padding: 5px 15px;
+}
+
 .aho-office-escalation .aho-office-table-scroll,
 .aho-office-chart .aho-office-table-scroll {
   scrollbar-width: none;
@@ -7416,9 +7421,22 @@
   display: none;
 }
 
+.aho-office-escalation__header {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.aho-office-escalation__header p {
+  margin-top: 2px;
+}
+
 .aho-office-escalation__table {
-  min-width: 680px;
+  min-width: 560px;
   font-size: 11px;
+}
+
+.aho-office-escalation__problem {
+  cursor: help;
 }
 
 .aho-office-escalation__table thead th {

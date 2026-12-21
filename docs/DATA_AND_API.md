@@ -1696,7 +1696,10 @@ cache server dan membaca ulang sheet.
   pengiriman ke 1000 baris pertama. Frontend menyimpan cache memori per
   `role|NIK` + tahun + daftar bulan dengan prefix `escalations-v1`. Kartu ini
   hanya diminta saat analisis terbuka dalam layout dua kolom dan lebih dari satu
-  bulan dipilih.
+  bulan dipilih. Frontend menampilkan tujuh kolom (No, No. Problem, Problem time,
+  User Name, Dept, PIC Problem, Solving time); kolom Sub module tidak ditampilkan,
+  tetapi `information` tetap dibawa sebagai tooltip abu pada sel No. Problem.
+  Subjudul kartu memakai format `${total} eskalasi · ${jumlahBulan} bulan`.
 - Ringkasan per bulan juga membawa `activePics` (jumlah PIC unik) dan
   `achSolvingTime` (rata-rata menit `Sla Aho`) untuk dipakai saat tabel beralih
   ke mode per bulan. Baris bulanan memakai `totalEscalations` dari ringkasan

@@ -164,18 +164,22 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           const escalationNatural = escalationChrome + measureTableScrollHeight(escalationScroll, "tbody > tr");
           const gapsWithChart = EXTRA_CARD_GAP * 2;
           const gapsNoChart = EXTRA_CARD_GAP;
-          const showChart = activityNatural + escalationNatural + CHART_MIN_HEIGHT + gapsWithChart <= analysisHeight;
+          const remaining = analysisHeight - activityNatural - gapsNoChart;
+          const showChart = remaining >= ESCALATION_MIN_HEIGHT + CHART_MIN_HEIGHT + gapsNoChart;
           let activityTarget = activityNatural;
           let escalationTarget;
           let chartHeight = 0;
 
           if (showChart) {
-            escalationTarget = escalationNatural;
-            chartHeight = analysisHeight - activityNatural - escalationNatural - gapsWithChart;
+            escalationTarget = Math.max(
+              ESCALATION_MIN_HEIGHT,
+              Math.min(escalationNatural, remaining - CHART_MIN_HEIGHT - gapsNoChart)
+            );
+            chartHeight = Math.max(CHART_MIN_HEIGHT, remaining - escalationTarget - gapsNoChart);
           } else {
             chartPanel.hidden = true;
             chartPanel.style.height = "";
-            escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, analysisHeight - activityNatural - gapsNoChart);
+            escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, remaining);
           }
 
           const activityHeaderHeight = activityScroll.querySelector("thead")?.getBoundingClientRect().height || 0;
@@ -1105,8 +1109,8 @@ function renderActivityTable(summary, state, motion = {}) {
       </div>
 
       ${allRows.length ? `
-        <footer class="mpc-table__footer">
-          <div class="mpc-table__count" aria-live="polite">${rangeLabel}</div>
+        <footer class="mpc-table__footer${monthlyMode ? " aho-office-activity-footer--monthly" : ""}">
+          ${monthlyMode ? "" : `<div class="mpc-table__count" aria-live="polite">${rangeLabel}</div>`}
           <div class="mpc-table__footer-right">
             ${pageCount > 1 ? renderPagination(page, pageCount) : ""}
           </div>
@@ -1173,11 +1177,11 @@ function renderAhoOfficeEscalationCard(state) {
     content = `
       <table class="aho-office-table aho-office-escalation__table">
         <thead><tr>
-          <th scope="col">No</th><th scope="col">No. Problem</th><th scope="col">Sub module</th>
+          <th scope="col">No</th><th scope="col">No. Problem</th>
           <th scope="col">Problem time</th><th scope="col">User Name</th><th scope="col">Dept</th>
           <th scope="col">PIC Problem</th><th scope="col">Solving time</th>
         </tr></thead>
-        <tbody>${renderOfficeDetailSkeletonRows(8)}</tbody>
+        <tbody>${renderOfficeDetailSkeletonRows(7)}</tbody>
       </table>`;
   } else if (state.escalationsError) {
     content = `
@@ -1191,7 +1195,7 @@ function renderAhoOfficeEscalationCard(state) {
     content = `
       <table class="aho-office-table aho-office-escalation__table">
         <thead><tr>
-          <th scope="col">No</th><th scope="col">No. Problem</th><th scope="col">Sub module</th>
+          <th scope="col">No</th><th scope="col">No. Problem</th>
           <th scope="col">Problem time</th><th scope="col">User Name</th><th scope="col">Dept</th>
           <th scope="col">PIC Problem</th><th scope="col">Solving time</th>
         </tr></thead>
@@ -1199,8 +1203,7 @@ function renderAhoOfficeEscalationCard(state) {
           ${items.map((item, index) => `
             <tr>
               <td data-label="No">${index + 1}</td>
-              <td data-label="No. Problem">${escapeHtml(item?.noProblem || "—")}</td>
-              <td data-label="Sub module">${escapeHtml(item?.subModule || "—")}</td>
+              <td data-label="No. Problem" class="aho-office-escalation__problem" data-tooltip="${escapeHtml(item?.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item?.noProblem, item?.information].filter(Boolean).join(": "))}">${escapeHtml(item?.noProblem || "—")}</td>
               <td data-label="Problem time">${escapeHtml(formatAhoOfficeProblemTime(item?.problemTime))}</td>
               <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
               <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>
@@ -1215,11 +1218,11 @@ function renderAhoOfficeEscalationCard(state) {
   return `
     <section class="aho-office-panel aho-office-escalation" id="ahoOfficeEscalation"
       aria-labelledby="ahoOfficeEscalationTitle">
-      <header class="aho-office-panel__header">
+      <header class="aho-office-panel__header aho-office-escalation__header">
         <span class="aho-office-panel__icon aho-office-panel__icon--danger" aria-hidden="true">${icon("alert-circle", { size: 20 })}</span>
         <div>
           <h2 id="ahoOfficeEscalationTitle">Detail Eskalasi</h2>
-          <p>${matches ? NUMBER_FORMAT.format(data.total || items.length) : "—"} eskalasi · Security Level IT Call Center</p>
+          <p>${matches ? NUMBER_FORMAT.format(data.total || items.length) : "—"} eskalasi · ${months.length} bulan</p>
         </div>
       </header>
       <div class="aho-office-escalation__table-area">

@@ -300,15 +300,19 @@ Branch dan IT Koordinator Branch, bar Top Unit dan Faktor Problem 5 teratas dari
 seluruh baris bulan terpilih, semuanya dihitung backend. PIC selain lima teratas
 tetap tampil. Saat lebih dari satu bulan dipilih dan ribbon dibuka pada desktop,
 kolom kiri menampilkan kartu aktivitas bulanan, kartu **Detail Eskalasi**, dan
-kartu **Rekap Problem Bulanan**. Detail Eskalasi memakai format tabel detail
-aktivitas (tanpa kolom Bulan karena Problem time sudah memuat tanggal), hanya
-baris `IT Call Center`, dan scrollnya disembunyikan. Rekap Problem Bulanan
-menampilkan Jan–Des untuk tahun terpilih dengan bar biru Total Problem dan garis
-kuning Eskalasi; grafik hanya muncul bila masih ada ruang proporsional setelah
-kartu aktivitas dan kartu eskalasi. Bila detail eskalasi sudah memenuhi tinggi
-yang tersedia, grafik tidak dirender. Di ≤900px kartu analisis ditumpuk di
-bawah kartu aktivitas dan kedua kartu tambahan tidak ditampilkan; di ≤640px tabel
-PIC dirapatkan dan ribbon tetap tampil.
+kartu **Rekap Problem Bulanan**. Detail Eskalasi memakai tujuh kolom (No,
+No. Problem, Problem time, User Name, Dept, PIC Problem, Solving time), hanya
+baris `IT Call Center`, dan scrollnya disembunyikan; kolom Sub module dihilangkan,
+sedangkan Information tampil sebagai tooltip abu saat hover pada No. Problem.
+Header kartu ini dipangkas hanya pada dimensi vertikal, bukan horizontal.
+Subjudulnya memakai format `X eskalasi · Y bulan`. Footer tabel aktivitas
+multi-bulan tidak menampilkan teks rentang dan dibuat lebih pendek. Rekap Problem
+Bulanan menampilkan Jan–Des untuk tahun terpilih dengan bar biru Total Problem dan
+garis kuning Eskalasi; grafik dimunculkan bila masih ada ruang minimum untuk
+kartu eskalasi dan grafik, dan eskalasi boleh di-scroll bila isinya lebih panjang.
+Bila keduanya benar-benar tidak muat, grafik tidak dirender. Di ≤900px kartu
+analisis ditumpuk di bawah kartu aktivitas dan kedua kartu tambahan tidak
+ditampilkan; di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
