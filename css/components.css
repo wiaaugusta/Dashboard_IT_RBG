@@ -7231,7 +7231,7 @@
 .aho-office-stat__content > span {
   overflow: hidden;
   color: #263b5d;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -7257,6 +7257,37 @@
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.aho-office-stat__trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  font-family: var(--font-family-metric);
+  font-size: 11px;
+  font-weight: 600;
+  color: #14213d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aho-office-stat__trend-value {
+  font-weight: 700;
+}
+
+.aho-office-stat__trend.is-up .aho-office-stat__trend-value {
+  color: #dc2626;
+}
+
+.aho-office-stat__trend.is-down .aho-office-stat__trend-value {
+  color: #16a34a;
+}
+
+.aho-office-stat__trend.is-flat .aho-office-stat__trend-value,
+.aho-office-stat__trend.is-muted .aho-office-stat__trend-value {
+  color: #687891;
 }
 
 .aho-office-stat--problems {
@@ -7329,12 +7360,16 @@
   min-width: 0;
 }
 
+.aho-office-ratio-meta small {
+  color: #8695ab;
+}
+
 .aho-office-point {
   display: inline-flex;
   align-items: center;
   padding: 2px 7px;
   border-radius: 999px;
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 750;
   line-height: 1.35;
   white-space: nowrap;
@@ -8835,7 +8870,7 @@
   }
 
   .aho-office-stat__content > span {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .aho-office-stat__content > strong {

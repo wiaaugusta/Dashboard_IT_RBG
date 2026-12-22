@@ -902,8 +902,8 @@ function renderDashboard(state, motion = {}) {
 
       ${state.error ? renderErrorState(state.error) : ""}
       <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading}">
-        ${renderStatCard("file-warning", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "Tercatat pada bulan terpilih", state.loading)}
-        ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "Security Level IT Call Center", state.loading)}
+        ${renderStatCard("file-warning", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "", state.loading, state.loading ? "" : getOfficeStatNoteHtml(state, "totalProblems"))}
+        ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "", state.loading, state.loading ? "" : getOfficeStatNoteHtml(state, "totalEscalations"))}
         ${renderStatCard("target", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
         ${renderRatioCard(summary, state)}
       </section>
@@ -990,7 +990,7 @@ function renderPeriodPicker(state, availableYears, availableMonths) {
   `;
 }
 
-function renderStatCard(iconName, label, value, modifier, note, loading) {
+function renderStatCard(iconName, label, value, modifier, note, loading, noteHtml = "") {
   return `
     <article class="aho-office-stat aho-office-stat--${modifier}" aria-busy="${loading}">
       <span class="aho-office-stat__icon" aria-hidden="true">${icon(iconName, { size: 24, strokeWidth: 1.9 })}</span>
@@ -999,10 +999,38 @@ function renderStatCard(iconName, label, value, modifier, note, loading) {
         <strong>${loading
           ? '<span class="skeleton aho-office-skeleton-value" aria-hidden="true"></span>'
           : escapeHtml(value)}</strong>
-        <small>${note}</small>
+        ${noteHtml || `<small>${note}</small>`}
       </div>
     </article>
   `;
+}
+
+function getOfficeStatNoteHtml(state, key) {
+  const months = getSelectedMonths(state);
+  if (months.length > 1) {
+    const label = `Periode ${formatAhoOfficeMonth(months[0])}–${formatAhoOfficeMonth(months[months.length - 1])} ${state.year}`;
+    return `<small class="aho-office-stat__trend is-muted"><span class="aho-office-stat__trend-value">${escapeHtml(label)}</span></small>`;
+  }
+  const month = months[0];
+  if (!month) return "";
+  const prevYear = month === 1 ? state.year - 1 : state.year;
+  const prevMonth = month === 1 ? 12 : month - 1;
+  const prevSummary = (state.summaryData?.summaries || [])
+    .find((item) => item.year === prevYear && item.month === prevMonth);
+  const current = state.summaryData?.summaries?.find(
+    (item) => item.year === state.year && item.month === month
+  )?.[key];
+  const previous = prevSummary?.[key];
+  if (current == null || previous == null) return "";
+  const diff = current - previous;
+  const prevLabel = formatAhoOfficeMonth(prevMonth);
+  if (Math.abs(diff) < 1e-9) {
+    return `<small class="aho-office-stat__trend is-flat"><span class="aho-office-stat__trend-value">Sama dgn ${escapeHtml(prevLabel)}</span></small>`;
+  }
+  const percent = Math.abs((diff / (previous || 1)) * 100);
+  const formatted = percent >= 100 ? Math.round(percent) : Math.round(percent * 10) / 10;
+  const isUp = diff > 0;
+  return `<small class="aho-office-stat__trend is-${isUp ? "up" : "down"}"><span class="aho-office-stat__trend-value">${isUp ? "↑" : "↓"} ${escapeHtml(NUMBER_FORMAT.format(formatted))}% vs ${escapeHtml(prevLabel)}</span></small>`;
 }
 
 function renderRatioCard(summary, state) {

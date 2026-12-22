@@ -1671,8 +1671,13 @@ cache server dan membaca ulang sheet.
   dan poin berdasarkan rasio: 5 untuk <0,2%; 4 untuk >=0,2% dan <1,2%;
   3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%. Kartu memakai ikon
   lokal bergaya Lucide: `file-warning` (dokumen + segitiga peringatan) untuk
-  Total Problem, `trending-up` untuk Total Eskalasi, `target` untuk Target
-  Inputan. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
+  Total Problem, `trending-up` untuk Total Eskalasi, `target` (lingkaran target
+  dengan panah ke kanan atas) untuk Target Inputan. Kartu Total Problem dan Total
+  Eskalasi menampilkan indikator tren persentase dibanding bulan sebelumnya saat
+  satu bulan dipilih (panah atas merah / panah bawah hijau / `Sama dgn`), atau
+  `Periode <Awal>–<Akhir> <Tahun>` saat beberapa bulan dipilih. Judul keempat
+  kartu memakai font 13px (11px di layar kecil), badge poin 10px, dan teks
+  `Target 0,20%` lebih samar. Ikon Rasio Eskalasi dan warna kartu mengikuti poin: 1–2
   `alert-circle` merah, 3 `alert` segitiga kuning (`.aho-office-stat--warn`),
   4–5 `check-circle` hijau, sedangkan kondisi tanpa poin memakai `gauge` netral.
 - `getSlaAhoOfficeAnalysis` menerima `year` dan `months` (array) serta mengembalikan
