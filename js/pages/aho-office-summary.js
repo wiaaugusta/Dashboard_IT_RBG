@@ -179,14 +179,25 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           let chartHeight = 0;
 
           if (showChart) {
-            escalationTarget = Math.max(
-              ESCALATION_MIN_HEIGHT,
-              Math.min(escalationNatural, remaining - CHART_MIN_HEIGHT - gapsNoChart)
+            const fiveRowHeight = escalationChrome + measureTableScrollHeight(
+              escalationScroll,
+              "tbody > tr",
+              0,
+              5
+            );
+            escalationTarget = Math.min(
+              fiveRowHeight,
+              Math.max(
+                ESCALATION_MIN_HEIGHT,
+                Math.min(escalationNatural, remaining - CHART_MIN_HEIGHT - gapsNoChart)
+              )
             );
             chartHeight = Math.max(CHART_MIN_HEIGHT, remaining - escalationTarget - gapsNoChart);
           } else {
-            chartPanel.hidden = true;
-            chartPanel.style.height = "";
+            if (chartPanel) {
+              chartPanel.hidden = true;
+              chartPanel.style.height = "";
+            }
             escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, remaining);
           }
 
@@ -204,8 +215,10 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           if (activityTarget > analysisHeight - ESCALATION_MIN_HEIGHT - gapsNoChart) {
             activityTarget = Math.max(activityMin, analysisHeight - ESCALATION_MIN_HEIGHT - gapsNoChart);
             escalationTarget = Math.max(ESCALATION_MIN_HEIGHT, analysisHeight - activityTarget - gapsNoChart);
-            chartPanel.hidden = true;
-            chartPanel.style.height = "";
+            if (chartPanel) {
+              chartPanel.hidden = true;
+              chartPanel.style.height = "";
+            }
             chartHeight = 0;
           }
 
@@ -229,8 +242,9 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           }
 
           const leftColumn = page.querySelector(".aho-office-left-column");
-          const difference = analysisHeight - (leftColumn?.getBoundingClientRect().height || 0);
-          if (Math.abs(difference) >= 1) {
+          for (let pass = 0; pass < 2; pass++) {
+            const difference = analysisHeight - (leftColumn?.getBoundingClientRect().height || 0);
+            if (Math.abs(difference) < 1) break;
             if (chartHeight > 0 && chartPanel && !chartPanel.hidden) {
               chartPanel.style.height = `${Math.max(CHART_MIN_HEIGHT, chartPanel.getBoundingClientRect().height + difference)}px`;
             } else {

@@ -318,9 +318,12 @@ atas batang), dan radiusnya mengecil bila batang pendek; tidak ada angka total
 eskalasi. Label bulan otomatis mengecil agar tetap di dalam kartu. Header grafik
 hanya berisi judul dan legenda dengan icon/teks lebih kecil. Grafik tidak dirender bila jumlah eskalasi melebihi 10 baris; selain itu
 grafik dimunculkan bila masih ada ruang minimum untuk kartu eskalasi dan grafik,
-dan eskalasi boleh di-scroll bila isinya lebih panjang. Di ≤900px kartu analisis
-ditumpuk di bawah kartu aktivitas dan kedua kartu tambahan tidak ditampilkan;
-di ≤640px tabel PIC dirapatkan dan ribbon tetap tampil.
+dan eskalasi boleh di-scroll bila isinya lebih panjang. Saat grafik tampil,
+viewport Detail Eskalasi dibatasi maksimal 5 baris (data tetap dimuat dan bisa
+di-scroll); saat grafik tidak tampil, kartu eskalasi mengisi sisa tinggi agar
+kolom kiri sejajar dengan kartu analisis. Di ≤900px kartu analisis ditumpuk di
+bawah kartu aktivitas dan kedua kartu tambahan tidak ditampilkan; di ≤640px tabel
+PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom
 Sub module dan menurunkan `min-width`-nya menjadi 560px agar tujuh kolom lainnya
 tetap terlihat; saat analisis tertutup atau layar ≤900px kolom tersebut tampil
