@@ -904,7 +904,7 @@ function renderDashboard(state, motion = {}) {
       <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading}">
         ${renderStatCard("file-warning", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "", state.loading, state.loading ? "" : getOfficeStatNoteHtml(state, "totalProblems"))}
         ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "", state.loading, state.loading ? "" : getOfficeStatNoteHtml(state, "totalEscalations"))}
-        ${renderStatCard("target", "Target inputan", summary ? NUMBER_FORMAT.format(summary.targetInput) : "—", "input", "1 eskalasi per 500 inputan", state.loading)}
+        ${renderInputTargetCard(summary, state)}
         ${renderRatioCard(summary, state)}
       </section>
 
@@ -1031,6 +1031,34 @@ function getOfficeStatNoteHtml(state, key) {
   const formatted = percent >= 100 ? Math.round(percent) : Math.round(percent * 10) / 10;
   const isUp = diff > 0;
   return `<small class="aho-office-stat__trend is-${isUp ? "up" : "down"}"><span class="aho-office-stat__trend-value">${isUp ? "↑" : "↓"} ${escapeHtml(NUMBER_FORMAT.format(formatted))}%</span> <span class="aho-office-stat__trend-compare">vs ${escapeHtml(prevLabel)}</span></small>`;
+}
+
+function renderInputTargetCard(summary, state) {
+  const totalInput = Number(summary?.totalProblems) || 0;
+  const targetInput = Number(summary?.targetInput) || 0;
+  const shortage = Math.max(0, targetInput - totalInput);
+  const percent = targetInput > 0
+    ? Math.min(100, Math.round((totalInput / targetInput) * 100))
+    : (totalInput > 0 ? 100 : 0);
+  const badgeValue = shortage > 0 ? `-${NUMBER_FORMAT.format(shortage)}` : `+${NUMBER_FORMAT.format(Math.max(0, totalInput - targetInput))}`;
+  const badgeTone = shortage > 0 ? "danger" : "ok";
+
+  return `
+    <article class="aho-office-stat aho-office-stat--input aho-office-stat--input-target" aria-busy="${state.loading}">
+      <span class="aho-office-stat__icon" aria-hidden="true">${icon("target", { size: 24, strokeWidth: 1.9 })}</span>
+      <div class="aho-office-stat__content aho-office-stat__content--input">
+        <span>Target inputan</span>
+        <strong>${state.loading
+          ? '<span class="skeleton aho-office-skeleton-value" aria-hidden="true"></span>'
+          : `${escapeHtml(NUMBER_FORMAT.format(totalInput))}<span class="aho-office-input-target"> / ${escapeHtml(NUMBER_FORMAT.format(targetInput))}</span>`}</strong>
+        <div class="aho-office-input-meta">
+          <span class="aho-office-input-bar" aria-hidden="true"><span class="aho-office-input-bar__fill" style="width:${percent}%"></span></span>
+          <span class="aho-office-input-badge aho-office-input-badge--${badgeTone}">${escapeHtml(badgeValue)} ${icon(shortage > 0 ? "alert" : "check-circle", { size: 10, strokeWidth: 2.4 })}</span>
+        </div>
+        <small>Kekurangan input: ${escapeHtml(NUMBER_FORMAT.format(shortage))} data</small>
+      </div>
+    </article>
+  `;
 }
 
 function renderRatioCard(summary, state) {

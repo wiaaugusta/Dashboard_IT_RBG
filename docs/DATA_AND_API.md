@@ -1668,13 +1668,17 @@ cache server dan membaca ulang sheet.
   tanggal, mengikuti ikon kartu Total Eskalasi.
 - `Target Inputan` adalah `Total Eskalasi × 500`. `Rasio Eskalasi` adalah
   `Total Eskalasi ÷ Total Problem`; kartu menampilkan target informasi 0,20%
-  dan poin berdasarkan rasio: 5 untuk <0,2%; 4 untuk >=0,2% dan <1,2%;
-  3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%. Kartu memakai ikon
-  lokal bergaya Lucide: `file-warning` (dokumen + segitiga peringatan) untuk
-  Total Problem, `trending-up` untuk Total Eskalasi, `target` (dua lingkaran
-  konsentris dengan panah ke kanan atas berkepala segitiga isi) untuk Target
-  Inputan, serta `monitor-down` (monitor dengan panah bawah) pada header
-  "RINGKASAN OPERASIONAL". Kartu Total Problem dan Total Eskalasi menampilkan
+  (font 9px) dan poin berdasarkan rasio (badge 11px): 5 untuk <0,2%; 4 untuk
+  >=0,2% dan <1,2%; 3 tepat 1,2%; 2 untuk >1,2% hingga 1,7%; 1 untuk >1,7%.
+  Kartu Target Inputan menampilkan `Total Problem / targetInput`, progress bar
+  biru persentase capaian (di-clamp 0–100%), badge kekurangan (`-X` merah atau
+  `+X` hijau), dan keterangan `Kekurangan input: X data` tanpa panel peringatan
+  bawah; bila target 0, capaian dianggap 100% bila ada problem dan 0% bila kosong.
+  Kartu memakai ikon lokal bergaya Lucide: `file-warning` (dokumen + segitiga
+  peringatan) untuk Total Problem, `trending-up` untuk Total Eskalasi, `target`
+  (lingkaran tebal dengan panah menembus keluar lingkaran luar, berkepala
+  segitiga isi) untuk Target Inputan, serta `monitor-down` (monitor dengan panah
+  bawah) pada header "RINGKASAN OPERASIONAL". Kartu Total Problem dan Total Eskalasi menampilkan
   indikator tren persentase dibanding bulan sebelumnya saat satu bulan dipilih
   (panah atas merah / panah bawah hijau / `Sama dgn`, dengan teks `vs <Bulan>`
   hitam), atau `Periode <Awal>–<Akhir> <Tahun>` saat beberapa bulan dipilih;
