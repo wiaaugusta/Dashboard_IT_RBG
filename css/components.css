@@ -554,13 +554,18 @@
   opacity: 1;
 }
 
-.app-tooltip[data-variant="gray"] {
+.app-tooltip[data-variant="gray"],
+.app-tooltip[data-variant="gray-wide"] {
   max-width: 280px;
   border-color: #d8e0e9;
   background: #eef1f4;
   color: #1f2937;
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.app-tooltip[data-variant="gray-wide"] {
+  max-width: 360px;
 }
 
 /* ---------- MANAGE PC DEVICE GRID ---------- */
@@ -8188,6 +8193,13 @@
   line-height: 1.3;
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+.aho-office-analysis__section--unit .aho-office-analysis__bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .aho-office-analysis__bar-cell {

@@ -226,7 +226,8 @@ export function showTooltip(target) {
   element.style.visibility = "hidden";
   const targetRect = target.getBoundingClientRect();
   const tipRect = element.getBoundingClientRect();
-  let left = targetRect.left + (targetRect.width / 2) - (tipRect.width / 2);
+  const offsetX = Number(target.getAttribute("data-tooltip-offset-x")) || 0;
+  let left = targetRect.left + (targetRect.width / 2) - (tipRect.width / 2) + offsetX;
   left = Math.max(TOOLTIP_EDGE_PADDING_PX,
     Math.min(left, window.innerWidth - tipRect.width - TOOLTIP_EDGE_PADDING_PX));
   let top = targetRect.top - tipRect.height - TOOLTIP_EDGE_PADDING_PX;

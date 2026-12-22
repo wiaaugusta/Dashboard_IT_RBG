@@ -303,7 +303,8 @@ kolom kiri menampilkan kartu aktivitas bulanan, kartu **Detail Eskalasi**, dan
 kartu **Rekap Problem Bulanan**. Detail Eskalasi memakai tujuh kolom (No,
 No. Problem, Problem time, User Name, Dept, PIC Problem, Solving time), hanya
 baris `IT Call Center`, dan scrollnya disembunyikan; kolom Sub module dihilangkan,
-sedangkan Information tampil sebagai tooltip abu saat hover pada No. Problem.
+sedangkan Information tampil sebagai tooltip abu lebih lebar (`max-width` 360px,
+varian `gray-wide`) yang digeser 12px ke kanan saat hover pada No. Problem.
 Header kartu ini dipangkas hanya pada dimensi vertikal, bukan horizontal.
 Subjudulnya memakai format `X eskalasi · Y bulan`. Pada mode split, header kartu
 aktivitas disamakan tingginya dengan header eskalasi, footer aktivitas dibuat
@@ -347,9 +348,10 @@ Tabel PIC ditutup baris Total yang menjumlahkan WH, Office, dan Total Problem
 serta merata-rata Solving Time dari seluruh PIC yang tampil. Top Unit dan Faktor
 Problem tidak dibuat sebagai kotak: hanya garis horizontal di atas tiap blok, di
 bawah header, dan antar-baris, tanpa garis vertikal. Header tetap memakai
-background tipis berbeda (teal dan amber) dengan chip ikon; label dibungkus penuh,
-bukan dipotong ellipsis, tanpa tooltip native, dan font tidak dikecilkan saat
-tinggi header serta baris dirapikan lewat padding vertikal. Membuka panel analisis
+background tipis berbeda (teal dan amber) dengan chip ikon; label Top Unit
+dipotong satu baris dengan ellipsis (tidak turun ke bawah saat lebar berubah),
+sedangkan Faktor Problem tetap dibungkus penuh; tanpa tooltip native, dan font
+tidak dikecilkan saat tinggi header serta baris dirapikan lewat padding vertikal. Membuka panel analisis
 dan accordion detail memakai transisi halus (grid/tinggi + opacity) serta
 menghormati `prefers-reduced-motion`.
 Sel eskalasi diwarnai ungu di level sel (`td`, `!important`), sehingga warna

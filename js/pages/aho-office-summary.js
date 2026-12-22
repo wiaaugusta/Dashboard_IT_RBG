@@ -1286,7 +1286,7 @@ function renderAhoOfficeEscalationCard(state) {
           ${items.map((item, index) => `
             <tr>
               <td data-label="No">${index + 1}</td>
-              <td data-label="No. Problem" class="aho-office-escalation__problem" data-tooltip="${escapeHtml(item?.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item?.noProblem, item?.information].filter(Boolean).join(": "))}">${escapeHtml(item?.noProblem || "—")}</td>
+              <td data-label="No. Problem" class="aho-office-escalation__problem" data-tooltip="${escapeHtml(item?.information || "")}" data-tooltip-variant="gray-wide" data-tooltip-offset-x="12" aria-label="${escapeHtml([item?.noProblem, item?.information].filter(Boolean).join(": "))}">${escapeHtml(item?.noProblem || "—")}</td>
               <td data-label="Problem time">${escapeHtml(formatAhoOfficeProblemTime(item?.problemTime))}</td>
               <td data-label="User Name">${escapeHtml(item?.userName || "—")}</td>
               <td data-label="Dept">${escapeHtml(item?.dept || "—")}</td>
