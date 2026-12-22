@@ -317,14 +317,18 @@ sendiri. Setiap titik eskalasi di-clamp ke dalam batang bulan yang sama (tidak d
 atas batang), dan radiusnya mengecil bila batang pendek; tidak ada angka total
 eskalasi. Label bulan ditampilkan di bawah bar dan otomatis mengecil agar tetap di dalam
 kartu. Bar dibuat ramping dan pendek serta ikut menyusut saat kartu mengecil,
-sehingga tidak tertutup atau tenggelam. Header grafik tanpa garis bawah hanya
+sehingga tidak tertutup atau tenggelam. `viewBox` SVG disesuaikan dengan ukuran
+aktual area grafik melalui `ResizeObserver`, sehingga plot, bar, dan label
+selalu mengisi kartu tanpa ruang kosong berlebih maupun label terpotong. Header grafik tanpa garis bawah hanya
 berisi judul dan legenda dengan icon/teks lebih kecil. Grafik tidak dirender bila jumlah eskalasi melebihi 10 baris; selain itu
 grafik dimunculkan bila masih ada ruang minimum untuk kartu eskalasi dan grafik,
 dan eskalasi boleh di-scroll bila isinya lebih panjang. Saat grafik tampil,
-viewport Detail Eskalasi dibatasi maksimal 5 baris (data tetap dimuat dan bisa
-di-scroll) dan footer kartu eskalasi disembunyikan; saat grafik tidak tampil,
-kartu eskalasi mengisi sisa tinggi agar kolom kiri sejajar dengan kartu analisis
-serta menampilkan footer berukuran sama dengan footer aktivitas split. Di ≤900px kartu analisis ditumpuk di
+viewport Detail Eskalasi minimal 5 baris dan dapat bertambah hingga 10 bila
+kartu analisis lebih tinggi (selama grafik tetap mendapat tinggi minimum), data
+tetap dimuat dan bisa di-scroll, serta footer kartu eskalasi disembunyikan; saat
+grafik tidak tampil, kartu eskalasi mengisi sisa tinggi agar kolom kiri sejajar
+dengan kartu analisis serta menampilkan footer kosong berukuran sama dengan
+footer aktivitas split. Di ≤900px kartu analisis ditumpuk di
 bawah kartu aktivitas dan kedua kartu tambahan tidak ditampilkan; di ≤640px tabel
 PIC dirapatkan dan ribbon tetap tampil.
 Pada desktop dengan analisis terbuka, tabel detail accordion menyembunyikan kolom

@@ -80,6 +80,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     escalationsData: null,
     escalationsLoading: false,
     escalationsError: "",
+    chartSize: { width: 560, height: 150 },
     hasLoaded: false,
     loading: true,
     periodOpen: false,
@@ -105,6 +106,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   let pendingDetailEnter = false;
   let analysisAnimating = false;
   let detailAnimating = false;
+  let chartResizeObserver = null;
 
   const prefersReducedMotion = () => typeof window.matchMedia === "function" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,6 +117,31 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
     } else {
       window.setTimeout(callback, 0);
     }
+  };
+
+  const syncChartGeometry = () => {
+    const body = page.querySelector(".aho-office-chart__body");
+    if (!body) return;
+    const box = body.getBoundingClientRect();
+    const width = Math.round(box.width);
+    const height = Math.round(box.height);
+    if (width < 100 || height < 60) return;
+    if (state.chartSize.width === width && state.chartSize.height === height) return;
+    state.chartSize = { width, height };
+    const markup = renderAhoOfficeMonthlyChart(state);
+    const match = markup.match(/<div class="aho-office-chart__body">([\s\S]*?)<\/div>/);
+    if (match) body.innerHTML = match[1];
+  };
+
+  const observeChartBody = () => {
+    if (chartResizeObserver) {
+      chartResizeObserver.disconnect();
+      chartResizeObserver = null;
+    }
+    const body = page.querySelector(".aho-office-chart__body");
+    if (!body || typeof ResizeObserver === "undefined") return;
+    chartResizeObserver = new ResizeObserver(() => syncChartGeometry());
+    chartResizeObserver.observe(body);
   };
 
   const fitActivityViewport = (scrollTop = null) => {
@@ -180,18 +207,30 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           let chartHeight = 0;
 
           if (showChart) {
-            const fiveRowHeight = escalationChrome + measureTableScrollHeight(
+            const escalationBudget = Math.max(
+              ESCALATION_MIN_HEIGHT,
+              remaining - CHART_MIN_HEIGHT - gapsNoChart
+            );
+            const maxRows = Math.min(10, escalationCount);
+            let escalationRows = 5;
+            for (let rows = 6; rows <= maxRows; rows++) {
+              const candidate = escalationChrome + measureTableScrollHeight(
+                escalationScroll,
+                "tbody > tr",
+                0,
+                rows
+              );
+              if (candidate <= escalationBudget + 1) escalationRows = rows;
+            }
+            const rowsHeight = escalationChrome + measureTableScrollHeight(
               escalationScroll,
               "tbody > tr",
               0,
-              5
+              escalationRows
             );
             escalationTarget = Math.min(
-              fiveRowHeight,
-              Math.max(
-                ESCALATION_MIN_HEIGHT,
-                Math.min(escalationNatural, remaining - CHART_MIN_HEIGHT - gapsNoChart)
-              )
+              rowsHeight,
+              Math.max(ESCALATION_MIN_HEIGHT, Math.min(escalationNatural, escalationBudget))
             );
             chartHeight = Math.max(CHART_MIN_HEIGHT, remaining - escalationTarget - gapsNoChart);
           } else {
@@ -245,6 +284,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
           if (escalationFooter) {
             escalationFooter.hidden = Boolean(chartShown);
           }
+          if (chartShown) syncChartGeometry();
 
           const leftColumn = page.querySelector(".aho-office-left-column");
           for (let pass = 0; pass < 2; pass++) {
@@ -257,6 +297,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
               escalationScroll.style.maxHeight = `${Math.max(1, Math.ceil(currentMax + difference))}px`;
             }
           }
+          if (chartShown) syncChartGeometry();
         } else {
           const scrollHeight = activityScroll.getBoundingClientRect().height;
           const targetScrollHeight = Math.max(1, analysisHeight - activityChrome);
@@ -298,6 +339,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       analysisEntering: pendingAnalysisEnter,
       detailEntering: pendingDetailEnter
     });
+    observeChartBody();
     const { expandedDetailRow } = fitActivityViewport(activityScrollTop);
     if (shouldRevealDetail && expandedDetailRow) {
       expandedDetailRow.scrollIntoView({ block: "nearest" });
@@ -1267,9 +1309,7 @@ function renderAhoOfficeEscalationCard(state) {
       <div class="aho-office-escalation__table-area">
         <div class="aho-office-table-scroll">${content}</div>
       </div>
-      <footer class="mpc-table__footer aho-office-activity-footer--split aho-office-escalation__footer" hidden>
-        <div class="mpc-table__count" aria-live="polite">${matches ? NUMBER_FORMAT.format(data.total || items.length) : "—"} eskalasi</div>
-      </footer>
+      <footer class="mpc-table__footer aho-office-activity-footer--split aho-office-escalation__footer" hidden></footer>
     </section>`;
 }
 
@@ -1295,18 +1335,20 @@ function renderAhoOfficeMonthlyChart(state) {
   const maxProblems = Math.max(...data.map((item) => item.problems), 0);
   const niceMax = Math.max(5, Math.ceil(maxProblems / 5) * 5);
   const maxEscalations = Math.max(...data.map((item) => item.escalations), 1);
-  const width = 620;
-  const height = 160;
-  const left = 44;
-  const right = 12;
-  const top = 16;
-  const bottom = 30;
+  const width = Math.max(240, Number(state.chartSize?.width) || 560);
+  const height = Math.max(90, Number(state.chartSize?.height) || 150);
+  const left = 40;
+  const right = 10;
+  const top = 14;
+  const bottom = Math.max(20, Math.min(30, height * 0.2));
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
   const baseline = top + plotHeight;
+  const labelY = Math.min(height - 5, baseline + bottom * 0.62);
   const step = plotWidth / data.length;
   const barWidth = Math.max(4, Math.min(step * 0.36, 14));
-  const labelFont = Math.max(7, Math.min(9, step * 0.2));
+  const labelFont = Math.max(6.5, Math.min(9, step * 0.2));
+  const showValues = plotHeight >= 95;
   const yForProblems = (value) => baseline - (Math.max(0, value) / niceMax) * plotHeight;
   const yForEscalations = (value) => baseline - (Math.max(0, value) / maxEscalations) * plotHeight;
   const tickCount = 4;
@@ -1332,8 +1374,8 @@ function renderAhoOfficeMonthlyChart(state) {
 
   const bars = geometry.map(({ item, x, barTop, barHeight }, index) => `
     <rect x="${x.toFixed(1)}" y="${barTop.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="3" class="aho-office-chart__bar" />
-    <text x="${(x + barWidth / 2).toFixed(1)}" y="${(barTop - 4).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>
-    <text x="${(left + step * index + step / 2).toFixed(1)}" y="${(baseline + 16).toFixed(1)}" text-anchor="middle" class="aho-office-chart__label" style="font-size:${labelFont.toFixed(1)}px">${escapeHtml(item.label)}</text>
+    ${showValues ? `<text x="${(x + barWidth / 2).toFixed(1)}" y="${(barTop - 4).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>` : ""}
+    <text x="${(left + step * index + step / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="aho-office-chart__label" style="font-size:${labelFont.toFixed(1)}px">${escapeHtml(item.label)}</text>
   `).join("");
   const linePoints = geometry.map(({ pointX, pointY }) =>
     `${pointX.toFixed(1)},${pointY.toFixed(1)}`).join(" ");
@@ -1353,7 +1395,7 @@ function renderAhoOfficeMonthlyChart(state) {
         </div>
       </header>
       <div class="aho-office-chart__body">
-        <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Grafik total problem dan eskalasi per bulan ${state.year}" preserveAspectRatio="xMidYMid meet">
+        <svg viewBox="0 0 ${width.toFixed(1)} ${height.toFixed(1)}" role="img" aria-label="Grafik total problem dan eskalasi per bulan ${state.year}" preserveAspectRatio="none">
           ${grid}
           <line x1="${left}" y1="${baseline}" x2="${width - right}" y2="${baseline}" class="aho-office-chart__axis" />
           ${bars}
