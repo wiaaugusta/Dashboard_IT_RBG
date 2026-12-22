@@ -76,7 +76,8 @@ const PATHS = {
   ticket: '<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="8" x2="7" y2="20"/><line x1="17" y1="8" x2="17" y2="20"/><line x1="5" y1="6" x2="7" y2="8"/><line x1="7" y1="6" x2="5" y2="8"/><line x1="17" y1="6" x2="19" y2="8"/><line x1="19" y1="6" x2="17" y2="8"/>',
   timer: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="4" x2="12" y2="12"/><line x1="12" y1="12" x2="15.5" y2="13.5"/><circle cx="12" cy="12" r="1"/>',
   gauge: '<path d="M4 12a8 8 0 0 1 16 0"/><line x1="12" y1="4" x2="12" y2="12"/><line x1="12" y1="12" x2="15" y2="8"/>',
-  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><line x1="11" y1="13" x2="18" y2="6"/><polyline points="14 6 18 6 18 10"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><line x1="9.5" y1="14.5" x2="16" y2="8"/><polygon points="19 5.5 19 11.5 13 5.5" fill="currentColor" stroke="none"/>',
+  "monitor-down": '<rect x="3" y="8" width="18" height="11" rx="2.2"/><line x1="12" y1="19" x2="12" y2="21.4"/><line x1="8.5" y1="21.4" x2="15.5" y2="21.4"/><line x1="12" y1="2.5" x2="12" y2="11.5"/><polygon points="9.5 11 14.5 11 12 15.5" fill="currentColor" stroke="none"/>',
 
   /* ---------- Lokasi & peta ---------- */
   "map-pin": '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',

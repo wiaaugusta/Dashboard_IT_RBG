@@ -888,7 +888,7 @@ function renderDashboard(state, motion = {}) {
     <div class="aho-office-dashboard">
       <header class="aho-office-header">
         <div class="aho-office-header__title">
-          <div class="aho-office-header__icon" aria-hidden="true">${icon("aho", { size: 23, strokeWidth: 1.7 })}</div>
+          <div class="aho-office-header__icon" aria-hidden="true">${icon("monitor-down", { size: 23, strokeWidth: 1.7 })}</div>
           <div>
             <span class="aho-office-header__eyebrow">RINGKASAN OPERASIONAL</span>
             <h1>AHO Office</h1>
@@ -1030,7 +1030,7 @@ function getOfficeStatNoteHtml(state, key) {
   const percent = Math.abs((diff / (previous || 1)) * 100);
   const formatted = percent >= 100 ? Math.round(percent) : Math.round(percent * 10) / 10;
   const isUp = diff > 0;
-  return `<small class="aho-office-stat__trend is-${isUp ? "up" : "down"}"><span class="aho-office-stat__trend-value">${isUp ? "↑" : "↓"} ${escapeHtml(NUMBER_FORMAT.format(formatted))}% vs ${escapeHtml(prevLabel)}</span></small>`;
+  return `<small class="aho-office-stat__trend is-${isUp ? "up" : "down"}"><span class="aho-office-stat__trend-value">${isUp ? "↑" : "↓"} ${escapeHtml(NUMBER_FORMAT.format(formatted))}%</span> <span class="aho-office-stat__trend-compare">vs ${escapeHtml(prevLabel)}</span></small>`;
 }
 
 function renderRatioCard(summary, state) {

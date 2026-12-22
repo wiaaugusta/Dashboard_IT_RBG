@@ -7259,11 +7259,15 @@
   white-space: nowrap;
 }
 
+.aho-office-stat__content > small.aho-office-stat__trend {
+  font-size: 11px;
+}
+
 .aho-office-stat__trend {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 2px;
+  margin-top: 6px;
   font-family: var(--font-family-metric);
   font-size: 11px;
   font-weight: 600;
@@ -7275,6 +7279,11 @@
 
 .aho-office-stat__trend-value {
   font-weight: 700;
+}
+
+.aho-office-stat__trend-compare {
+  color: #14213d;
+  font-weight: 600;
 }
 
 .aho-office-stat__trend.is-up .aho-office-stat__trend-value {
@@ -8879,6 +8888,10 @@
 
   .aho-office-stat__content > small {
     font-size: 9px;
+  }
+
+  .aho-office-stat__content > small.aho-office-stat__trend {
+    font-size: 11px;
   }
 
   .aho-office-panel__header {
