@@ -227,8 +227,13 @@ export function showTooltip(target) {
   const targetRect = target.getBoundingClientRect();
   const tipRect = element.getBoundingClientRect();
   const offsetX = Number(target.getAttribute("data-tooltip-offset-x")) || 0;
+  const boundarySelector = target.getAttribute("data-tooltip-boundary");
+  const boundary = boundarySelector ? document.querySelector(boundarySelector) : null;
+  const minLeft = boundary
+    ? Math.max(TOOLTIP_EDGE_PADDING_PX, boundary.getBoundingClientRect().left + TOOLTIP_EDGE_PADDING_PX)
+    : TOOLTIP_EDGE_PADDING_PX;
   let left = targetRect.left + (targetRect.width / 2) - (tipRect.width / 2) + offsetX;
-  left = Math.max(TOOLTIP_EDGE_PADDING_PX,
+  left = Math.max(minLeft,
     Math.min(left, window.innerWidth - tipRect.width - TOOLTIP_EDGE_PADDING_PX));
   let top = targetRect.top - tipRect.height - TOOLTIP_EDGE_PADDING_PX;
   if (top < TOOLTIP_EDGE_PADDING_PX) {

@@ -303,8 +303,9 @@ kolom kiri menampilkan kartu aktivitas bulanan, kartu **Detail Eskalasi**, dan
 kartu **Rekap Problem Bulanan**. Detail Eskalasi memakai tujuh kolom (No,
 No. Problem, Problem time, User Name, Dept, PIC Problem, Solving time), hanya
 baris `IT Call Center`, dan scrollnya disembunyikan; kolom Sub module dihilangkan,
-sedangkan Information tampil sebagai tooltip abu lebih lebar (`max-width` 360px,
-varian `gray-wide`) yang digeser 12px ke kanan saat hover pada No. Problem.
+sedangkan Information tampil sebagai tooltip abu lebih lebar (`max-width` hingga
+520px, varian `gray-wide`) yang digeser 20px ke kanan saat hover pada No. Problem
+dan dibatasi agar tepi kirinya tidak melewati garis kiri kartu eskalasi.
 Header kartu ini dipangkas hanya pada dimensi vertikal, bukan horizontal.
 Subjudulnya memakai format `X eskalasi · Y bulan`. Pada mode split, header kartu
 aktivitas disamakan tingginya dengan header eskalasi, footer aktivitas dibuat

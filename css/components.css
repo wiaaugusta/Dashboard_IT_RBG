@@ -565,7 +565,7 @@
 }
 
 .app-tooltip[data-variant="gray-wide"] {
-  max-width: 360px;
+  max-width: min(520px, calc(100vw - 24px));
 }
 
 /* ---------- MANAGE PC DEVICE GRID ---------- */
