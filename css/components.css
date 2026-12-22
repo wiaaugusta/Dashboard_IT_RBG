@@ -7313,9 +7313,9 @@
 }
 
 .aho-office-stat--input {
-  --aho-office-stat-color: #1877e7;
-  --aho-office-stat-soft: #dcecff;
-  background: linear-gradient(110deg, #f8fbff, #fff 78%);
+  --aho-office-stat-color: #ee920d;
+  --aho-office-stat-soft: #fff0d6;
+  background: linear-gradient(110deg, #fffaf1, #fff 78%);
 }
 
 .aho-office-stat__content--input {
@@ -7333,7 +7333,7 @@
 
 .aho-office-input-target {
   color: #7c8ea8;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 650;
 }
 
@@ -8977,7 +8977,7 @@
   }
 
   .aho-office-input-target {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .aho-office-input-meta {
