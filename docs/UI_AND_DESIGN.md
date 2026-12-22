@@ -318,8 +318,13 @@ atas batang), dan radiusnya mengecil bila batang pendek; tidak ada angka total
 eskalasi. Label bulan ditampilkan di bawah bar dan otomatis mengecil agar tetap di dalam
 kartu. Bar dibuat ramping dan pendek serta ikut menyusut saat kartu mengecil,
 sehingga tidak tertutup atau tenggelam. `viewBox` SVG disesuaikan dengan ukuran
-aktual area grafik melalui `ResizeObserver`, sehingga plot, bar, dan label
-selalu mengisi kartu tanpa ruang kosong berlebih maupun label terpotong. Header grafik tanpa garis bawah hanya
+aktual area grafik melalui `ResizeObserver` dan kartu grafik disusun sebagai flex
+column agar area grafik mengisi sisa tinggi kartu, sehingga plot, bar, dan label
+selalu mengisi kartu tanpa ruang kosong berlebih maupun label terpotong. Lebar dan
+tinggi bar ikut menyesuaikan ukuran band/kartu (melebar saat kartu besar,
+mengecil saat kartu kecil). Pembagian tinggi antara Detail Eskalasi dan grafik
+dibuat berimbang: grafik mendapatkan porsi proporsional, tidak selalu ditekan ke
+tinggi minimum. Header grafik tanpa garis bawah hanya
 berisi judul dan legenda dengan icon/teks lebih kecil. Grafik tidak dirender bila jumlah eskalasi melebihi 10 baris; selain itu
 grafik dimunculkan bila masih ada ruang minimum untuk kartu eskalasi dan grafik,
 dan eskalasi boleh di-scroll bila isinya lebih panjang. Saat grafik tampil,

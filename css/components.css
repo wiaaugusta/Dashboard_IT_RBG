@@ -7513,6 +7513,8 @@
 }
 
 .aho-office-chart {
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 

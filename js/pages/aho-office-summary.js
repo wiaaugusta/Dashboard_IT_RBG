@@ -211,6 +211,11 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
               ESCALATION_MIN_HEIGHT,
               remaining - CHART_MIN_HEIGHT - gapsNoChart
             );
+            const chartPreferred = Math.max(CHART_MIN_HEIGHT, remaining * 0.45);
+            const escalationCap = Math.min(
+              escalationBudget,
+              Math.max(ESCALATION_MIN_HEIGHT, remaining - chartPreferred - gapsNoChart)
+            );
             const maxRows = Math.min(10, escalationCount);
             let escalationRows = 5;
             for (let rows = 6; rows <= maxRows; rows++) {
@@ -220,7 +225,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
                 0,
                 rows
               );
-              if (candidate <= escalationBudget + 1) escalationRows = rows;
+              if (candidate <= escalationCap + 1) escalationRows = rows;
             }
             const rowsHeight = escalationChrome + measureTableScrollHeight(
               escalationScroll,
@@ -228,10 +233,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
               0,
               escalationRows
             );
-            escalationTarget = Math.min(
-              rowsHeight,
-              Math.max(ESCALATION_MIN_HEIGHT, Math.min(escalationNatural, escalationBudget))
-            );
+            escalationTarget = Math.min(rowsHeight, escalationBudget);
             chartHeight = Math.max(CHART_MIN_HEIGHT, remaining - escalationTarget - gapsNoChart);
           } else {
             if (chartPanel) {
@@ -1346,7 +1348,8 @@ function renderAhoOfficeMonthlyChart(state) {
   const baseline = top + plotHeight;
   const labelY = Math.min(height - 5, baseline + bottom * 0.62);
   const step = plotWidth / data.length;
-  const barWidth = Math.max(4, Math.min(step * 0.36, 14));
+  const barWidth = Math.max(4, Math.min(step * 0.44, 30));
+  const barRadius = Math.max(1, Math.min(4, barWidth * 0.25));
   const labelFont = Math.max(6.5, Math.min(9, step * 0.2));
   const showValues = plotHeight >= 95;
   const yForProblems = (value) => baseline - (Math.max(0, value) / niceMax) * plotHeight;
@@ -1373,7 +1376,7 @@ function renderAhoOfficeMonthlyChart(state) {
   });
 
   const bars = geometry.map(({ item, x, barTop, barHeight }, index) => `
-    <rect x="${x.toFixed(1)}" y="${barTop.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="3" class="aho-office-chart__bar" />
+    <rect x="${x.toFixed(1)}" y="${barTop.toFixed(1)}" width="${barWidth.toFixed(1)}" height="${barHeight.toFixed(1)}" rx="${barRadius.toFixed(1)}" class="aho-office-chart__bar" />
     ${showValues ? `<text x="${(x + barWidth / 2).toFixed(1)}" y="${(barTop - 4).toFixed(1)}" text-anchor="middle" class="aho-office-chart__value">${NUMBER_FORMAT.format(item.problems)}</text>` : ""}
     <text x="${(left + step * index + step / 2).toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="aho-office-chart__label" style="font-size:${labelFont.toFixed(1)}px">${escapeHtml(item.label)}</text>
   `).join("");
