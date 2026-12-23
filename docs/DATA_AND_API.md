@@ -1676,8 +1676,9 @@ cache server dan membaca ulang sheet.
   bawah; bila target 0, capaian dianggap 100% bila ada problem dan 0% bila kosong.
   Kartu memakai ikon lokal bergaya Lucide: `file-warning` (dokumen + segitiga
   peringatan) untuk Total Problem, `trending-up` untuk Total Eskalasi, `target`
-  (lingkaran tebal berwarna kuning/oranye dengan panah menembus keluar lingkaran
-  luar berujung ekor panah/bulu, bukan segitiga) untuk Target Inputan, serta
+  (lingkaran luar dan lingkaran kedua yang besar berwarna kuning/oranye dengan
+  panah panjang terpisah dari lingkaran kedua, menembus keluar lingkaran luar
+  berujung ekor panah/bulu, bukan segitiga) untuk Target Inputan, serta
   `monitor-down` (monitor dengan panah
   bawah) pada header "RINGKASAN OPERASIONAL". Kartu Total Problem dan Total Eskalasi menampilkan
   indikator tren persentase dibanding bulan sebelumnya saat satu bulan dipilih
