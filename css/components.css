@@ -7333,8 +7333,8 @@
 
 .aho-office-input-target {
   color: #7c8ea8;
-  font-size: 16px;
-  font-weight: 650;
+  font-size: inherit;
+  font-weight: inherit;
 }
 
 .aho-office-input-meta {
@@ -8974,10 +8974,6 @@
 
   .aho-office-stat__content--input > strong {
     font-size: 15px;
-  }
-
-  .aho-office-input-target {
-    font-size: 12px;
   }
 
   .aho-office-input-meta {
