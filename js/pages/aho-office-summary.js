@@ -1045,7 +1045,7 @@ function renderInputTargetCard(summary, state) {
 
   return `
     <article class="aho-office-stat aho-office-stat--input aho-office-stat--input-target" aria-busy="${state.loading}">
-      <span class="aho-office-stat__icon" aria-hidden="true">${icon("target", { size: 24, strokeWidth: 1.9 })}</span>
+      <span class="aho-office-stat__icon" aria-hidden="true">${icon("target", { size: 24, fill: "currentColor", color: "none" })}</span>
       <div class="aho-office-stat__content aho-office-stat__content--input">
         <span>Target inputan</span>
         <strong>${state.loading
