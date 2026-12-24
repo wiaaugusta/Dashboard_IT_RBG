@@ -91,11 +91,44 @@ export function renderAhoSummaryPage(container, routeInfo) {
     document.addEventListener("click", outsidePeriodClick);
   };
 
+  let monthDrag = null;
+  let monthPointerHandled = false;
+  let lastMonthAnchor = Array.from(state.months)[0] || now.getMonth() + 1;
+
+  const paintMonthSelection = (months) => {
+    const selected = new Set(months);
+    page.querySelectorAll("[data-aho-month]").forEach((button) => {
+      const value = Number(button.getAttribute("data-aho-month"));
+      const isSelected = selected.has(value);
+      button.classList.toggle("is-selected", isSelected);
+      button.setAttribute("aria-pressed", String(isSelected));
+    });
+    const label = page.querySelector("[data-aho-month-selection]");
+    if (label) label.textContent = periodLabel(state, months);
+  };
+
+  const monthRange = (start, end) => {
+    const from = Math.min(start, end);
+    const to = Math.max(start, end);
+    return getAhoSlaMonths()
+      .map((month) => month.value)
+      .filter((month) => month >= from && month <= to);
+  };
+
+  const commitMonthSelection = (months) => {
+    const selected = months.length ? months : Array.from(state.months);
+    closePeriod();
+    state.months = new Set(selected);
+    state.page = 1;
+    state.expandedDate = "";
+    loadData();
+    page.querySelector("[data-aho-period-toggle]")?.focus();
+  };
+
   page.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const periodToggle = target?.closest("[data-aho-period-toggle]");
     const monthButton = target?.closest("[data-aho-month]");
-    const allMonthsButton = target?.closest("[data-aho-months-all]");
     const detailToggle = target?.closest("[data-aho-details]");
     const pageButton = target?.closest("[data-aho-page]");
     const retryButton = target?.closest("[data-aho-retry]");
@@ -142,24 +175,11 @@ export function renderAhoSummaryPage(container, routeInfo) {
     }
 
     if (monthButton) {
+      if (monthPointerHandled) return;
       const month = Number(monthButton.getAttribute("data-aho-month"));
-      if (state.months.has(month)) state.months.delete(month);
-      else state.months.add(month);
-      state.page = 1;
-      state.expandedDate = "";
-      loadData();
-      page.querySelector(`[data-aho-month="${month}"]`)?.focus();
-      return;
-    }
-
-    if (allMonthsButton) {
-      state.months = state.months.size === 12
-        ? new Set()
-        : new Set(getAhoSlaMonths().map((month) => month.value));
-      state.page = 1;
-      state.expandedDate = "";
-      loadData();
-      page.querySelector("[data-aho-months-all]")?.focus();
+      const months = event.shiftKey ? monthRange(lastMonthAnchor, month) : [month];
+      lastMonthAnchor = month;
+      commitMonthSelection(months);
       return;
     }
 
@@ -177,6 +197,48 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
     if (clickedOutsidePeriod) render();
   });
+
+  const onMonthPointerMove = (event) => {
+    if (!monthDrag) return;
+    const fromTarget = event.target instanceof Element
+      ? event.target.closest("[data-aho-month]")
+      : null;
+    const fromPoint = typeof document.elementFromPoint === "function"
+      ? document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-aho-month]")
+      : null;
+    const button = fromTarget || fromPoint;
+    if (!button) return;
+    const month = Number(button.getAttribute("data-aho-month"));
+    monthDrag.months = monthRange(monthDrag.start, month);
+    paintMonthSelection(monthDrag.months);
+  };
+
+  page.addEventListener("pointerdown", (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest("[data-aho-month]")
+      : null;
+    if (!button) return;
+    const month = Number(button.getAttribute("data-aho-month"));
+    monthDrag = { start: month, months: [month] };
+    lastMonthAnchor = month;
+    paintMonthSelection(monthDrag.months);
+    event.preventDefault();
+  });
+
+  document.addEventListener("pointermove", onMonthPointerMove);
+  document.addEventListener("pointerover", onMonthPointerMove);
+
+  const finishMonthDrag = () => {
+    if (!monthDrag) return;
+    const months = monthDrag.months;
+    monthDrag = null;
+    monthPointerHandled = true;
+    window.setTimeout(() => { monthPointerHandled = false; }, 0);
+    commitMonthSelection(months);
+  };
+
+  document.addEventListener("pointerup", finishMonthDrag);
+  document.addEventListener("pointercancel", finishMonthDrag);
 
   page.addEventListener("change", (event) => {
     const target = event.target instanceof HTMLSelectElement ? event.target : null;
@@ -269,13 +331,6 @@ function renderDashboard(state) {
     : selectedMonths.length
       ? selectedMonths.map((value) => months[value - 1].label).join(", ")
       : "Belum ada bulan dipilih";
-  const periodSummary = selectedMonths.length === 12
-    ? "Semua bulan"
-    : selectedMonths.length === 1
-      ? months[selectedMonths[0] - 1].label
-      : selectedMonths.length
-        ? `${selectedMonths.length} bulan`
-        : "Pilih bulan";
 
   return `
     <header class="aho-sla-header">
@@ -286,7 +341,7 @@ function renderDashboard(state) {
           <span>Ringkasan SLA AHO berdasarkan tanggal problem.</span>
         </div>
       </div>
-      ${renderPeriodPicker(state, years, months, periodSummary)}
+      ${renderPeriodPicker(state, years, months)}
     </header>
 
     <section class="aho-sla-stats" aria-label="Ringkasan SLA AHO Store">
@@ -308,7 +363,7 @@ function renderDashboard(state) {
           : null;
 
         return `
-          ${renderStatCard("ticket", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), probTrend, state.loading)}
+          ${renderStatCard("file-warning", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), probTrend, state.loading)}
           ${renderStatCard("timer", "Total waktu penyelesaian", summary ? formatAhoSlaDuration(summary.totalMinutes) : "—", "aho-sla-stat--time", buildSparkline(sparkSource, "totalMinutes"), timeTrend, state.loading)}
           ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), avgTrend, state.loading, secondary)}
         `;
@@ -357,15 +412,15 @@ function renderDashboard(state) {
   `;
 }
 
-function renderPeriodPicker(state, years, months, periodSummary) {
-  const monthLabel = state.months.size === 12
-    ? "Semua bulan"
-    : state.months.size
-      ? Array.from(state.months)
-        .sort((a, b) => a - b)
-        .map((month) => months[month - 1].label)
-        .join(", ")
-      : "Belum ada bulan dipilih";
+function periodLabel(state, months = Array.from(state.months).sort((a, b) => a - b)) {
+  if (!months.length) return `— ${state.year}`;
+  if (months.length === 1) return `${getAhoSlaMonths()[months[0] - 1].label} ${state.year}`;
+  if (months.length === 12) return `Semua bulan · ${state.year}`;
+  return `${months.length} bulan · ${state.year}`;
+}
+
+function renderPeriodPicker(state, years, months) {
+  const label = periodLabel(state);
 
   return `
     <div class="aho-sla-period" data-aho-period>
@@ -374,33 +429,29 @@ function renderPeriodPicker(state, years, months, periodSummary) {
         type="button"
         data-aho-period-toggle
         aria-expanded="${state.periodOpen}"
+        aria-haspopup="dialog"
         aria-controls="ahoSlaPeriodPanel"
       >
         <span class="aho-sla-period__icon">${icon("calendar", { size: 18 })}</span>
         <span class="aho-sla-period__text">
           <span>Periode</span>
-          <strong>${escapeHtml(periodSummary)} · ${state.year}</strong>
+          <strong>${escapeHtml(label)}</strong>
         </span>
         ${icon(state.periodOpen ? "chevron-up" : "chevron-down", { size: 17, className: "aho-sla-period__chevron" })}
       </button>
       <div
         class="aho-sla-period__panel"
         id="ahoSlaPeriodPanel"
-        role="region"
-        aria-label="Filter tahun dan bulan"
+        role="dialog"
+        aria-modal="false"
+        aria-label="Pilih bulan dan tahun"
         ${state.periodOpen ? "" : "hidden"}
       >
         <div class="aho-sla-period__panel-heading">
           <div>
             <h2>Pilih periode</h2>
-            <p>Tentukan tahun dan satu atau beberapa bulan.</p>
+            <p>Klik untuk satu bulan, atau tahan dan geser untuk rentang bulan.</p>
           </div>
-          <button
-            class="aho-sla-period__all"
-            type="button"
-            data-aho-months-all
-            aria-pressed="${state.months.size === 12}"
-          >${state.months.size === 12 ? "Hapus pilihan" : "Pilih semua"}</button>
         </div>
         <label class="aho-sla-period__year">
           <span>Tahun</span>
@@ -410,7 +461,7 @@ function renderPeriodPicker(state, years, months, periodSummary) {
             `).join("")}
           </select>
         </label>
-        <div class="aho-sla-months" role="group" aria-label="Bulan yang ditampilkan">
+        <div class="aho-sla-months" role="group" aria-label="Pilih bulan">
           ${months.map((month) => {
             const selected = state.months.has(month.value);
             return `
@@ -423,8 +474,8 @@ function renderPeriodPicker(state, years, months, periodSummary) {
             `;
           }).join("")}
         </div>
-        <p class="aho-sla-period__selection" aria-live="polite">
-          ${escapeHtml(monthLabel)} · ${state.year}
+        <p class="aho-sla-period__selection" data-aho-month-selection aria-live="polite">
+          ${escapeHtml(label)}
         </p>
       </div>
     </div>

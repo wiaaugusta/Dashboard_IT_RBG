@@ -88,7 +88,14 @@ Detail kontrak lengkap ada di `docs/DATA_AND_API.md` bagian SLA AHO STORE.
 
 Parent `/aho` menampilkan SLA AHO Store dari action
 `getSlaAhoStoreSummary`. Dashboard menyediakan satu period picker untuk tahun
-dan bulan multi-select; KPI mengikuti periode terpilih, sedangkan tabel
+dan bulan multi-bulan dengan model klik satu bulan atau tahan-geser/shift-klik
+untuk rentang (tanpa tombol "Pilih semua"), dan panel otomatis tertutup setelah
+pilihan; format label mengikuti submenu SLA AHO Office (`— <Tahun>`,
+`<Bulan> <Tahun>`, `Semua bulan · <Tahun>`, `<N> bulan · <Tahun>`). Tipografi
+(label 13px / 11px layar kecil, nilai `clamp(19px, 1.5vw, 25px)` weight 750)
+dan ikon kartu Total Problem (`file-warning`, ukuran tetap 22px) mengikuti
+submenu SLA AHO Office, sementara warna dan format kartu lain tetap. KPI
+mengikuti periode terpilih, sedangkan tabel
 merinci tanggal dengan problem berdasarkan `Tanggal Problem` (atau kolom
 Bulan/Tahun untuk pengelompokan bulanan). Saat lebih dari satu
 bulan dipilih, tabel berubah menjadi rincian per bulan (kolom "Bulan", mis.

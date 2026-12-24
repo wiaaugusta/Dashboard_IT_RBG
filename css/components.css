@@ -5741,25 +5741,6 @@
   font-size: var(--font-size-caption);
 }
 
-.aho-sla-period__all {
-  min-height: 34px;
-  padding: 0 10px;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font: inherit;
-  font-size: var(--font-size-caption);
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.aho-sla-period__all:hover {
-  border-color: var(--color-primary);
-  background: var(--color-primary-soft);
-}
-
 .aho-sla-period__year {
   display: flex;
   align-items: center;
@@ -5805,6 +5786,8 @@
   font-size: var(--font-size-small);
   font-weight: 600;
   cursor: pointer;
+  touch-action: none;
+  user-select: none;
   transition: color var(--transition-fast), background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
@@ -5821,7 +5804,6 @@
 }
 
 .aho-sla-period__trigger:focus-visible,
-.aho-sla-period__all:focus-visible,
 .aho-sla-period__year select:focus-visible,
 .aho-sla-month:focus-visible,
 .aho-sla-pagination__button:focus-visible,
@@ -5968,9 +5950,8 @@
 .aho-sla-stat__content > span {
   color: var(--color-text-secondary);
   font-family: var(--font-family-metric);
-  font-size: clamp(10px, 0.55vw + 5px, 12px);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: .03em;
   text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
@@ -5983,10 +5964,10 @@
   max-width: 100%;
   color: #14213d;
   font-family: var(--font-family-metric);
-  font-size: clamp(16px, 0.6vw + 10px, 21px);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+  font-size: clamp(19px, 1.5vw, 25px);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -.025em;
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
   white-space: nowrap;
@@ -6700,12 +6681,11 @@
   }
 
   .aho-sla-stat__content > span {
-    font-size: 10px;
-    letter-spacing: .01em;
+    font-size: 11px;
   }
 
   .aho-sla-stat__content strong {
-    font-size: 17px;
+    font-size: clamp(16px, 5vw, 21px);
   }
 
   .aho-sla-stat__trend {
