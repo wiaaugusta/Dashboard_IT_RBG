@@ -97,14 +97,21 @@ dan ikon kartu Total Problem (`file-warning`, ukuran tetap 22px) mengikuti
 submenu Eskalasi Aho Office, sementara warna dan format kartu lain tetap. Menu AHO menyediakan dua tab
 (`STORE` dan `OFFICE`) yang dapat dilihat seluruh role; default saat menu AHO
 dibuka adalah `STORE`, tab aktif disimpan di hash query `?tab=store|office`
-sehingga hard refresh mempertahankan tab dan memuat ulang data. Tab `OFFICE`
-meniru tampilan Store secara penuh (period picker, tiga kartu KPI, sparkline,
-tabel harian/bulanan, pagination, dan detail accordion) tetapi bersumber dari
-`getSlaAhoOfficeSummary`/`getSlaAhoOfficeDetails` (`MASTER AHO OFFICE`) dengan
-modul `js/pages/aho-office-tab.js`; KPI Office memakai
-`(averageMinutes / 60) × 30%` dan detail menampilkan enam kolom (No,
-No. Problem, Sub module dengan tooltip `Information`, User Name, PIC Problem,
-SLA AHO). Kedua tab dapat dibaca oleh `ADMIN`, `IT_STORE`, dan `IT_OFFICE`.
+sehingga hard refresh mempertahankan tab dan memuat ulang data. Kedua panel
+dipertahankan dalam satu halaman (panel Office di-mount sekali), sehingga
+berpindah tab tidak memuat ulang data maupun mereset state/accordion terbuka.
+Tab `OFFICE` meniru tampilan Store secara penuh (period picker, tiga kartu KPI,
+sparkline, tabel harian/bulanan, pagination, dan detail accordion) tetapi
+bersumber dari `getSlaAhoOfficeSummary`/`getSlaAhoOfficeDetails`
+(`MASTER AHO OFFICE`) dengan modul `js/pages/aho-office-tab.js`; KPI Office
+memakai `(averageMinutes / 60) × 30%`. Detail per tanggal menampilkan delapan
+kolom (No, No. Problem, Problem Time, Sub module dengan tooltip `Information`,
+User Name, Dept, PIC Problem, SLA AHO); detail multi-bulan menampilkan tujuh
+kolom agregat per PIC (No Urut, Total Problem, Sub module tanpa tooltip,
+User Name, Dept, PIC Problem, Avg SLA AHO) dari field `picGroups` backend tanpa
+Problem Time maupun No. Problem. Cache detail membedakan mode tanggal dan bulan
+lewat `monthKey`. Kedua tab dapat dibaca oleh `ADMIN`, `IT_STORE`, dan
+`IT_OFFICE`.
 KPI mengikuti periode terpilih, sedangkan tabel
 merinci tanggal dengan problem berdasarkan `Tanggal Problem` (atau kolom
 Bulan/Tahun untuk pengelompokan bulanan). Saat lebih dari satu

@@ -25,7 +25,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
   if (!session) return;
 
   const requestedTab = getQueryParam("tab");
-  const activeTab = AHO_TABS.some((tab) => tab.key === requestedTab) ? requestedTab : "store";
+  let activeTab = AHO_TABS.some((tab) => tab.key === requestedTab) ? requestedTab : "store";
 
   const now = new Date();
   const state = {
@@ -50,19 +50,59 @@ export function renderAhoSummaryPage(container, routeInfo) {
   renderShell(container, {
     activeKey: routeInfo.key,
     pageTitle: "AHO",
-    contentHtml: `<div class="aho-sla-page" data-aho-sla-page></div>`
+    contentHtml: `
+      <div class="aho-sla-page" data-aho-sla-page>
+        ${renderTabBar(activeTab)}
+        <div class="aho-sla-tab-panel" data-aho-store-panel role="tabpanel" aria-label="Store" ${activeTab === "store" ? "" : "hidden"}>
+          ${renderStoreTabContent(state)}
+        </div>
+        <div class="aho-sla-tab-panel" data-aho-office-panel role="tabpanel" aria-label="Office" ${activeTab === "office" ? "" : "hidden"}>
+          <div class="aho-sla-page" data-aho-office-tab-root></div>
+        </div>
+      </div>
+    `
   });
 
   const page = container.querySelector("[data-aho-sla-page]");
   if (!page) return;
+  const storePanel = page.querySelector("[data-aho-store-panel]");
+  const officePanel = page.querySelector("[data-aho-office-panel]");
+  let officeMounted = false;
   let outsidePeriodClick = null;
 
   const render = () => {
     if (!container.contains(page)) return;
-    page.innerHTML = renderDashboard(state, activeTab);
-    if (activeTab === "office") {
-      const officeRoot = page.querySelector("[data-aho-office-tab-root]");
-      if (officeRoot) mountAhoOfficeTab(officeRoot, session);
+    if (storePanel) storePanel.innerHTML = renderStoreTabContent(state);
+  };
+
+  const ensureOfficeMounted = () => {
+    if (officeMounted) return;
+    const officeRoot = page.querySelector("[data-aho-office-tab-root]");
+    if (!officeRoot) return;
+    officeMounted = true;
+    mountAhoOfficeTab(officeRoot, session);
+  };
+
+  const switchTab = (nextTab, updateHash = true) => {
+    if (!AHO_TABS.some((tab) => tab.key === nextTab)) return;
+    if (nextTab === "office") ensureOfficeMounted();
+    if (nextTab !== "store") closePeriod();
+    activeTab = nextTab;
+    page.querySelectorAll("[data-aho-tab]").forEach((link) => {
+      const isActive = link.getAttribute("data-aho-tab") === activeTab;
+      link.classList.toggle("is-active", isActive);
+      link.setAttribute("aria-selected", String(isActive));
+      if (isActive) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    if (storePanel) storePanel.hidden = activeTab !== "store";
+    if (officePanel) officePanel.hidden = activeTab !== "office";
+    if (activeTab === "store" && !state.summary && !state.error && !state.loading) loadData();
+    if (updateHash) {
+      const targetHash = `#/aho?tab=${activeTab}`;
+      if (window.location.hash !== targetHash) {
+        history.replaceState(null, "", targetHash);
+      }
     }
   };
 
@@ -122,6 +162,12 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
   page.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    const tabLink = target?.closest("[data-aho-tab]");
+    if (tabLink) {
+      event.preventDefault();
+      switchTab(tabLink.getAttribute("data-aho-tab"));
+      return;
+    }
     const periodToggle = target?.closest("[data-aho-period-toggle]");
     const monthButton = target?.closest("[data-aho-month]");
     const detailToggle = target?.closest("[data-aho-details]");
@@ -253,7 +299,8 @@ export function renderAhoSummaryPage(container, routeInfo) {
   });
 
   render();
-  if (activeTab === "store") loadData();
+  if (activeTab === "office") ensureOfficeMounted();
+  else loadData();
 
   function applySummary(data) {
     state.summary = data?.summary || null;
@@ -314,27 +361,6 @@ export function renderAhoSummaryPage(container, routeInfo) {
   }
 }
 
-function renderDashboard(state, activeTab) {
-  const months = getAhoSlaMonths();
-  const selectedMonths = Array.from(state.months).sort((a, b) => a - b);
-  const years = Array.isArray(state.availableYears) && state.availableYears.length
-    ? state.availableYears
-    : [new Date().getFullYear()];
-  const summary = state.summary && !state.error ? state.summary : null;
-  const monthLabel = selectedMonths.length === 12
-    ? "Semua bulan"
-    : selectedMonths.length
-      ? selectedMonths.map((value) => months[value - 1].label).join(", ")
-      : "Belum ada bulan dipilih";
-
-  return `
-    ${renderTabBar(activeTab)}
-    ${activeTab === "office"
-      ? '<div class="aho-sla-page" data-aho-office-tab-root></div>'
-      : renderStoreTab(state, years, months, summary, selectedMonths, monthLabel)}
-  `;
-}
-
 function renderTabBar(activeTab) {
   return `
     <nav class="aho-tabs" role="tablist" aria-label="Lingkup AHO">
@@ -344,6 +370,7 @@ function renderTabBar(activeTab) {
           <a
             href="#/aho?tab=${tab.key}"
             class="aho-tab${isActive ? " is-active" : ""}"
+            data-aho-tab="${tab.key}"
             role="tab"
             aria-selected="${isActive}"
             ${isActive ? 'aria-current="page"' : ""}
@@ -357,7 +384,19 @@ function renderTabBar(activeTab) {
   `;
 }
 
-function renderStoreTab(state, years, months, summary, selectedMonths, monthLabel) {
+function renderStoreTabContent(state) {
+  const months = getAhoSlaMonths();
+  const selectedMonths = Array.from(state.months).sort((a, b) => a - b);
+  const years = Array.isArray(state.availableYears) && state.availableYears.length
+    ? state.availableYears
+    : [new Date().getFullYear()];
+  const summary = state.summary && !state.error ? state.summary : null;
+  const monthLabel = selectedMonths.length === 12
+    ? "Semua bulan"
+    : selectedMonths.length
+      ? selectedMonths.map((value) => months[value - 1].label).join(", ")
+      : "Belum ada bulan dipilih";
+
   return `
     <header class="aho-sla-header">
       <div class="aho-sla-header__title">

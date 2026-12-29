@@ -8,7 +8,8 @@ import {
 } from "../aho-office-cache.js";
 import {
   formatAhoOfficeDateLabel,
-  formatAhoOfficeMonth
+  formatAhoOfficeMonth,
+  formatAhoOfficeProblemTime
 } from "../aho-office-data.js";
 import {
   formatAhoSlaDuration,
@@ -26,6 +27,7 @@ export function mountAhoOfficeTab(root, session) {
   initTooltips(root);
 
   const now = new Date();
+  const cachedSummary = getAhoOfficeSummaryCache(session);
   const state = {
     year: now.getFullYear(),
     months: new Set([now.getMonth() + 1]),
@@ -33,11 +35,11 @@ export function mountAhoOfficeTab(root, session) {
     periodOpen: false,
     expandedKey: "",
     page: 1,
-    summaryData: null,
+    summaryData: cachedSummary || null,
     detailData: null,
     detailKey: "",
     detailLoading: false,
-    loading: true,
+    loading: !cachedSummary,
     error: ""
   };
   let outsidePeriodClick = null;
@@ -330,8 +332,9 @@ export function mountAhoOfficeTab(root, session) {
     root.querySelector("[data-aho-office-tab-period-toggle]")?.focus();
   });
 
+  if (cachedSummary) applySummary(cachedSummary);
   render();
-  loadSummary();
+  if (!cachedSummary) loadSummary();
 }
 
 function availableMonthsFor(state, year) {
@@ -769,18 +772,20 @@ function renderOfficeRow(row, summary, state) {
   `;
 }
 
+const DAILY_DETAIL_HEADERS = [
+  "No", "No. Problem", "Problem Time", "Sub module",
+  "User Name", "Dept", "PIC Problem", "SLA AHO"
+];
+const MONTHLY_DETAIL_HEADERS = [
+  "No", "Total Problem", "Sub module",
+  "User Name", "Dept", "PIC Problem", "Avg SLA AHO"
+];
+
 function renderOfficeDetailsRow(row, expanded, dateLabel, state) {
-  const headers = [
-    ["_no", "No"],
-    ["noProblem", "No. Problem"],
-    ["subModule", "Sub module"],
-    ["userName", "User Name"],
-    ["picProblem", "PIC Problem"],
-    ["slaAho", "SLA AHO"]
-  ];
+  const monthly = row.monthlyRow;
+  const headers = monthly ? MONTHLY_DETAIL_HEADERS : DAILY_DETAIL_HEADERS;
   const isCurrent = expanded && state.detailData && state.detailKey;
   const detail = isCurrent ? state.detailData : null;
-  const items = detail && !detail.error ? (detail.items || []) : [];
 
   return `
     <tr class="aho-sla-details-row ${expanded ? "is-expanded" : "is-collapsed"}">
@@ -796,18 +801,18 @@ function renderOfficeDetailsRow(row, expanded, dateLabel, state) {
               <span class="aho-sla-details__icon">${icon("office", { size: 18 })}</span>
               <div>
                 <h3>Detail tiket · ${escapeHtml(dateLabel)}</h3>
-                <p>${formatNumber(row.problems)} problem pada ${row.monthlyRow ? "bulan" : "tanggal"} ini</p>
+                <p>${formatNumber(row.problems)} problem pada ${monthly ? "bulan" : "tanggal"} ini</p>
               </div>
             </header>
             ${detail?.error ? `
               <p class="aho-sla-details__warning" role="alert">
                 ${escapeHtml(detail.error)}
-                <button class="aho-sla-retry-inline" type="button" data-aho-office-tab-retry data-month="${row.month}" data-date-key="${row.monthlyRow ? "" : escapeHtml(row.key)}" data-month-key="${row.monthlyRow ? escapeHtml(row.key) : ""}">Muat ulang</button>
+                <button class="aho-sla-retry-inline" type="button" data-aho-office-tab-retry data-month="${row.month}" data-date-key="${monthly ? "" : escapeHtml(row.key)}" data-month-key="${monthly ? escapeHtml(row.key) : ""}">Muat ulang</button>
               </p>
             ` : state.detailLoading && expanded ? `
               <div class="aho-sla-details__table-wrap">
                 <table class="aho-sla-details__table aho-office-tab-details__table">
-                  <thead><tr>${headers.map(([, label]) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
+                  <thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
                   <tbody>
                     ${Array.from({ length: 5 }).map(() => `
                       <tr>${headers.map(() => '<td><span class="skeleton aho-sla-skeleton--cell" style="width: 80%;"></span></td>').join("")}</tr>
@@ -815,34 +820,68 @@ function renderOfficeDetailsRow(row, expanded, dateLabel, state) {
                   </tbody>
                 </table>
               </div>
-            ` : `
-              ${detail?.truncated ? `<p class="aho-sla-details__warning">Menampilkan ${formatNumber(items.length)} dari ${formatNumber(detail.total)} data.</p>` : ""}
-              <div class="aho-sla-details__table-wrap">
-                <table class="aho-sla-details__table aho-office-tab-details__table">
-                  <thead>
-                    <tr>${headers.map(([, label]) => `<th scope="col">${label}</th>`).join("")}</tr>
-                  </thead>
-                  <tbody>
-                    ${items.length ? items.map((item, index) => `
-                      <tr>
-                        <td data-label="No">${formatNumber(index + 1)}</td>
-                        <td data-label="No. Problem">${escapeHtml(item.noProblem || "—")}</td>
-                        <td data-label="Sub module" class="aho-office-details__submodule" data-tooltip="${escapeHtml(item.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item.subModule, item.information].filter(Boolean).join(": "))}">${escapeHtml(item.subModule || "—")}</td>
-                        <td data-label="User Name">${escapeHtml(item.userName || "—")}</td>
-                        <td data-label="PIC Problem">${escapeHtml(item.picProblem || "—")}</td>
-                        <td data-label="SLA AHO"${Number(item.slaAho) > 30 ? ' class="text-danger"' : ""}>${item.slaAho ? escapeHtml(formatAhoSlaDuration(item.slaAho)) : "—"}</td>
-                      </tr>
-                    `).join("") : `
-                      <tr><td colspan="${headers.length}" class="aho-sla-empty">Tidak ada problem pada periode ini.</td></tr>
-                    `}
-                  </tbody>
-                </table>
-              </div>
-            `}
+            ` : monthly
+              ? renderMonthlyDetailBody(detail, headers)
+              : renderDailyDetailBody(detail, headers)}
           </section>
         </div>
       </td>
     </tr>
+  `;
+}
+
+function renderDailyDetailBody(detail, headers) {
+  const items = detail && !detail.error ? (detail.items || []) : [];
+  return `
+    ${detail?.truncated ? `<p class="aho-sla-details__warning">Menampilkan ${formatNumber(items.length)} dari ${formatNumber(detail.total)} data.</p>` : ""}
+    <div class="aho-sla-details__table-wrap">
+      <table class="aho-sla-details__table aho-office-tab-details__table">
+        <thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${items.length ? items.map((item, index) => `
+            <tr>
+              <td data-label="No">${formatNumber(index + 1)}</td>
+              <td data-label="No. Problem">${escapeHtml(item.noProblem || "—")}</td>
+              <td data-label="Problem Time">${escapeHtml(formatAhoOfficeProblemTime(item.problemTime))}</td>
+              <td data-label="Sub module" class="aho-office-details__submodule" data-tooltip="${escapeHtml(item.information || "")}" data-tooltip-variant="gray" aria-label="${escapeHtml([item.subModule, item.information].filter(Boolean).join(": "))}">${escapeHtml(item.subModule || "—")}</td>
+              <td data-label="User Name">${escapeHtml(item.userName || "—")}</td>
+              <td data-label="Dept">${escapeHtml(item.dept || "—")}</td>
+              <td data-label="PIC Problem">${escapeHtml(item.picProblem || "—")}</td>
+              <td data-label="SLA AHO"${Number(item.slaAho) > 30 ? ' class="text-danger"' : ""}>${item.slaAho ? escapeHtml(formatAhoSlaDuration(item.slaAho)) : "—"}</td>
+            </tr>
+          `).join("") : `
+            <tr><td colspan="${headers.length}" class="aho-sla-empty">Tidak ada problem pada periode ini.</td></tr>
+          `}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function renderMonthlyDetailBody(detail, headers) {
+  const groups = detail && !detail.error ? (detail.picGroups || []) : [];
+  const joinList = (values) => Array.isArray(values) && values.length ? values.join(", ") : "—";
+  return `
+    <div class="aho-sla-details__table-wrap">
+      <table class="aho-sla-details__table aho-office-tab-details__table">
+        <thead><tr>${headers.map((label) => `<th scope="col">${label}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${groups.length ? groups.map((group, index) => `
+            <tr>
+              <td data-label="No">${formatNumber(index + 1)}</td>
+              <td data-label="Total Problem">${formatNumber(group.totalProblems)}</td>
+              <td data-label="Sub module">${escapeHtml(joinList(group.subModules))}</td>
+              <td data-label="User Name">${escapeHtml(joinList(group.userNames))}</td>
+              <td data-label="Dept">${escapeHtml(joinList(group.depts))}</td>
+              <td data-label="PIC Problem">${escapeHtml(group.picProblem || "—")}</td>
+              <td data-label="Avg SLA AHO">${group.averageMinutes == null ? "—" : escapeHtml(formatAhoSlaDuration(group.averageMinutes))}</td>
+            </tr>
+          `).join("") : `
+            <tr><td colspan="${headers.length}" class="aho-sla-empty">Tidak ada problem pada periode ini.</td></tr>
+          `}
+        </tbody>
+      </table>
+    </div>
   `;
 }
 

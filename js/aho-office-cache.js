@@ -112,11 +112,16 @@ function escalationSuffix(query) {
 }
 
 function detailSuffix(query) {
+  const mode = query.monthKey ? "month" : "date";
+  const keyPart = query.monthKey
+    ? encodeURIComponent(query.monthKey)
+    : encodeURIComponent(query.dateKey);
   return [
     "detail",
+    mode,
     Number(query.year),
     Number(query.month),
-    encodeURIComponent(query.dateKey),
+    keyPart,
     Number(query.limit) || 100
   ].join(":");
 }

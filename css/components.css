@@ -5660,6 +5660,17 @@
   min-width: 0;
 }
 
+.aho-sla-tab-panel[hidden] {
+  display: none !important;
+}
+
+.aho-sla-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .aho-sla-header,
 .aho-sla-daily {
   border: 1px solid var(--color-border);

@@ -212,11 +212,17 @@ Halaman utama AHO menyediakan dua tab bergaya underline (`STORE` dan `OFFICE`)
 di atas header, mengikuti pola tab Lingkup Manage PC; garis aktif berada tepat
 di border atas header dan tab non-aktif saat hover memakai penanda biru terang.
 Kedua tab terlihat untuk seluruh role, default `STORE`, aktif disimpan di hash
-query `?tab=store|office`. Tab `OFFICE` meniru tata letak Store penuh
+query `?tab=store|office`. Kedua panel dipertahankan dalam satu halaman (panel
+Office di-*mount* sekali saat pertama dibuka) sehingga berpindah tab tidak
+memuat ulang data maupun mereset state/accordion yang terbuka; hard refresh
+tetap memuat data terbaru. Tab `OFFICE` meniru tata letak Store penuh
 (period picker, tiga kartu KPI dengan persentase `(averageMinutes / 60) × 30%`,
-sparkline, tabel harian/bulanan, pagination, dan detail enam kolom dengan
-tooltip `Information` pada Sub module) namun bersumber dari data
-`MASTER AHO OFFICE`.
+sparkline, tabel harian/bulanan, pagination) namun bersumber dari data
+`MASTER AHO OFFICE`. Detail per tanggal menampilkan delapan kolom (No,
+No. Problem, Problem Time, Sub module dengan tooltip `Information`, User Name,
+Dept, PIC Problem, SLA AHO). Detail multi-bulan menampilkan tujuh kolom agregat
+per PIC (No Urut, Total Problem, Sub module tanpa tooltip, User Name, Dept,
+PIC Problem, Avg SLA AHO) tanpa Problem Time maupun No. Problem.
 
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada
