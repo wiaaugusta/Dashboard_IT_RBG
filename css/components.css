@@ -5579,62 +5579,78 @@
 /* ---------- AHO SLA Store daily summary ---------- */
 
 .aho-tabs {
+  position: relative;
+  z-index: 1;
   display: flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  max-width: 100%;
-  padding: 5px;
-  border: 1px solid #dbe5f4;
-  border-radius: 13px;
-  background: #eef3fb;
-  box-shadow: 0 1px 4px rgba(27, 62, 115, .05);
+  align-items: stretch;
+  gap: var(--space-2);
+  width: 100%;
+  padding: 0 22px;
+  margin-bottom: calc(var(--space-4) * -1);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .aho-tab {
   position: relative;
   display: inline-flex;
+  min-width: 112px;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 20px;
-  border-radius: 9px;
-  color: #5b6d88;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: .03em;
-  text-transform: uppercase;
+  padding: 0 12px 10px;
+  border: 0;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: var(--font-size-small, 13px);
+  font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
-  transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+  transition: color .16s ease;
 }
 
 .aho-tab__icon {
   display: inline-flex;
   align-items: center;
-  color: currentColor;
-  opacity: .8;
+  color: var(--color-text-muted);
+  transition: color .16s ease;
 }
 
-.aho-tab:hover {
-  color: #1e3a8a;
-  background: rgba(255, 255, 255, .65);
+.aho-tab:hover,
+.aho-tab:hover .aho-tab__icon {
+  color: #2563eb;
 }
 
-.aho-tab.is-active {
-  color: #1e3a8a;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(27, 62, 115, .12);
+.aho-tab:not(.is-active):hover::after {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: #93c5fd;
+  content: "";
 }
 
+.aho-tab.is-active,
 .aho-tab.is-active .aho-tab__icon {
-  opacity: 1;
+  color: var(--color-primary);
+}
+
+.aho-tab.is-active::after {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--color-primary);
+  content: "";
 }
 
 .aho-tab:focus-visible {
   outline: 2px solid #6093d5;
   outline-offset: 2px;
+  border-radius: 3px;
 }
 
 .aho-sla-page {
@@ -6689,13 +6705,13 @@
 
 @media (max-width: 560px) {
   .aho-tabs {
-    width: 100%;
-    justify-content: stretch;
+    padding: 0 15px;
+    gap: var(--space-2);
   }
 
   .aho-tab {
-    flex: 1 1 0;
-    padding: 0 10px;
+    min-width: 88px;
+    padding: 0 8px 10px;
     font-size: 12px;
   }
 
