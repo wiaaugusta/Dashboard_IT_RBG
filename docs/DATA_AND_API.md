@@ -1623,11 +1623,11 @@ Semua action memerlukan sesi valid dan role `ADMIN` atau `IT_STORE`.
 Request body: `{ action, sessionToken, refresh? }`. `refresh: true` melewati
 cache server dan membaca ulang sheet.
 
-### SLA AHO OFFICE (MASTER AHO OFFICE)
+### Eskalasi Aho Office (MASTER AHO OFFICE)
 
 | Action | Key | Range | Isi |
 | --- | --- | --- | --- |
-| `getSlaAhoOffice` | `ahoOffice` | `B3:R8000` | SLA AHO Office (data mentah) |
+| `getSlaAhoOffice` | `ahoOffice` | `B3:R8000` | Eskalasi Aho Office (data mentah) |
 | `getSlaAhoOfficeSummary` | `ahoOffice` | `B3:R8000` | Rekap per periode dan tanggal |
 | `getSlaAhoOfficeDetails` | `ahoOffice` | `B3:R8000` | Ringkasan PIC dan detail tanggal |
 | `getSlaAhoOfficeEscalations` | `ahoOffice` | `B3:R8000` | Detail seluruh eskalasi multi-bulan |

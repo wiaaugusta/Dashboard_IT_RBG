@@ -46,13 +46,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
   if (!OFFICE_ROLES.has(session.role)) {
     renderShell(container, {
       activeKey: routeInfo.key,
-      pageTitle: "SLA AHO Office",
+      pageTitle: "Eskalasi Aho Office",
       contentHtml: `
         <section class="aho-office-access" role="status">
           <div class="aho-office-access__icon">${icon("lock", { size: 22 })}</div>
           <div>
             <h2>Akses data terbatas</h2>
-            <p>Dashboard SLA AHO Office hanya tersedia untuk ADMIN dan IT_OFFICE.</p>
+            <p>Dashboard Eskalasi Aho Office hanya tersedia untuk ADMIN dan IT_OFFICE.</p>
           </div>
         </section>
       `
@@ -89,7 +89,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   renderShell(container, {
     activeKey: routeInfo.key,
-    pageTitle: "SLA AHO Office",
+    pageTitle: "Eskalasi Aho Office",
     contentHtml: '<div class="aho-office-page" data-aho-office-page></div>'
   });
 
@@ -505,16 +505,16 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (`${state.year}|${getSelectedMonths(state).join(",")}|${state.expandedDate}` !== requestKey) return;
       if (!result?.success) {
-        throw new Error(result?.message || "Detail AHO Office gagal dimuat.");
+        throw new Error(result?.message || "Detail Eskalasi Aho Office gagal dimuat.");
       }
       state.detailData = result.data;
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (`${state.year}|${getSelectedMonths(state).join(",")}|${state.expandedDate}` !== requestKey) return;
-      const message = error.message || "Detail AHO Office gagal dimuat.";
+      const message = error.message || "Detail Eskalasi Aho Office gagal dimuat.";
       if (hasExistingData) state.detailRefreshError = message;
       else state.detailError = message;
-      console.error("[aho-office-summary.js] Detail AHO Office gagal dimuat:", error);
+      console.error("[aho-office-summary.js] Detail Eskalasi Aho Office gagal dimuat:", error);
     } finally {
       if (
         getSession()?.sessionToken === session.sessionToken &&
@@ -543,13 +543,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       const result = await loadAhoOfficeAnalysisCached(session, query, { forceRefresh });
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
-      if (!result?.success) throw new Error(result?.message || "Analisis AHO Office gagal dimuat.");
+      if (!result?.success) throw new Error(result?.message || "Analisis Eskalasi Aho Office gagal dimuat.");
       state.analysisData = result.data;
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
-      state.analysisError = error.message || "Analisis AHO Office gagal dimuat.";
-      console.error("[aho-office-summary.js] Analisis AHO Office gagal dimuat:", error);
+      state.analysisError = error.message || "Analisis Eskalasi Aho Office gagal dimuat.";
+      console.error("[aho-office-summary.js] Analisis Eskalasi Aho Office gagal dimuat:", error);
     } finally {
       if (
         getSession()?.sessionToken === session.sessionToken &&
@@ -574,13 +574,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       const result = await loadAhoOfficeEscalationsCached(session, query, { forceRefresh });
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
-      if (!result?.success) throw new Error(result?.message || "Detail eskalasi AHO Office gagal dimuat.");
+      if (!result?.success) throw new Error(result?.message || "Detail Eskalasi Aho Office gagal dimuat.");
       state.escalationsData = result.data;
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (`${state.year}|${getSelectedMonths(state).join(",")}` !== requestKey) return;
-      state.escalationsError = error.message || "Detail eskalasi AHO Office gagal dimuat.";
-      console.error("[aho-office-summary.js] Detail eskalasi AHO Office gagal dimuat:", error);
+      state.escalationsError = error.message || "Detail Eskalasi Aho Office gagal dimuat.";
+      console.error("[aho-office-summary.js] Detail Eskalasi Aho Office gagal dimuat:", error);
     } finally {
       if (
         getSession()?.sessionToken === session.sessionToken &&
@@ -693,13 +693,13 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
       const result = await loadAhoOfficeSummaryCached(session);
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
       if (!result?.success) {
-        throw new Error(result?.message || "Data SLA Aho Office tidak tersedia.");
+        throw new Error(result?.message || "Data Eskalasi Aho Office tidak tersedia.");
       }
       applySummary(result.data || {});
     } catch (error) {
       if (getSession()?.sessionToken !== session.sessionToken || !container.contains(page)) return;
-      state.error = error.message || "Data AHO Office gagal dimuat.";
-      console.error("[aho-office-summary.js] Ringkasan SLA AHO Office gagal dimuat:", error);
+      state.error = error.message || "Data Eskalasi Aho Office gagal dimuat.";
+      console.error("[aho-office-summary.js] Ringkasan Eskalasi Aho Office gagal dimuat:", error);
     } finally {
       if (getSession()?.sessionToken === session.sessionToken && container.contains(page)) {
         state.loading = false;
@@ -710,7 +710,7 @@ export function renderAhoOfficeSummaryPage(container, routeInfo) {
 
   const applySummary = (data) => {
     if (!Array.isArray(data?.periods) || !Array.isArray(data?.summaries)) {
-      throw new Error("Respons ringkasan AHO Office tidak valid.");
+      throw new Error("Respons ringkasan Eskalasi Aho Office tidak valid.");
     }
     state.summaryData = data;
     state.periods = data.periods;
@@ -891,7 +891,7 @@ function renderDashboard(state, motion = {}) {
           <div class="aho-office-header__icon" aria-hidden="true">${icon("monitor-down", { size: 23, strokeWidth: 1.7 })}</div>
           <div>
             <span class="aho-office-header__eyebrow">RINGKASAN OPERASIONAL</span>
-            <h1>AHO Office</h1>
+            <h1>Eskalasi Aho Office</h1>
             <p>Monitoring problem dan eskalasi bulanan</p>
           </div>
         </div>
@@ -901,7 +901,7 @@ function renderDashboard(state, motion = {}) {
       </header>
 
       ${state.error ? renderErrorState(state.error) : ""}
-      <section class="aho-office-stats" aria-label="Ringkasan SLA AHO Office" aria-busy="${state.loading}">
+      <section class="aho-office-stats" aria-label="Ringkasan Eskalasi Aho Office" aria-busy="${state.loading}">
         ${renderStatCard("file-warning", "Total problem", summary ? NUMBER_FORMAT.format(summary.totalProblems) : "—", "problems", "", state.loading, state.loading ? "" : getOfficeStatNoteHtml(state, "totalProblems"))}
         ${renderStatCard("trending-up", "Total eskalasi", summary ? NUMBER_FORMAT.format(summary.totalEscalations) : "—", "escalations", "", state.loading, state.loading ? "" : getOfficeStatNoteHtml(state, "totalEscalations"))}
         ${renderInputTargetCard(summary, state)}
@@ -1096,7 +1096,7 @@ function renderErrorState(message) {
     <section class="aho-office-error" role="alert">
       <span class="aho-office-error__icon" aria-hidden="true">${icon("alert-circle", { size: 22 })}</span>
       <div>
-        <strong>Data AHO Office belum dapat ditampilkan</strong>
+        <strong>Data Eskalasi Aho Office belum dapat ditampilkan</strong>
         <p>${escapeHtml(message)}</p>
       </div>
       <button class="aho-office-button" type="button" data-aho-office-refresh>
@@ -1173,7 +1173,7 @@ function renderActivitySkeleton(state) {
         <span class="aho-office-panel__icon aho-office-panel__icon--blue" aria-hidden="true">${icon("calendar", { size: 20 })}</span>
         <div>
           <h2 id="ahoOfficeActivityTitle">Aktivitas problem per ${monthlyMode ? "bulan" : "tanggal"}</h2>
-          <p>Memuat ${escapeHtml(officePeriodLabel(state))} dari Master AHO Office...</p>
+          <p>Memuat ${escapeHtml(officePeriodLabel(state))} dari Master Eskalasi Aho Office...</p>
         </div>
       </header>
       <div class="aho-office-activity__table-area">
@@ -1193,7 +1193,7 @@ function renderActivitySkeleton(state) {
           </table>
         </div>
       </div>
-      <span class="aho-office-sr-only">Memuat data SLA AHO Office.</span>
+      <span class="aho-office-sr-only">Memuat data Eskalasi Aho Office.</span>
     </section>
   `;
 }
@@ -1552,7 +1552,7 @@ function renderAnalysisPanel(state) {
   }
 
   return `
-    <aside class="aho-office-analysis" id="ahoOfficeAnalysis" aria-label="Analisis data AHO Office ${escapeHtml(period)}">
+    <aside class="aho-office-analysis" id="ahoOfficeAnalysis" aria-label="Analisis data Eskalasi Aho Office ${escapeHtml(period)}">
       <header class="aho-office-analysis__header">
         <span class="aho-office-analysis__icon" aria-hidden="true">${icon("bar-chart-2", { size: 18 })}</span>
         <div>

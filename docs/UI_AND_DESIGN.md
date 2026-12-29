@@ -214,9 +214,9 @@ implementasi historis. Referensi online, aset, font, atau dependency dapat
 digunakan bila meningkatkan pengalaman secara nyata; pertimbangkan lisensi,
 performa, ketersediaan, aksesibilitas, dan fallback.
 
-## Dashboard SLA AHO Office
+## Dashboard Eskalasi Aho Office
 
-Dashboard SLA AHO Office memakai header ringkas tanpa tombol refresh, pemilih
+Dashboard Eskalasi Aho Office memakai header ringkas tanpa tombol refresh, pemilih
 tahun + multi-bulan yang tetap dapat dibuka saat bulan kalender saat ini belum
 memiliki data, empat kartu KPI, dan tabel aktivitas. Pilihan bulan bersumber dari
 periode yang benar-benar ditemukan pada data backend; bulan saat ini tetap menjadi

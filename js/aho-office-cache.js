@@ -1,5 +1,5 @@
 /**
- * Client cache untuk dashboard SLA AHO Office (ringkasan + detail per tanggal),
+ * Client cache untuk dashboard Eskalasi Aho Office (ringkasan + detail per tanggal),
  * di-scope ke role|NIK user yang login.
  *
  * Model sama dengan manage-pc-cache.js: data hanya disimpan di memori modul.
@@ -129,7 +129,7 @@ export function getAhoOfficeSummaryCache(session) {
 
 export async function loadAhoOfficeSummaryCached(session, options = {}) {
   if (!session?.sessionToken) {
-    throw new Error("Sesi login tidak tersedia untuk memuat ringkasan AHO Office.");
+    throw new Error("Sesi login tidak tersedia untuk memuat ringkasan Eskalasi Aho Office.");
   }
 
   const owner = activateOwner(session);
@@ -147,7 +147,7 @@ export async function loadAhoOfficeSummaryCached(session, options = {}) {
       if (OFFICE_REQUESTS.get(owner) === request) OFFICE_REQUESTS.delete(owner);
       if (!result?.success) return result;
       if (!isValidSummary(result.data)) {
-        throw new Error("Respons ringkasan AHO Office tidak valid.");
+        throw new Error("Respons ringkasan Eskalasi Aho Office tidak valid.");
       }
       if (activeOwner === owner) {
         OFFICE_CACHE.set(owner, result.data);
@@ -172,7 +172,7 @@ export function getAhoOfficeDetailsCache(session, query) {
 
 export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
   if (!session?.sessionToken) {
-    throw new Error("Sesi login tidak tersedia untuk memuat detail AHO Office.");
+    throw new Error("Sesi login tidak tersedia untuk memuat detail Eskalasi Aho Office.");
   }
 
   const owner = activateOwner(session);
@@ -194,7 +194,7 @@ export async function loadAhoOfficeDetailsCached(session, query, options = {}) {
       if (DETAIL_REQUESTS.get(key) === request) DETAIL_REQUESTS.delete(key);
       if (!result?.success) return result;
       if (!isValidDetails(result.data)) {
-        throw new Error("Respons detail AHO Office tidak valid.");
+        throw new Error("Respons detail Eskalasi Aho Office tidak valid.");
       }
       if (activeOwner === owner) {
         DETAIL_CACHE.set(key, result.data);
@@ -218,7 +218,7 @@ export function getAhoOfficeAnalysisCache(session, query) {
 
 export async function loadAhoOfficeAnalysisCached(session, query, options = {}) {
   if (!session?.sessionToken) {
-    throw new Error("Sesi login tidak tersedia untuk memuat analisis AHO Office.");
+    throw new Error("Sesi login tidak tersedia untuk memuat analisis Eskalasi Aho Office.");
   }
 
   const owner = activateOwner(session);
@@ -242,7 +242,7 @@ export async function loadAhoOfficeAnalysisCached(session, query, options = {}) 
       if (ANALYSIS_REQUESTS.get(key) === request) ANALYSIS_REQUESTS.delete(key);
       if (!result?.success) return result;
       if (!isValidAnalysis(result.data)) {
-        throw new Error("Respons analisis AHO Office tidak valid.");
+        throw new Error("Respons analisis Eskalasi Aho Office tidak valid.");
       }
       if (activeOwner === owner) ANALYSIS_CACHE.set(key, result.data);
       return result;
@@ -264,7 +264,7 @@ export function getAhoOfficeEscalationsCache(session, query) {
 
 export async function loadAhoOfficeEscalationsCached(session, query, options = {}) {
   if (!session?.sessionToken) {
-    throw new Error("Sesi login tidak tersedia untuk memuat eskalasi AHO Office.");
+    throw new Error("Sesi login tidak tersedia untuk memuat data Eskalasi Aho Office.");
   }
 
   const owner = activateOwner(session);
@@ -286,7 +286,7 @@ export async function loadAhoOfficeEscalationsCached(session, query, options = {
       if (ESCALATION_REQUESTS.get(key) === request) ESCALATION_REQUESTS.delete(key);
       if (!result?.success) return result;
       if (!isValidEscalations(result.data)) {
-        throw new Error("Respons eskalasi AHO Office tidak valid.");
+        throw new Error("Respons data Eskalasi Aho Office tidak valid.");
       }
       if (activeOwner === owner) ESCALATION_CACHE.set(key, result.data);
       return result;

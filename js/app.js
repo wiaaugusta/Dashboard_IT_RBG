@@ -150,7 +150,7 @@ function registerRoutes() {
       return;
     }
 
-    // Submenu SLA AHO Office - hanya ADMIN & IT_OFFICE.
+    // Submenu Eskalasi Aho Office - hanya ADMIN & IT_OFFICE.
     if (route.key === "aho-sla-office") {
       registerRoute(
         route.path,

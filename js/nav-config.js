@@ -73,7 +73,7 @@ export const NAV_ITEMS = [
       },
       {
         key: "aho-sla-office",
-        label: "SLA AHO Office",
+        label: "Eskalasi Aho Office",
         path: "/aho/sla-aho-office",
         roles: ["ADMIN", "IT_OFFICE"]
       }
