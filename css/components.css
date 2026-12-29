@@ -5578,6 +5578,65 @@
 
 /* ---------- AHO SLA Store daily summary ---------- */
 
+.aho-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 5px;
+  border: 1px solid #dbe5f4;
+  border-radius: 13px;
+  background: #eef3fb;
+  box-shadow: 0 1px 4px rgba(27, 62, 115, .05);
+}
+
+.aho-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 20px;
+  border-radius: 9px;
+  color: #5b6d88;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color .18s ease, background-color .18s ease, box-shadow .18s ease;
+}
+
+.aho-tab__icon {
+  display: inline-flex;
+  align-items: center;
+  color: currentColor;
+  opacity: .8;
+}
+
+.aho-tab:hover {
+  color: #1e3a8a;
+  background: rgba(255, 255, 255, .65);
+}
+
+.aho-tab.is-active {
+  color: #1e3a8a;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(27, 62, 115, .12);
+}
+
+.aho-tab.is-active .aho-tab__icon {
+  opacity: 1;
+}
+
+.aho-tab:focus-visible {
+  outline: 2px solid #6093d5;
+  outline-offset: 2px;
+}
+
 .aho-sla-page {
   display: flex;
   flex-direction: column;
@@ -6629,6 +6688,17 @@
 }
 
 @media (max-width: 560px) {
+  .aho-tabs {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .aho-tab {
+    flex: 1 1 0;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
   .aho-sla-header {
     padding: 15px;
   }

@@ -1,5 +1,6 @@
 import { getSession } from "../auth.js";
 import { icon } from "../icons.js";
+import { getQueryParam } from "../router.js";
 import { renderShell } from "../shell.js";
 import {
   getAhoSlaStoreSummaryCache,
@@ -14,27 +15,18 @@ import {
 
 const PAGE_SIZE = 15;
 const AHO_SLA_ROLES = new Set(["ADMIN", "IT_STORE"]);
+const AHO_TABS = [
+  { key: "store", label: "Store", icon: "store" },
+  { key: "office", label: "Office", icon: "office" }
+];
 
 export function renderAhoSummaryPage(container, routeInfo) {
   const session = getSession();
   if (!session) return;
 
-  if (!AHO_SLA_ROLES.has(session.role)) {
-    renderShell(container, {
-      activeKey: routeInfo.key,
-      pageTitle: "AHO",
-      contentHtml: `
-        <section class="aho-sla-access" role="status">
-          <div class="aho-sla-access__icon">${icon("lock", { size: 22 })}</div>
-          <div>
-            <h2>Akses data terbatas</h2>
-            <p>Dashboard SLA AHO Store hanya tersedia untuk ADMIN dan IT_STORE.</p>
-          </div>
-        </section>
-      `
-    });
-    return;
-  }
+  const requestedTab = getQueryParam("tab");
+  const activeTab = AHO_TABS.some((tab) => tab.key === requestedTab) ? requestedTab : "store";
+  const canViewStore = AHO_SLA_ROLES.has(session.role);
 
   const now = new Date();
   const state = {
@@ -68,7 +60,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
   const render = () => {
     if (!container.contains(page)) return;
-    page.innerHTML = renderDashboard(state);
+    page.innerHTML = renderDashboard(state, activeTab, canViewStore);
   };
 
   const closePeriod = () => {
@@ -258,7 +250,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
   });
 
   render();
-  loadData();
+  if (activeTab === "store" && canViewStore) loadData();
 
   function applySummary(data) {
     state.summary = data?.summary || null;
@@ -319,7 +311,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
   }
 }
 
-function renderDashboard(state) {
+function renderDashboard(state, activeTab, canViewStore) {
   const months = getAhoSlaMonths();
   const selectedMonths = Array.from(state.months).sort((a, b) => a - b);
   const years = Array.isArray(state.availableYears) && state.availableYears.length
@@ -331,6 +323,59 @@ function renderDashboard(state) {
     : selectedMonths.length
       ? selectedMonths.map((value) => months[value - 1].label).join(", ")
       : "Belum ada bulan dipilih";
+
+  return `
+    ${renderTabBar(activeTab)}
+    ${activeTab === "office" ? renderOfficeTab() : renderStoreTab(state, canViewStore, years, months, summary, selectedMonths, monthLabel)}
+  `;
+}
+
+function renderTabBar(activeTab) {
+  return `
+    <nav class="aho-tabs" role="tablist" aria-label="Lingkup AHO">
+      ${AHO_TABS.map((tab) => {
+        const isActive = tab.key === activeTab;
+        return `
+          <a
+            href="#/aho?tab=${tab.key}"
+            class="aho-tab${isActive ? " is-active" : ""}"
+            role="tab"
+            aria-selected="${isActive}"
+            ${isActive ? 'aria-current="page"' : ""}
+          >
+            <span class="aho-tab__icon" aria-hidden="true">${icon(tab.icon, { size: 17 })}</span>
+            <span>${escapeHtml(tab.label)}</span>
+          </a>
+        `;
+      }).join("")}
+    </nav>
+  `;
+}
+
+function renderOfficeTab() {
+  return `
+    <section class="aho-sla-access aho-office-stub" role="status">
+      <div class="aho-sla-access__icon">${icon("office", { size: 22 })}</div>
+      <div>
+        <h2>Office</h2>
+        <p>Tampilan Office akan segera tersedia.</p>
+      </div>
+    </section>
+  `;
+}
+
+function renderStoreTab(state, canViewStore, years, months, summary, selectedMonths, monthLabel) {
+  if (!canViewStore) {
+    return `
+      <section class="aho-sla-access" role="status">
+        <div class="aho-sla-access__icon">${icon("lock", { size: 22 })}</div>
+        <div>
+          <h2>Akses data terbatas</h2>
+          <p>Dashboard SLA AHO Store hanya tersedia untuk ADMIN dan IT_STORE.</p>
+        </div>
+      </section>
+    `;
+  }
 
   return `
     <header class="aho-sla-header">
