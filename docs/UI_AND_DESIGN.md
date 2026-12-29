@@ -208,6 +208,16 @@ tanggal problem, kode/nama toko, penanggung jawab, masalah, tanggal solve, dan
 SLA AHO. Semua KPI dan rincian mengikuti periode terpilih.
 Pada layar kecil, rincian tetap mempertahankan tanggal dan metrik penting.
 
+Halaman utama AHO menyediakan dua tab bergaya underline (`STORE` dan `OFFICE`)
+di atas header, mengikuti pola tab Lingkup Manage PC; garis aktif berada tepat
+di border atas header dan tab non-aktif saat hover memakai penanda biru terang.
+Kedua tab terlihat untuk seluruh role, default `STORE`, aktif disimpan di hash
+query `?tab=store|office`. Tab `OFFICE` meniru tata letak Store penuh
+(period picker, tiga kartu KPI dengan persentase `(averageMinutes / 60) × 30%`,
+sparkline, tabel harian/bulanan, pagination, dan detail enam kolom dengan
+tooltip `Information` pada Sub module) namun bersumber dari data
+`MASTER AHO OFFICE`.
+
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada
 implementasi historis. Referensi online, aset, font, atau dependency dapat

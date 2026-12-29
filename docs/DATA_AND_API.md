@@ -1637,7 +1637,10 @@ cache server dan membaca ulang sheet.
 - Kolom (17): Bulan, Tahun, No Problem, Code Unit, Unit, Sub module,
   Information, Problem Time, User ID, User Name, Solving Time, Close Time,
   Sla Aho, PIC Problem, Faktor Problem, Security Level, Dept.
-- Role: `ADMIN` atau `IT_OFFICE`.
+- Role: `ADMIN`, `IT_STORE`, atau `IT_OFFICE` (diperluas untuk menu AHO agar
+  semua role dapat membaca data Office pada tab Office; sebelumnya hanya
+  `ADMIN`/`IT_OFFICE`). Demikian pula tabel `ahoStore` kini dapat dibaca ketiga
+  role tersebut.
 - Dashboard memakai `getSlaAhoOfficeSummary` untuk mengambil periode, KPI,
   dan hitungan problem/PIC per tanggal; respons ringkas tidak mengirim seluruh
   baris ke browser. Field periode, tanggal, PIC, Dept, dan Security Level
@@ -1648,7 +1651,17 @@ cache server dan membaca ulang sheet.
   PIC untuk seluruh tanggal terpilih dan baris detail tanggal tersebut
   (`noProblem`, `information`, `dept`, `unit`, `subModule`, `problemTime`,
   `userName`, `slaAho`, `picProblem`, `faktorProblem`, `securityLevel`). Detail
-  baru diminta setelah tanggal dibuka.
+  baru diminta setelah tanggal dibuka. Selain mode tanggal (`dateKey`), action
+  ini juga mendukung **mode bulan** lewat `monthKey` (`YYYY-MM`, harus cocok
+  dengan `year`+`month`) yang mengembalikan seluruh baris bulan tersebut terurut
+  tanggal/problem time; respons menambah `mode` (`"date"`/`"month"`),
+  `monthKey`, dan `truncated` (bila `total` melebihi jumlah baris yang dikirim).
+- Ringkasan per bulan (`summaries`) dan per tanggal (`rows`) juga membawa field
+  agregasi bergaya Store: `totalMinutes`, `validDurationCount`,
+  `averageMinutes`, `over30Count`, `over30Percent`, dan `maxMinutes`, selain
+  field existing (`achSolvingTime`, `totalProblems`, `totalEscalations`,
+  `activePics`). Field baru bersifat aditif agar submenu Eskalasi Aho Office
+  tetap kompatibel.
 - Setiap baris tanggal pada respons ringkasan membawa `totalEscalations`
   (jumlah problem `IT Call Center` pada tanggal itu) selain `totalProblems`,
   `activePics`, dan `achSolvingTime` (rata-rata `Sla Aho` dalam menit dari

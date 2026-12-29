@@ -2,6 +2,7 @@ import { getSession } from "../auth.js";
 import { icon } from "../icons.js";
 import { getQueryParam } from "../router.js";
 import { renderShell } from "../shell.js";
+import { mountAhoOfficeTab } from "./aho-office-tab.js";
 import {
   getAhoSlaStoreSummaryCache,
   loadAhoSlaStoreSummaryCached
@@ -14,7 +15,6 @@ import {
 } from "../aho-sla-data.js";
 
 const PAGE_SIZE = 15;
-const AHO_SLA_ROLES = new Set(["ADMIN", "IT_STORE"]);
 const AHO_TABS = [
   { key: "store", label: "Store", icon: "store" },
   { key: "office", label: "Office", icon: "office" }
@@ -26,7 +26,6 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
   const requestedTab = getQueryParam("tab");
   const activeTab = AHO_TABS.some((tab) => tab.key === requestedTab) ? requestedTab : "store";
-  const canViewStore = AHO_SLA_ROLES.has(session.role);
 
   const now = new Date();
   const state = {
@@ -60,7 +59,11 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
   const render = () => {
     if (!container.contains(page)) return;
-    page.innerHTML = renderDashboard(state, activeTab, canViewStore);
+    page.innerHTML = renderDashboard(state, activeTab);
+    if (activeTab === "office") {
+      const officeRoot = page.querySelector("[data-aho-office-tab-root]");
+      if (officeRoot) mountAhoOfficeTab(officeRoot, session);
+    }
   };
 
   const closePeriod = () => {
@@ -250,7 +253,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
   });
 
   render();
-  if (activeTab === "store" && canViewStore) loadData();
+  if (activeTab === "store") loadData();
 
   function applySummary(data) {
     state.summary = data?.summary || null;
@@ -311,7 +314,7 @@ export function renderAhoSummaryPage(container, routeInfo) {
   }
 }
 
-function renderDashboard(state, activeTab, canViewStore) {
+function renderDashboard(state, activeTab) {
   const months = getAhoSlaMonths();
   const selectedMonths = Array.from(state.months).sort((a, b) => a - b);
   const years = Array.isArray(state.availableYears) && state.availableYears.length
@@ -326,7 +329,9 @@ function renderDashboard(state, activeTab, canViewStore) {
 
   return `
     ${renderTabBar(activeTab)}
-    ${activeTab === "office" ? renderOfficeTab() : renderStoreTab(state, canViewStore, years, months, summary, selectedMonths, monthLabel)}
+    ${activeTab === "office"
+      ? '<div class="aho-sla-page" data-aho-office-tab-root></div>'
+      : renderStoreTab(state, years, months, summary, selectedMonths, monthLabel)}
   `;
 }
 
@@ -352,31 +357,7 @@ function renderTabBar(activeTab) {
   `;
 }
 
-function renderOfficeTab() {
-  return `
-    <section class="aho-sla-access aho-office-stub" role="status">
-      <div class="aho-sla-access__icon">${icon("office", { size: 22 })}</div>
-      <div>
-        <h2>Office</h2>
-        <p>Tampilan Office akan segera tersedia.</p>
-      </div>
-    </section>
-  `;
-}
-
-function renderStoreTab(state, canViewStore, years, months, summary, selectedMonths, monthLabel) {
-  if (!canViewStore) {
-    return `
-      <section class="aho-sla-access" role="status">
-        <div class="aho-sla-access__icon">${icon("lock", { size: 22 })}</div>
-        <div>
-          <h2>Akses data terbatas</h2>
-          <p>Dashboard SLA AHO Store hanya tersedia untuk ADMIN dan IT_STORE.</p>
-        </div>
-      </section>
-    `;
-  }
-
+function renderStoreTab(state, years, months, summary, selectedMonths, monthLabel) {
   return `
     <header class="aho-sla-header">
       <div class="aho-sla-header__title">

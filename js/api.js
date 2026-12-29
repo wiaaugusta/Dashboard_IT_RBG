@@ -322,6 +322,7 @@ export async function loadSlaAhoOfficeDetails(options = {}) {
   return apiRequest("getSlaAhoOfficeDetails", {
     year: options.year,
     month: options.month,
+    monthKey: options.monthKey,
     dateKey: options.dateKey,
     page: options.page,
     limit: options.limit,

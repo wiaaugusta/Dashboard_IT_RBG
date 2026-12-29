@@ -8,7 +8,7 @@
  * Cache hanya menjadi fallback jika network gagal.
  */
 
-const CACHE_NAME = "it-platform-shell-v189";
+const CACHE_NAME = "it-platform-shell-v190";
 
 const APP_SHELL_FILES = [
   "./index.html",
@@ -37,6 +37,7 @@ const APP_SHELL_FILES = [
   "./js/pages/manage-pc.js",
   "./js/pages/group-summary.js",
   "./js/pages/aho-summary.js",
+  "./js/pages/aho-office-tab.js",
   "./js/pages/aho-office-summary.js",
   "./js/pages/coming-soon.js",
 
