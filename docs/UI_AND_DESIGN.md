@@ -218,11 +218,13 @@ memuat ulang data maupun mereset state/accordion yang terbuka; hard refresh
 tetap memuat data terbaru. Tab `OFFICE` meniru tata letak Store penuh
 (period picker, tiga kartu KPI dengan persentase `(averageMinutes / 60) × 30%`,
 sparkline, tabel harian/bulanan, pagination) namun bersumber dari data
-`MASTER AHO OFFICE`. Detail per tanggal menampilkan delapan kolom (No,
-No. Problem, Problem Time, Sub module dengan tooltip `Information`, User Name,
-Dept, PIC Problem, SLA AHO). Detail multi-bulan menampilkan tujuh kolom agregat
-per PIC (No Urut, Total Problem, Sub module tanpa tooltip, User Name, Dept,
-PIC Problem, Avg SLA AHO) tanpa Problem Time maupun No. Problem.
+`MASTER AHO OFFICE`; tiga kartu KPI juga menampilkan panah tren terhadap bulan
+sebelumnya saat satu bulan dipilih. Detail per tanggal menampilkan delapan
+kolom (No, No. Problem, Problem Time, Sub module dengan tooltip `Information`,
+User Name, Dept, PIC Problem, SLA AHO). Detail multi-bulan menampilkan tujuh
+kolom agregat per PIC + Sub module (No Urut, Total Problem, Sub module tunggal
+tanpa tooltip, User Name, Dept, PIC Problem, Avg SLA AHO) tanpa Problem Time
+maupun No. Problem.
 
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada

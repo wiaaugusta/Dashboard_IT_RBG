@@ -3,6 +3,7 @@ import { icon } from "../icons.js";
 import { getQueryParam } from "../router.js";
 import { renderShell } from "../shell.js";
 import { mountAhoOfficeTab } from "./aho-office-tab.js";
+import { loadAhoOfficeSummaryCached } from "../aho-office-cache.js";
 import {
   getAhoSlaStoreSummaryCache,
   loadAhoSlaStoreSummaryCached
@@ -300,7 +301,10 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
   render();
   if (activeTab === "office") ensureOfficeMounted();
-  else loadData();
+  else {
+    loadData();
+    loadAhoOfficeSummaryCached(session).catch(() => {});
+  }
 
   function applySummary(data) {
     state.summary = data?.summary || null;

@@ -353,6 +353,19 @@ function periodLabel(state, months = Array.from(state.months).sort((a, b) => a -
   return `${months.length} bulan · ${state.year}`;
 }
 
+function getOfficeTrend(current, previous, monthLabel) {
+  if (current == null || previous == null) return null;
+  const diff = Number(current) - Number(previous);
+  if (!Number.isFinite(diff)) return null;
+  if (Math.abs(diff) < 1e-9) return { text: `Sama dgn ${monthLabel}`, type: "flat" };
+  const percent = Math.abs((diff / (previous || 1)) * 100);
+  const formatted = percent >= 100 ? Math.round(percent) : Math.round(percent * 10) / 10;
+  return {
+    text: `${diff > 0 ? "↑" : "↓"} ${formatted}% vs ${monthLabel}`,
+    type: diff > 0 ? "up" : "down"
+  };
+}
+
 function buildViewSummary(state) {
   const summaries = state.summaryData?.summaries || [];
   const months = Array.from(state.months).sort((a, b) => a - b);
@@ -403,6 +416,22 @@ function buildViewSummary(state) {
   }
 
   const maxDailyMinutes = rows.reduce((max, row) => Math.max(max, row.totalMinutes || 0), 0);
+
+  let probTrend = null, timeTrend = null, avgTrend = null;
+  if (months.length === 1) {
+    const month = months[0];
+    const prevYear = month === 1 ? state.year - 1 : state.year;
+    const prevMonth = month === 1 ? 12 : month - 1;
+    const previous = selected.length > 0
+      ? (state.summaryData?.summaries || []).find((item) => item.year === prevYear && item.month === prevMonth)
+      : null;
+    if (previous) {
+      probTrend = getOfficeTrend(totalProblems, previous.totalProblems, formatAhoOfficeMonth(prevMonth));
+      timeTrend = getOfficeTrend(totalMinutes, previous.totalMinutes, formatAhoOfficeMonth(prevMonth));
+      avgTrend = getOfficeTrend(averageMinutes, previous.averageMinutes, formatAhoOfficeMonth(prevMonth));
+    }
+  }
+
   return {
     totalProblems,
     totalMinutes,
@@ -413,7 +442,10 @@ function buildViewSummary(state) {
     maxMinutes,
     groupBy: monthly ? "month" : "day",
     rows,
-    maxDailyMinutes
+    maxDailyMinutes,
+    probTrend,
+    timeTrend,
+    avgTrend
   };
 }
 
@@ -442,9 +474,9 @@ function renderOfficeTabDashboard(state) {
           ? formatPercent(summary.kpiPercent)
           : null;
         return `
-          ${renderStatCard("file-warning", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), state.loading)}
-          ${renderStatCard("timer", "Total waktu penyelesaian", summary ? formatAhoSlaDuration(summary.totalMinutes) : "—", "aho-sla-stat--time", buildSparkline(sparkSource, "totalMinutes"), state.loading)}
-          ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), state.loading, secondary)}
+          ${renderStatCard("file-warning", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), summary?.probTrend, state.loading)}
+          ${renderStatCard("timer", "Total waktu penyelesaian", summary ? formatAhoSlaDuration(summary.totalMinutes) : "—", "aho-sla-stat--time", buildSparkline(sparkSource, "totalMinutes"), summary?.timeTrend, state.loading)}
+          ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), summary?.avgTrend, state.loading, secondary)}
         `;
       })()}
     </section>
@@ -521,8 +553,23 @@ function renderPeriodPicker(state, label, availableMonths) {
   `;
 }
 
-function renderStatCard(iconName, label, value, className, sparkPoints, isLoading, secondary = null) {
+function renderStatCard(iconName, label, value, className, sparkPoints, trend, isLoading = false, secondary = null) {
   const sparkMarkup = !isLoading ? buildSparkMarkup(sparkPoints, className) : "";
+  const trendText = trend?.text || "";
+  const trendType = trend?.type || "muted";
+  let trendMarkup = "";
+  if (!isLoading && trendText) {
+    const [trendValue, ...compareParts] = trendText.split(" vs ");
+    const compareLabel = compareParts.join(" vs ");
+    trendMarkup = `
+      <small class="aho-sla-stat__trend is-${trendType}">
+        <span class="aho-sla-stat__trend-value">${escapeHtml(trendValue)}</span>
+        ${compareLabel ? `<span class="aho-sla-stat__trend-compare">vs ${escapeHtml(compareLabel)}</span>` : ""}
+      </small>
+    `;
+  } else if (isLoading) {
+    trendMarkup = `<span class="aho-sla-skeleton aho-sla-skeleton--trend"></span>`;
+  }
   const valueMarkup = isLoading
     ? `<span class="aho-sla-skeleton aho-sla-skeleton--value"></span>`
     : secondary
@@ -541,6 +588,7 @@ function renderStatCard(iconName, label, value, className, sparkPoints, isLoadin
       <div class="aho-sla-stat__content">
         <span>${escapeHtml(label)}</span>
         <strong>${valueMarkup}</strong>
+        ${trendMarkup}
       </div>
       ${sparkMarkup}
     </article>
@@ -861,6 +909,10 @@ function renderDailyDetailBody(detail, headers) {
 function renderMonthlyDetailBody(detail, headers) {
   const groups = detail && !detail.error ? (detail.picGroups || []) : [];
   const joinList = (values) => Array.isArray(values) && values.length ? values.join(", ") : "—";
+  const singleSubModule = (group) => {
+    if (typeof group.subModule === "string" && group.subModule) return group.subModule;
+    return Array.isArray(group.subModules) && group.subModules.length ? group.subModules[0] : "—";
+  };
   return `
     <div class="aho-sla-details__table-wrap">
       <table class="aho-sla-details__table aho-office-tab-details__table">
@@ -870,7 +922,7 @@ function renderMonthlyDetailBody(detail, headers) {
             <tr>
               <td data-label="No">${formatNumber(index + 1)}</td>
               <td data-label="Total Problem">${formatNumber(group.totalProblems)}</td>
-              <td data-label="Sub module">${escapeHtml(joinList(group.subModules))}</td>
+              <td data-label="Sub module">${escapeHtml(singleSubModule(group))}</td>
               <td data-label="User Name">${escapeHtml(joinList(group.userNames))}</td>
               <td data-label="Dept">${escapeHtml(joinList(group.depts))}</td>
               <td data-label="PIC Problem">${escapeHtml(group.picProblem || "—")}</td>
