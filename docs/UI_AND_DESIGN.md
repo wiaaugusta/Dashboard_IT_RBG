@@ -230,11 +230,12 @@ Kedua tab menampilkan empat kartu KPI: Total Problem, Total Waktu Penyelesaian,
 Rata-rata per Problem, dan kartu keempat **KPI SLA Store & Office** tepat di kanan
 kartu rata-rata. Kartu keempat menjumlahkan persentase Store dan Office untuk
 periode yang sedang aktif (`total = Store% + Office%`), menampilkan ikon
-`kpi-growth` (empat batang berwarna dengan panah kuning), baris komponen
-`Store X% + Office Y%` (urutan mengikuti tab aktif), serta `Target 80%` dan badge
-`Poin n/5` dengan ambang: `<=80%` = 5, `<=90%` = 4, `<=100%` = 3, `<=110%` = 2,
-`<=120%` = 1, `>120%` = 0. Grid empat kolom pada desktop, dua kolom `<=1100px`,
-satu kolom `<=700px`.
+`kpi-growth` satu warna mengikuti aksen kartu (empat batang naik + panah,
+ukuran lebih besar), baris komponen `Store X% + Office Y%` (urutan mengikuti
+tab aktif), serta `Target 80%` dan badge `Poin n/5` dengan ambang: `<80%` = 5,
+`80%–<100%` = 4, tepat `100%` = 3, `>100%–<=120%` = 2, `>120%` = 1 (tanpa
+poin 0). Grid empat kolom pada desktop, dua kolom `<=1100px`, satu kolom
+`<=700px`.
 
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada

@@ -6009,6 +6009,11 @@
   height: 22px;
 }
 
+.aho-sla-stat--kpi .aho-sla-stat__icon svg {
+  width: 28px;
+  height: 28px;
+}
+
 .aho-sla-stat__trend {
   display: inline-flex;
   align-items: center;
@@ -6823,6 +6828,11 @@
   .aho-sla-stat__icon svg {
     width: 18px;
     height: 18px;
+  }
+
+  .aho-sla-stat--kpi .aho-sla-stat__icon svg {
+    width: 22px;
+    height: 22px;
   }
 
   .aho-sla-stat__content {

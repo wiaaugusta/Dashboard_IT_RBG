@@ -18,12 +18,11 @@ export function computeOfficeKpiPercent(totalMinutes, validDurationCount) {
 
 export function getKpiCombinedPoint(total) {
   if (total == null || !Number.isFinite(Number(total))) return { point: null, tone: "neutral" };
-  if (total <= 80) return { point: 5, tone: "ok" };
-  if (total <= 90) return { point: 4, tone: "ok" };
-  if (total <= 100) return { point: 3, tone: "warn" };
-  if (total <= 110) return { point: 2, tone: "danger" };
-  if (total <= 120) return { point: 1, tone: "danger" };
-  return { point: 0, tone: "danger" };
+  if (total < 80) return { point: 5, tone: "ok" };
+  if (total < 100) return { point: 4, tone: "ok" };
+  if (total === 100) return { point: 3, tone: "warn" };
+  if (total <= 120) return { point: 2, tone: "danger" };
+  return { point: 1, tone: "danger" };
 }
 
 export function getOfficeKpiFromSummaries(officeData, year, months) {

@@ -132,7 +132,10 @@ const PATHS = {
   clock: '<circle cx="12" cy="12" r="8.5"/><polyline points="12 7.5 12 12 15.5 13.5"/>',
   "arrow-right": '<line x1="4" y1="12" x2="20" y2="12"/><polyline points="14 6 20 12 14 18"/>',
   "arrow-up": '<line x1="12" y1="19" x2="12" y2="5"/><polyline points="6 11 12 5 18 11"/>',
-  "arrow-down": '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/>'
+  "arrow-down": '<line x1="12" y1="5" x2="12" y2="19"/><polyline points="6 13 12 19 18 13"/>',
+
+  /* Empat batang naik + panah (KPI SLA Store & Office), satu warna currentColor. */
+  "kpi-growth": '<rect x="2" y="13" width="3.4" height="7.5" rx="0.6" fill="currentColor" stroke="currentColor" stroke-width="0.6"/><rect x="7.3" y="9.5" width="3.4" height="11" rx="0.6" fill="currentColor" stroke="currentColor" stroke-width="0.6"/><rect x="12.6" y="6.5" width="3.4" height="14" rx="0.6" fill="currentColor" stroke="currentColor" stroke-width="0.6"/><rect x="17.9" y="3.5" width="3.4" height="17" rx="0.6" fill="currentColor" stroke="currentColor" stroke-width="0.6"/><rect x="1.2" y="20.5" width="21.6" height="2.1" rx="1" fill="currentColor"/><path d="M3.6 16.8C8 18 14.6 15 19.4 7.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M14.2 5.8 20.2 6.2 19.8 12 17.6 9.7 14.2 5.8Z" fill="currentColor" stroke="currentColor" stroke-width="0.6" stroke-linejoin="round"/>'
 };
 
 /**
@@ -155,11 +158,6 @@ const PATHS = {
  *   - title/label: bila diisi, ikon diberi role="img" + <title> untuk a11y.
  * @returns {string} markup <svg> siap disisipkan lewat innerHTML.
  */
-const COLORED_ICONS = {
-  /* Empat batang naik berwarna + panah kuning (KPI SLA Store & Office). */
-  "kpi-growth": '<rect x="2" y="13" width="3.4" height="7.5" rx="0.6" fill="#fb4b63" stroke="#111827" stroke-width="0.9"/><rect x="7.3" y="9.5" width="3.4" height="11" rx="0.6" fill="#ffc531" stroke="#111827" stroke-width="0.9"/><rect x="12.6" y="6.5" width="3.4" height="14" rx="0.6" fill="#3ddc97" stroke="#111827" stroke-width="0.9"/><rect x="17.9" y="3.5" width="3.4" height="17" rx="0.6" fill="#5cb3ff" stroke="#111827" stroke-width="0.9"/><rect x="1.2" y="20.5" width="21.6" height="2.1" rx="1" fill="#111827"/><path d="M3.6 17.4C8 18.6 14.6 15.6 19.4 8.2" fill="none" stroke="#111827" stroke-width="2.9" stroke-linecap="round"/><path d="M3.6 17.4C8 18.6 14.6 15.6 19.4 8.2" fill="none" stroke="#ffc531" stroke-width="1.7" stroke-linecap="round"/><path d="M14.2 6.4 20.2 6.8 19.8 12.6 17.6 10.3 14.2 6.4Z" fill="#ffc531" stroke="#111827" stroke-width="0.9" stroke-linejoin="round"/>'
-};
-
 export function icon(name, options = {}) {
   const size = options.size || 20;
   const className = options.className || "";
@@ -167,13 +165,6 @@ export function icon(name, options = {}) {
   const color = options.color || "currentColor";
   const fill = options.fill || "none";
   const label = options.label || options.title || "";
-  if (Object.prototype.hasOwnProperty.call(COLORED_ICONS, name)) {
-    const a11y = label
-      ? `role="img" aria-label="${escapeAttr(label)}" focusable="false"`
-      : 'aria-hidden="true" focusable="false"';
-    const title = label ? `<title>${escapeText(label)}</title>` : "";
-    return `<svg class="icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" ${a11y}>${title}${COLORED_ICONS[name]}</svg>`;
-  }
   const body = PATHS[name] || PATHS.dashboard;
 
   const a11y = label

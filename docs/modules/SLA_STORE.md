@@ -114,8 +114,8 @@ No. Problem. Tiga kartu KPI
 menampilkan tren terhadap bulan sebelumnya saat satu bulan dipilih. Kartu
 keempat `KPI SLA Store & Office` (urutan judul mengikuti tab aktif) menjumlahkan
 persentase Store dan Office pada periode aktif lewat `js/aho-kpi.js`, dengan
-ikon `kpi-growth`, baris komponen persentase, `Target 80%`, dan badge
-`Poin n/5` (`<=80%`:5, `<=90%`:4, `<=100%`:3, `<=110%`:2, `<=120%`:1, `>120%`:0);
+ikon `kpi-growth` satu warna mengikuti aksen kartu, baris komponen persentase, `Target 80%`, dan badge
+`Poin n/5` (`<80%`:5, `80%–<100%`:4, tepat `100%`:3, `>100%–<=120%`:2, `>120%`:1; tanpa poin 0);
 data lintas tab diambil dari cache summary modul yang sudah ada dan dilindungi
 dari respons lama saat periode berganti. Cache
 detail membedakan mode tanggal dan bulan
