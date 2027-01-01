@@ -913,6 +913,10 @@ function renderMonthlyDetailBody(detail, headers) {
     if (typeof group.subModule === "string" && group.subModule) return group.subModule;
     return Array.isArray(group.subModules) && group.subModules.length ? group.subModules[0] : "—";
   };
+  const singleUserName = (group) => {
+    if (typeof group.userName === "string" && group.userName) return group.userName;
+    return Array.isArray(group.userNames) && group.userNames.length ? group.userNames[0] : "—";
+  };
   return `
     <div class="aho-sla-details__table-wrap">
       <table class="aho-sla-details__table aho-office-tab-details__table">
@@ -923,7 +927,7 @@ function renderMonthlyDetailBody(detail, headers) {
               <td data-label="No">${formatNumber(index + 1)}</td>
               <td data-label="Total Problem">${formatNumber(group.totalProblems)}</td>
               <td data-label="Sub module">${escapeHtml(singleSubModule(group))}</td>
-              <td data-label="User Name">${escapeHtml(joinList(group.userNames))}</td>
+              <td data-label="User Name">${escapeHtml(singleUserName(group))}</td>
               <td data-label="Dept">${escapeHtml(joinList(group.depts))}</td>
               <td data-label="PIC Problem">${escapeHtml(group.picProblem || "—")}</td>
               <td data-label="Avg SLA AHO">${group.averageMinutes == null ? "—" : escapeHtml(formatAhoSlaDuration(group.averageMinutes))}</td>

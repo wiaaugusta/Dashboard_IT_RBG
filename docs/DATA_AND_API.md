@@ -1657,11 +1657,11 @@ cache server dan membaca ulang sheet.
   tanggal/problem time; respons menambah `mode` (`"date"`/`"month"`),
   `monthKey`, dan `truncated` (bila `total` melebihi jumlah baris yang dikirim).
   Mode bulan juga mengembalikan `picGroups`: agregasi seluruh baris bulan per
-  PIC + Sub module (tanpa batas `limit`) berisi `picProblem`, `subModule`
-  (tunggal), `totalProblems`, `userNames` (daftar unik), `depts` (daftar unik),
-  `validDurationCount`, dan `averageMinutes` (rata-rata `Sla Aho` menit valid),
-  diurutkan berdasarkan `totalProblems`, nama PIC, lalu Sub module. Field
-  `picGroups` kosong
+  PIC + Sub module + User Name (tanpa batas `limit`) berisi `picProblem`,
+  `subModule` (tunggal), `userName` (tunggal), `totalProblems`, `depts` (daftar
+  unik), `validDurationCount`, dan `averageMinutes` (rata-rata `Sla Aho` menit
+  valid), diurutkan berdasarkan `totalProblems`, nama PIC, Sub module, lalu
+  User Name. Field `picGroups` kosong
   pada mode tanggal. Cache detail frontend membedakan mode tanggal dan bulan
   lewat `monthKey`.
 - Ringkasan per bulan (`summaries`) dan per tanggal (`rows`) juga membawa field

@@ -107,9 +107,10 @@ bersumber dari `getSlaAhoOfficeSummary`/`getSlaAhoOfficeDetails`
 memakai `(averageMinutes / 60) × 30%`. Detail per tanggal menampilkan delapan
 kolom (No, No. Problem, Problem Time, Sub module dengan tooltip `Information`,
 User Name, Dept, PIC Problem, SLA AHO); detail multi-bulan menampilkan tujuh
-kolom agregat per PIC + Sub module (No Urut, Total Problem, Sub module tunggal
-tanpa tooltip, User Name, Dept, PIC Problem, Avg SLA AHO) dari field
-`picGroups` backend tanpa Problem Time maupun No. Problem. Tiga kartu KPI
+kolom agregat per PIC + Sub module + User Name (No Urut, Total Problem,
+Sub module tunggal tanpa tooltip, User Name tunggal, Dept, PIC Problem,
+Avg SLA AHO) dari field `picGroups` backend tanpa Problem Time maupun
+No. Problem. Tiga kartu KPI
 menampilkan tren terhadap bulan sebelumnya saat satu bulan dipilih. Cache
 detail membedakan mode tanggal dan bulan
 lewat `monthKey`. Kedua tab dapat dibaca oleh `ADMIN`, `IT_STORE`, dan

@@ -222,9 +222,9 @@ sparkline, tabel harian/bulanan, pagination) namun bersumber dari data
 sebelumnya saat satu bulan dipilih. Detail per tanggal menampilkan delapan
 kolom (No, No. Problem, Problem Time, Sub module dengan tooltip `Information`,
 User Name, Dept, PIC Problem, SLA AHO). Detail multi-bulan menampilkan tujuh
-kolom agregat per PIC + Sub module (No Urut, Total Problem, Sub module tunggal
-tanpa tooltip, User Name, Dept, PIC Problem, Avg SLA AHO) tanpa Problem Time
-maupun No. Problem.
+kolom agregat per PIC + Sub module + User Name (No Urut, Total Problem,
+Sub module tunggal tanpa tooltip, User Name tunggal, Dept, PIC Problem,
+Avg SLA AHO) tanpa Problem Time maupun No. Problem.
 
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada
