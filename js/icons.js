@@ -155,6 +155,11 @@ const PATHS = {
  *   - title/label: bila diisi, ikon diberi role="img" + <title> untuk a11y.
  * @returns {string} markup <svg> siap disisipkan lewat innerHTML.
  */
+const COLORED_ICONS = {
+  /* Empat batang naik berwarna + panah kuning (KPI SLA Store & Office). */
+  "kpi-growth": '<rect x="2" y="13" width="3.4" height="7.5" rx="0.6" fill="#fb4b63" stroke="#111827" stroke-width="0.9"/><rect x="7.3" y="9.5" width="3.4" height="11" rx="0.6" fill="#ffc531" stroke="#111827" stroke-width="0.9"/><rect x="12.6" y="6.5" width="3.4" height="14" rx="0.6" fill="#3ddc97" stroke="#111827" stroke-width="0.9"/><rect x="17.9" y="3.5" width="3.4" height="17" rx="0.6" fill="#5cb3ff" stroke="#111827" stroke-width="0.9"/><rect x="1.2" y="20.5" width="21.6" height="2.1" rx="1" fill="#111827"/><path d="M3.6 17.4C8 18.6 14.6 15.6 19.4 8.2" fill="none" stroke="#111827" stroke-width="2.9" stroke-linecap="round"/><path d="M3.6 17.4C8 18.6 14.6 15.6 19.4 8.2" fill="none" stroke="#ffc531" stroke-width="1.7" stroke-linecap="round"/><path d="M14.2 6.4 20.2 6.8 19.8 12.6 17.6 10.3 14.2 6.4Z" fill="#ffc531" stroke="#111827" stroke-width="0.9" stroke-linejoin="round"/>'
+};
+
 export function icon(name, options = {}) {
   const size = options.size || 20;
   const className = options.className || "";
@@ -162,6 +167,13 @@ export function icon(name, options = {}) {
   const color = options.color || "currentColor";
   const fill = options.fill || "none";
   const label = options.label || options.title || "";
+  if (Object.prototype.hasOwnProperty.call(COLORED_ICONS, name)) {
+    const a11y = label
+      ? `role="img" aria-label="${escapeAttr(label)}" focusable="false"`
+      : 'aria-hidden="true" focusable="false"';
+    const title = label ? `<title>${escapeText(label)}</title>` : "";
+    return `<svg class="icon ${className}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" ${a11y}>${title}${COLORED_ICONS[name]}</svg>`;
+  }
   const body = PATHS[name] || PATHS.dashboard;
 
   const a11y = label

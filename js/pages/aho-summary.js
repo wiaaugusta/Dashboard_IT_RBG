@@ -3,7 +3,8 @@ import { icon } from "../icons.js";
 import { getQueryParam } from "../router.js";
 import { renderShell } from "../shell.js";
 import { mountAhoOfficeTab } from "./aho-office-tab.js";
-import { loadAhoOfficeSummaryCached } from "../aho-office-cache.js";
+import { getAhoOfficeSummaryCache, loadAhoOfficeSummaryCached } from "../aho-office-cache.js";
+import { getOfficeKpiFromSummaries, renderKpiCombinedCard } from "../aho-kpi.js";
 import {
   getAhoSlaStoreSummaryCache,
   loadAhoSlaStoreSummaryCached
@@ -53,10 +54,10 @@ export function renderAhoSummaryPage(container, routeInfo) {
     pageTitle: "AHO",
     contentHtml: `
       <div class="aho-sla-page" data-aho-sla-page>
-        ${renderTabBar(activeTab)}
-        <div class="aho-sla-tab-panel" data-aho-store-panel role="tabpanel" aria-label="Store" ${activeTab === "store" ? "" : "hidden"}>
-          ${renderStoreTabContent(state)}
-        </div>
+          ${renderTabBar(activeTab)}
+          <div class="aho-sla-tab-panel" data-aho-store-panel role="tabpanel" aria-label="Store" ${activeTab === "store" ? "" : "hidden"}>
+            ${renderStoreTabContent(state, getOfficeKpiFromSummaries(getAhoOfficeSummaryCache(session), state.year, state.months))}
+          </div>
         <div class="aho-sla-tab-panel" data-aho-office-panel role="tabpanel" aria-label="Office" ${activeTab === "office" ? "" : "hidden"}>
           <div class="aho-sla-page" data-aho-office-tab-root></div>
         </div>
@@ -73,7 +74,8 @@ export function renderAhoSummaryPage(container, routeInfo) {
 
   const render = () => {
     if (!container.contains(page)) return;
-    if (storePanel) storePanel.innerHTML = renderStoreTabContent(state);
+    const officePercent = getOfficeKpiFromSummaries(getAhoOfficeSummaryCache(session), state.year, state.months);
+    if (storePanel) storePanel.innerHTML = renderStoreTabContent(state, officePercent);
   };
 
   const ensureOfficeMounted = () => {
@@ -303,7 +305,11 @@ export function renderAhoSummaryPage(container, routeInfo) {
   if (activeTab === "office") ensureOfficeMounted();
   else {
     loadData();
-    loadAhoOfficeSummaryCached(session).catch(() => {});
+    loadAhoOfficeSummaryCached(session)
+      .then((result) => {
+        if (activeTab === "store" && result?.success) render();
+      })
+      .catch(() => {});
   }
 
   function applySummary(data) {
@@ -388,7 +394,7 @@ function renderTabBar(activeTab) {
   `;
 }
 
-function renderStoreTabContent(state) {
+function renderStoreTabContent(state, officePercent) {
   const months = getAhoSlaMonths();
   const selectedMonths = Array.from(state.months).sort((a, b) => a - b);
   const years = Array.isArray(state.availableYears) && state.availableYears.length
@@ -431,10 +437,14 @@ function renderStoreTabContent(state) {
           ? formatPercent(summary.kpiPercent)
           : null;
 
+        const storePercent = summary && summary.averageMinutes != null && summary.kpiPercent != null
+          ? Number(summary.kpiPercent)
+          : null;
         return `
           ${renderStatCard("file-warning", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), probTrend, state.loading)}
           ${renderStatCard("timer", "Total waktu penyelesaian", summary ? formatAhoSlaDuration(summary.totalMinutes) : "—", "aho-sla-stat--time", buildSparkline(sparkSource, "totalMinutes"), timeTrend, state.loading)}
           ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), avgTrend, state.loading, secondary)}
+          ${renderKpiCombinedCard({ activeTab: "store", primaryPercent: storePercent, secondaryPercent: officePercent, loading: state.loading })}
         `;
       })()}
     </section>

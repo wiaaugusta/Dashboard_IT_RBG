@@ -226,6 +226,16 @@ kolom agregat per PIC + Sub module + User Name (No Urut, Total Problem,
 Sub module tunggal tanpa tooltip, User Name tunggal, Dept, PIC Problem,
 Avg SLA AHO) tanpa Problem Time maupun No. Problem.
 
+Kedua tab menampilkan empat kartu KPI: Total Problem, Total Waktu Penyelesaian,
+Rata-rata per Problem, dan kartu keempat **KPI SLA Store & Office** tepat di kanan
+kartu rata-rata. Kartu keempat menjumlahkan persentase Store dan Office untuk
+periode yang sedang aktif (`total = Store% + Office%`), menampilkan ikon
+`kpi-growth` (empat batang berwarna dengan panah kuning), baris komponen
+`Store X% + Office Y%` (urutan mengikuti tab aktif), serta `Target 80%` dan badge
+`Poin n/5` dengan ambang: `<=80%` = 5, `<=90%` = 4, `<=100%` = 3, `<=110%` = 2,
+`<=120%` = 1, `>120%` = 0. Grid empat kolom pada desktop, dua kolom `<=1100px`,
+satu kolom `<=700px`.
+
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada
 implementasi historis. Referensi online, aset, font, atau dependency dapat

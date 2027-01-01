@@ -5909,7 +5909,7 @@
 
 .aho-sla-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
 }
 
@@ -5949,6 +5949,46 @@
   background: #f0fdf4;
   --aho-stat-accent: #16a34a;
   --aho-stat-soft: #dcfce7;
+}
+
+.aho-sla-stat--kpi {
+  border-color: #ddd6fe;
+  background: linear-gradient(110deg, #f5f3ff, #fff 82%);
+  --aho-stat-accent: #7c3aed;
+  --aho-stat-soft: #ede9fe;
+}
+
+.aho-sla-kpi-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  z-index: 1;
+  position: relative;
+}
+
+.aho-sla-kpi-meta > small {
+  color: var(--color-text-secondary);
+  font-family: var(--font-family-metric);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.aho-sla-kpi-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.aho-sla-kpi-foot > small {
+  color: #8695ab;
+  font-family: var(--font-family-metric);
+  font-size: 9px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .aho-sla-stat__icon {
@@ -6690,7 +6730,7 @@
   background: var(--color-background-offwhite);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .aho-sla-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

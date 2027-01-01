@@ -111,7 +111,13 @@ kolom agregat per PIC + Sub module + User Name (No Urut, Total Problem,
 Sub module tunggal tanpa tooltip, User Name tunggal, Dept, PIC Problem,
 Avg SLA AHO) dari field `picGroups` backend tanpa Problem Time maupun
 No. Problem. Tiga kartu KPI
-menampilkan tren terhadap bulan sebelumnya saat satu bulan dipilih. Cache
+menampilkan tren terhadap bulan sebelumnya saat satu bulan dipilih. Kartu
+keempat `KPI SLA Store & Office` (urutan judul mengikuti tab aktif) menjumlahkan
+persentase Store dan Office pada periode aktif lewat `js/aho-kpi.js`, dengan
+ikon `kpi-growth`, baris komponen persentase, `Target 80%`, dan badge
+`Poin n/5` (`<=80%`:5, `<=90%`:4, `<=100%`:3, `<=110%`:2, `<=120%`:1, `>120%`:0);
+data lintas tab diambil dari cache summary modul yang sudah ada dan dilindungi
+dari respons lama saat periode berganti. Cache
 detail membedakan mode tanggal dan bulan
 lewat `monthKey`. Kedua tab dapat dibaca oleh `ADMIN`, `IT_STORE`, dan
 `IT_OFFICE`.

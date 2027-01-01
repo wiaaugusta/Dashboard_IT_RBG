@@ -15,6 +15,11 @@ import {
   formatAhoSlaDuration,
   getAhoSlaMonths
 } from "../aho-sla-data.js";
+import {
+  getAhoSlaStoreSummaryCache,
+  loadAhoSlaStoreSummaryCached
+} from "../aho-sla-cache.js";
+import { renderKpiCombinedCard } from "../aho-kpi.js";
 
 const PAGE_SIZE = 15;
 const NUMBER_FORMAT = new Intl.NumberFormat("id-ID");
@@ -39,6 +44,8 @@ export function mountAhoOfficeTab(root, session) {
     detailData: null,
     detailKey: "",
     detailLoading: false,
+    storeKpiKey: "",
+    storeKpiPercent: null,
     loading: !cachedSummary,
     error: ""
   };
@@ -149,6 +156,42 @@ export function mountAhoOfficeTab(root, session) {
       });
   };
 
+  const storePeriodKey = () => {
+    const months = Array.from(state.months).sort((a, b) => a - b).join(",");
+    return `${state.year}|${months}`;
+  };
+
+  const syncStoreKpi = () => {
+    const key = storePeriodKey();
+    const months = Array.from(state.months).sort((a, b) => a - b);
+    const cached = getAhoSlaStoreSummaryCache(session, state.year, state.months);
+    if (cached?.summary) {
+      const pct = cached.summary.averageMinutes != null && cached.summary.kpiPercent != null
+        ? Number(cached.summary.kpiPercent)
+        : null;
+      if (state.storeKpiKey !== key || state.storeKpiPercent !== pct) {
+        state.storeKpiKey = key;
+        state.storeKpiPercent = pct;
+        render();
+      }
+      return;
+    }
+    if (state.storeKpiKey === key) return;
+    state.storeKpiKey = key;
+    state.storeKpiPercent = null;
+    loadAhoSlaStoreSummaryCached(session, { year: state.year, months })
+      .then((result) => {
+        if (!root.isConnected || state.storeKpiKey !== key) return;
+        const pct = result?.success && result.data?.summary &&
+          result.data.summary.averageMinutes != null && result.data.summary.kpiPercent != null
+          ? Number(result.data.summary.kpiPercent)
+          : null;
+        state.storeKpiPercent = pct;
+        render();
+      })
+      .catch(() => {});
+  };
+
   const loadDetail = (suffix, month, dateKey, monthKey) => {
     const query = monthKey
       ? { year: state.year, month, monthKey, page: 1, limit: 200 }
@@ -195,6 +238,7 @@ export function mountAhoOfficeTab(root, session) {
     state.detailData = null;
     state.detailKey = "";
     render();
+    syncStoreKpi();
     root.querySelector("[data-aho-office-tab-period-toggle]")?.focus();
   };
 
@@ -322,6 +366,7 @@ export function mountAhoOfficeTab(root, session) {
     state.detailData = null;
     state.detailKey = "";
     render();
+    syncStoreKpi();
     root.querySelector("[data-aho-office-tab-year]")?.focus();
   });
 
@@ -334,6 +379,7 @@ export function mountAhoOfficeTab(root, session) {
 
   if (cachedSummary) applySummary(cachedSummary);
   render();
+  syncStoreKpi();
   if (!cachedSummary) loadSummary();
 }
 
@@ -477,6 +523,7 @@ function renderOfficeTabDashboard(state) {
           ${renderStatCard("file-warning", "Total problem", summary ? formatNumber(summary.totalProblems) : "—", "aho-sla-stat--problems", buildSparkline(sparkSource, "problems"), summary?.probTrend, state.loading)}
           ${renderStatCard("timer", "Total waktu penyelesaian", summary ? formatAhoSlaDuration(summary.totalMinutes) : "—", "aho-sla-stat--time", buildSparkline(sparkSource, "totalMinutes"), summary?.timeTrend, state.loading)}
           ${renderStatCard("gauge", "Rata-rata per problem", summary ? formatAhoSlaDuration(summary.averageMinutes) : "—", "aho-sla-stat--average", buildSparkline(sparkSource, "averageMinutes"), summary?.avgTrend, state.loading, secondary)}
+          ${renderKpiCombinedCard({ activeTab: "office", primaryPercent: summary?.kpiPercent, secondaryPercent: state.storeKpiPercent, loading: state.loading })}
         `;
       })()}
     </section>
