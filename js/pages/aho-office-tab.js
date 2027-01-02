@@ -20,6 +20,7 @@ import {
   loadAhoSlaStoreSummaryCached
 } from "../aho-sla-cache.js";
 import { renderKpiCombinedCard } from "../aho-kpi.js";
+import { bindAhoStatAutofit } from "../aho-stat-fit.js";
 
 const PAGE_SIZE = 15;
 const NUMBER_FORMAT = new Intl.NumberFormat("id-ID");
@@ -54,9 +55,11 @@ export function mountAhoOfficeTab(root, session) {
   let monthPointerHandled = false;
   let lastMonthAnchor = now.getMonth() + 1;
 
+  const officeFit = bindAhoStatAutofit(root);
   const render = () => {
     if (!root.isConnected) return;
     root.innerHTML = renderOfficeTabDashboard(state);
+    officeFit.fit();
   };
 
   const closePeriod = () => {
@@ -629,12 +632,16 @@ function renderStatCard(iconName, label, value, className, sparkPoints, trend, i
       `
       : escapeHtml(value);
 
+  const autofit = className === "aho-sla-stat--time" || className === "aho-sla-stat--average"
+    ? " data-aho-autofit"
+    : "";
+
   return `
     <article class="aho-sla-stat ${className}">
       <div class="aho-sla-stat__icon" aria-hidden="true">${icon(iconName, { size: 22, strokeWidth: 1.5 })}</div>
       <div class="aho-sla-stat__content">
         <span>${escapeHtml(label)}</span>
-        <strong>${valueMarkup}</strong>
+        <strong${autofit}>${valueMarkup}</strong>
         ${trendMarkup}
       </div>
       ${sparkMarkup}

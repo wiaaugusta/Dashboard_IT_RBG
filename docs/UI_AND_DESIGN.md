@@ -236,7 +236,11 @@ besar), baris komponen `Store X% + Office Y%` (urutan mengikuti
 tab aktif), serta `Target 80%` dan badge `Poin n/5` dengan ambang: `<80%` = 5,
 `80%–<100%` = 4, tepat `100%` = 3, `>100%–<=120%` = 2, `>120%` = 1 (tanpa
 poin 0). Grid empat kolom pada desktop, dua kolom `<=1100px`, satu kolom
-`<=700px`.
+`<=700px`. Nilai pada kartu Total Waktu Penyelesaian dan Rata-rata per Problem
+memakai auto-resize (`js/aho-stat-fit.js`): bila teks durasi/persentase lebih
+panjang dari ruang kartu, ukuran font dikecilkan otomatis sampai muat (batas
+bawah 12px) dan dikembalikan ke ukuran normal saat ruang cukup, dengan
+`ResizeObserver` agar menyesuaikan saat lebar jendela berubah.
 
 Parent dashboard AHO menjadi contoh eksplorasi visual yang boleh berkembang:
 hierarki kartu, ikon, typography, warna aksen, dan motion tidak dikunci pada

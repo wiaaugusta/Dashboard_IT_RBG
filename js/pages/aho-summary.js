@@ -5,6 +5,7 @@ import { renderShell } from "../shell.js";
 import { mountAhoOfficeTab } from "./aho-office-tab.js";
 import { getAhoOfficeSummaryCache, loadAhoOfficeSummaryCached } from "../aho-office-cache.js";
 import { getOfficeKpiFromSummaries, renderKpiCombinedCard } from "../aho-kpi.js";
+import { bindAhoStatAutofit } from "../aho-stat-fit.js";
 import {
   getAhoSlaStoreSummaryCache,
   loadAhoSlaStoreSummaryCached
@@ -69,13 +70,17 @@ export function renderAhoSummaryPage(container, routeInfo) {
   if (!page) return;
   const storePanel = page.querySelector("[data-aho-store-panel]");
   const officePanel = page.querySelector("[data-aho-office-panel]");
+  const storeFit = storePanel ? bindAhoStatAutofit(storePanel) : { fit() {}, dispose() {} };
   let officeMounted = false;
   let outsidePeriodClick = null;
 
   const render = () => {
     if (!container.contains(page)) return;
     const officePercent = getOfficeKpiFromSummaries(getAhoOfficeSummaryCache(session), state.year, state.months);
-    if (storePanel) storePanel.innerHTML = renderStoreTabContent(state, officePercent);
+    if (storePanel) {
+      storePanel.innerHTML = renderStoreTabContent(state, officePercent);
+      storeFit.fit();
+    }
   };
 
   const ensureOfficeMounted = () => {
@@ -609,12 +614,16 @@ function renderStatCard(iconName, label, value, className, sparkPoints, trend, i
       `
       : escapeHtml(value);
 
+  const autofit = className === "aho-sla-stat--time" || className === "aho-sla-stat--average"
+    ? " data-aho-autofit"
+    : "";
+
   return `
     <article class="aho-sla-stat ${className}">
       <div class="aho-sla-stat__icon" aria-hidden="true">${icon(iconName, { size: 22, strokeWidth: 1.5 })}</div>
       <div class="aho-sla-stat__content">
         <span>${escapeHtml(label)}</span>
-        <strong>${valueMarkup}</strong>
+        <strong${autofit}>${valueMarkup}</strong>
         ${trendMarkup}
       </div>
       ${sparkMarkup}

@@ -6089,6 +6089,11 @@
   text-overflow: ellipsis;
 }
 
+.aho-sla-stat__content strong[data-aho-autofit] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .aho-sla-stat__content strong {
   display: inline-flex;
   align-items: baseline;
