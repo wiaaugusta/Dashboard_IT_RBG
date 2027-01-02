@@ -47,7 +47,7 @@ export function renderKpiCombinedCard({ activeTab, primaryPercent, secondaryPerc
 
   return `
     <article class="aho-sla-stat aho-sla-stat--kpi" aria-label="${title}">
-      <div class="aho-sla-stat__icon" aria-hidden="true">${icon("kpi-growth", { size: 22 })}</div>
+      <div class="aho-sla-stat__icon" aria-hidden="true">${icon("kpi-growth", { size: 22, strokeWidth: 1.5 })}</div>
       <div class="aho-sla-stat__content">
         <span>${title}</span>
         <strong>${loading ? '<span class="aho-sla-skeleton aho-sla-skeleton--value"></span>' : escapeHtml(formatKpiPercent(total))}</strong>

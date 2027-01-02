@@ -230,8 +230,9 @@ Kedua tab menampilkan empat kartu KPI: Total Problem, Total Waktu Penyelesaian,
 Rata-rata per Problem, dan kartu keempat **KPI SLA Store & Office** tepat di kanan
 kartu rata-rata. Kartu keempat menjumlahkan persentase Store dan Office untuk
 periode yang sedang aktif (`total = Store% + Office%`), menampilkan ikon
-`kpi-growth` satu warna mengikuti aksen kartu (roda gigi + tiga batang naik +
-panah naik, ukuran lebih besar), baris komponen `Store X% + Office Y%` (urutan mengikuti
+`kpi-growth` satu warna mengikuti aksen kartu (grafik batang + garis tren bertitik
+dengan garis dasar, ketebalan garis sama seperti ikon kartu lain, ukuran lebih
+besar), baris komponen `Store X% + Office Y%` (urutan mengikuti
 tab aktif), serta `Target 80%` dan badge `Poin n/5` dengan ambang: `<80%` = 5,
 `80%–<100%` = 4, tepat `100%` = 3, `>100%–<=120%` = 2, `>120%` = 1 (tanpa
 poin 0). Grid empat kolom pada desktop, dua kolom `<=1100px`, satu kolom
